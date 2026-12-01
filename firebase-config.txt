@@ -1,2 +1,19 @@
 الصق تحت السطر ده كود Firebase (firebaseConfig) — أي شكل يتلصق هيشتغل
 
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyDuf1Fwrkb6bQuTWj5HnihSb30-9vvRBIM",
+  authDomain: "mowazen-units.firebaseapp.com",
+  projectId: "mowazen-units",
+  storageBucket: "mowazen-units.firebasestorage.app",
+  messagingSenderId: "276746786884",
+  appId: "1:276746786884:web:be5e5e6afe4dd3d0ca8411"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
