@@ -1,0 +1,82 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function meDoc() { return get(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function hasProfile() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function active() { return hasProfile() && meDoc().data.active == true; }
+    function isAdmin() { return active() && meDoc().data.role == 'admin'; }
+    function can(p) { return active() && (meDoc().data.role == 'admin' || meDoc().data.get('perms', {}).get(p, false) == true); }
+
+    function viewerPerms(d) {
+      return d.perms.keys().hasOnly(['add','edit','delete','print','seeOwner','seeCommission','appts'])
+        && d.perms.add == false && d.perms.edit == false && d.perms.delete == false && d.perms.print == false
+        && d.perms.seeOwner == false && d.perms.seeCommission == false && d.perms.appts == false;
+    }
+
+    // المستخدمين: أي حد يعمل حساب لنفسه كـ "مشاهد". حساب khaled بس هو اللي يتعمل مدير.
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.active == true
+        && request.resource.data.username + '@mowazen-units.app' == request.auth.token.email
+        && ((request.resource.data.role == 'viewer' && viewerPerms(request.resource.data))
+            || (request.resource.data.role == 'admin' && request.auth.token.email == 'khaled@mowazen-units.app'));
+      allow update: if isAdmin()
+        || (signedIn() && request.auth.uid == uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLogin', 'lastSeen']));
+      allow delete: if false;
+    }
+
+    // الوحدات
+    match /units/{id} {
+      allow read: if active();
+      allow create: if can('add') && request.resource.data.createdBy == request.auth.uid;
+      allow update: if can('edit');
+      allow delete: if can('delete');
+    }
+    // بيانات الملاك والأطراف (منفصلة عشان المشاهد ما يشوفهاش)
+    match /units_contacts/{id} {
+      allow read: if can('seeOwner');
+      allow create: if can('add') || can('edit');
+      allow update: if can('edit');
+      allow delete: if can('delete');
+    }
+    // العمولة
+    match /units_comm/{id} {
+      allow read: if can('seeCommission');
+      allow create: if can('add') || can('edit');
+      allow update: if can('edit');
+      allow delete: if can('delete');
+    }
+    // صور الوحدات المرفوعة من الجهاز (كل صورة مستند لوحدها، أقل من 1 ميجا)
+    match /units_media/{id} {
+      allow read: if active();
+      allow create: if (can('add') || can('edit')) && request.resource.data.data is string && request.resource.data.data.size() < 1000000;
+      allow delete: if can('edit') || can('delete') || (can('add') && resource.data.createdBy == request.auth.uid);
+    }
+    // عداد الأكواد
+    match /counters/{sec} {
+      allow read: if active();
+      allow create: if can('add') && request.resource.data.next == 2;
+      allow update: if can('add') && request.resource.data.next == resource.data.next + 1;
+    }
+    // المواعيد
+    match /appointments/{id} {
+      allow read, create, update: if can('appts');
+      allow delete: if isAdmin() || (can('appts') && resource.data.createdBy == request.auth.uid);
+    }
+    // القوائم (المدن والأحياء والأنواع)
+    match /lists/{id} {
+      allow read: if active();
+      allow write: if can('add') || isAdmin();
+    }
+    // سجل العمليات: يتكتب بس، والمدير بس اللي يقراه، ومحدش يقدر يعدّله أو يمسحه
+    match /logs/{id} {
+      allow create: if active() && request.resource.data.uid == request.auth.uid;
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+  }
+}

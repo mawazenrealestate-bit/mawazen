@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14284b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="موازن العقارية">
+<meta name="robots" content="noindex, nofollow">
+<title>MAWAZEN موازن العقارية</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&family=Reem+Kufi:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#14284b;--navy2:#22406f;--gold:#c09a3e;--gold2:#a8832c;--gold-l:#f6efdc;--ink:#1d2430;--mut:#5c6675;--line:#dde1e7;--bg:#f3f5f8;--ok:#1f7a3f;--bad:#b3261e;--warn:#c48a00;--blue:#2456a6}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:Cairo,Tahoma,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6;-webkit-text-size-adjust:100%}
+a{color:var(--navy2)}
+button,input,select,textarea{font-family:inherit;font-size:15px}
+.wrap{max-width:1120px;margin:0 auto;padding:14px}
+.hidden{display:none!important}
+.ltr{direction:ltr;unicode-bidi:embed;display:inline-block;white-space:nowrap}
+/* header */
+.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.top .wrap{display:flex;align-items:center;gap:10px;padding:8px 14px}
+.brand{display:flex;align-items:center;gap:8px;cursor:pointer;text-decoration:none;color:#fff}
+.brand img.logo{width:52px;height:52px;border-radius:10px;object-fit:cover;box-shadow:0 0 0 1px rgba(192,154,62,.5)}
+.bt{display:flex;flex-direction:column;line-height:1.25}
+.bt b{color:var(--gold);font-size:17px;letter-spacing:.5px;font-weight:800}
+.bt b .ar{color:#fff;letter-spacing:0}
+.bt small{font-size:11px;color:#cdd6e6;font-weight:400}
+.bt em{font-style:normal;font-family:"Reem Kufi",Cairo,sans-serif;font-size:11.5px;color:#e6c66e;margin-top:1px}
+.nav{margin-inline-start:auto;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.nav a{color:#fff;text-decoration:none;padding:6px 10px;border-radius:8px;font-size:14px;display:flex;align-items:center;gap:4px;position:relative;cursor:pointer}
+.nav a:hover,.nav a.on{background:rgba(255,255,255,.12)}
+.badge{background:var(--bad);color:#fff;border-radius:10px;padding:0 6px;font-size:11px;font-weight:700;line-height:18px;min-width:18px;text-align:center}
+.who{font-size:12px;color:#cdd6e6;padding:0 6px}
+.demo{background:#fff3cd;color:#7a5a00;text-align:center;font-size:13px;padding:4px}
+/* common */
+h1{font-size:22px;color:var(--navy);margin:6px 0 12px}
+h2{font-size:18px;color:var(--navy);margin:18px 0 10px;border-right:4px solid var(--gold);padding-right:8px}
+h3{font-size:15px;color:var(--navy2);margin:12px 0 6px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:9px;padding:7px 14px;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--gold)}
+.btn.p{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn.g{background:var(--gold);color:#fff;border-color:var(--gold)}
+.btn.r{background:#fff;color:var(--bad);border-color:#f0c4c0}
+.btn.sm{padding:3px 9px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+.mut{color:var(--mut);font-size:13px}
+input[type=text],input[type=password],input[type=number],input[type=tel],input[type=url],input[type=date],input[type=time],input[type=search],select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(192,154,62,.18)}
+textarea{min-height:80px;resize:vertical}
+label.f{display:block;font-size:13px;font-weight:700;color:var(--navy2);margin-bottom:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 12px}
+.grid .full{grid-column:1/-1}
+.inl{display:flex;gap:6px}
+.inl select,.inl input{flex:1}
+.plus{border:1px dashed var(--gold);color:var(--gold2);background:#fff;border-radius:9px;padding:0 10px;font-weight:800;cursor:pointer;font-size:18px}
+.st{display:inline-block;border-radius:10px;padding:0 10px;font-size:12px;font-weight:700;color:#fff;line-height:22px;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:14px;padding:2px 10px;margin:2px;font-size:13px;background:#fff;cursor:pointer;user-select:none}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chip .x{color:var(--bad);font-weight:800;cursor:pointer}
+.chip.add{border-style:dashed;color:var(--gold2);font-weight:700}
+.err{color:var(--bad);font-size:13px;min-height:18px}
+.msg{background:#eef4ea;border:1px solid #cfe3c8;color:#1f5b2e;border-radius:9px;padding:8px 12px;margin:8px 0}
+.warnbox{background:#fff7e6;border:1px solid #f0d9a4;border-radius:9px;padding:8px 12px;margin:8px 0;font-size:14px}
+/* auth */
+.auth{max-width:420px;margin:6vh auto;padding:0 14px}
+.auth .logo{text-align:center;margin-bottom:12px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.auth .logo img.logo{width:130px;height:130px;border-radius:22px;box-shadow:0 6px 20px rgba(20,40,75,.3)}
+.auth .bt b{color:var(--navy);font-size:24px}.auth .bt b .ar{color:var(--navy)}
+.auth .bt b{color:var(--gold2)}
+.auth .bt small{color:var(--navy2);font-size:13px;font-weight:700;margin-top:2px}
+.auth .bt em{color:var(--gold2);font-size:14px;margin-top:3px}
+.tabs{display:flex;border-bottom:2px solid var(--line);margin-bottom:12px}
+.tabs a{flex:1;text-align:center;padding:8px;cursor:pointer;font-weight:700;color:var(--mut);text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs a.on{color:var(--navy);border-color:var(--gold)}
+.stack>*{margin-bottom:10px}
+/* home */
+.search{display:flex;gap:6px;margin-bottom:14px}
+.search input{flex:1;padding:11px 12px;font-size:16px}
+.search select{width:auto}
+.secs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.secs a{background:var(--navy);color:#fff;border-radius:14px;padding:16px 8px;text-align:center;cursor:pointer;text-decoration:none;transition:.15s}
+.secs a:hover{background:var(--navy2)}
+.secs a b{display:block;font-size:22px}
+.secs a small{display:block;color:#cdd6e6;font-size:12px}
+.secs a .n{display:inline-block;margin-top:4px;background:var(--gold);color:#fff;border-radius:10px;padding:0 10px;font-size:12px;font-weight:700}
+.ops{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:12px}
+.ops a{background:#fff;border:1.5px solid var(--gold);color:var(--navy);border-radius:10px;padding:8px 4px;text-align:center;font-weight:800;cursor:pointer;text-decoration:none}
+.ops a:hover,.ops a.on{background:var(--gold);color:#fff}
+.homelow{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+.addbig{background:var(--gold);color:#fff;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;cursor:pointer;min-height:110px;text-decoration:none}
+.addbig:hover{background:var(--gold2)}
+.apl{list-style:none;padding:0;margin:0}
+.apl li{padding:5px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.apl li:last-child{border:0}
+.late{color:var(--bad);font-weight:700}
+/* list */
+.filters{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:12px}
+.filters .row{margin-bottom:6px}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.u{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;position:relative;overflow:hidden;border-top:4px solid var(--navy)}
+.u:hover{border-color:var(--gold);box-shadow:0 3px 10px rgba(0,0,0,.06)}
+.u .code{font-weight:800;color:var(--navy);font-size:17px;direction:ltr;display:inline-block}
+.u .t{font-weight:700}
+.u .l{color:var(--mut);font-size:13px}
+.u .pr{font-weight:800;color:var(--gold2)}
+.stamp{position:absolute;left:-30px;top:16px;transform:rotate(-35deg);background:var(--bad);color:#fff;font-weight:800;font-size:12px;padding:2px 34px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.empty{text-align:center;color:var(--mut);padding:30px}
+/* unit view */
+.uv-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.uv-head .code{font-size:26px;font-weight:800;color:var(--navy);direction:ltr}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:2px 14px}
+.kv div{padding:5px 0;border-bottom:1px solid #eef0f3;display:flex;gap:8px}
+.kv div span:first-child{color:var(--mut);min-width:110px;font-size:13px;padding-top:1px}
+.kv div span:last-child{font-weight:700}
+.bigstamp{display:inline-block;border:3px solid var(--bad);color:var(--bad);font-weight:800;font-size:18px;padding:0 14px;border-radius:8px;transform:rotate(-6deg)}
+/* tables */
+table.t{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
+table.t th{background:var(--navy);color:#fff;padding:6px 8px;text-align:right;font-weight:700;white-space:nowrap}
+table.t td{border-bottom:1px solid var(--line);padding:6px 8px;vertical-align:top}
+table.t tr:nth-child(even) td{background:#fafbfc}
+.scroll{overflow-x:auto}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#aab;margin-inline-end:4px}
+.dot.on{background:#22a45d}
+/* modal & toast */
+.modal{position:fixed;inset:0;background:rgba(10,20,40,.45);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:6vh 12px;overflow:auto}
+.modal .box{background:#fff;border-radius:14px;max-width:560px;width:100%;padding:16px}
+.toasts{position:fixed;bottom:14px;left:14px;right:14px;z-index:60;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.toast{pointer-events:auto;background:var(--navy);color:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:520px;width:100%;border-right:5px solid var(--gold)}
+.toast.ok{border-color:#22a45d}
+.toast.bad{border-color:var(--bad)}
+.toast .row{margin-top:6px}
+.toast .btn{padding:2px 10px;font-size:13px}
+/* print */
+#print{display:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff}
+  body>*:not(#print){display:none!important}
+  #print{display:block}
+}
+.pr-head{display:flex;align-items:center;gap:12px;border-bottom:3px solid var(--gold);padding-bottom:8px;margin-bottom:10px}
+.pr-head img{width:60px;height:68px}
+.pr-head b{color:var(--navy);font-size:20px;display:block}
+.pr-head .ph{font-size:12px;color:var(--mut);direction:ltr;text-align:right}
+.pr-title{display:flex;align-items:center;gap:12px;margin:6px 0 10px}
+.pr-title .code{font-size:24px;font-weight:800;color:var(--navy);direction:ltr}
+.pr table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:10px}
+.pr td{border:1px solid #ccd;padding:5px 8px}
+.pr td.k{background:#f3f5f8;color:var(--navy2);font-weight:700;width:16%}
+.pr h3{margin:10px 0 4px;font-size:14px;color:#fff;background:var(--navy);padding:3px 8px;border-radius:4px}
+.pr .qr{display:flex;gap:30px;margin-top:8px}
+.pr .qr div{text-align:center;font-size:12px}
+.pr .foot{margin-top:14px;font-size:11px;color:var(--mut);border-top:1px solid #ccd;padding-top:6px;display:flex;justify-content:space-between}
+@media (max-width:700px){
+  .wrap{padding:10px}
+  .nav a .lb{display:none}
+  .nav a{padding:6px 7px}
+  .brand b{display:none}
+  .top .wrap{padding:6px 10px}
+  .brand span{display:none}
+  .who{display:none}
+  .secs a b{font-size:18px}
+  .secs a small{display:none}
+  .ops{grid-template-columns:repeat(3,1fr)}
+  .homelow{grid-template-columns:1fr}
+  .addbig{min-height:60px}
+  .search select{max-width:100px}
+}
+
+.backrow{margin-bottom:8px}
+.parties{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.party{border:1px solid var(--line);border-right:4px solid var(--gold);border-radius:10px;padding:10px 12px;background:#fcfcfd}
+.party h4{margin:0 0 6px;color:var(--navy);font-size:15px}
+.party .grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.party .kv{grid-template-columns:1fr}
+.gal{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.gal img{width:150px;height:110px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:pointer}
+.gal .th{position:relative}
+.gal .th button{position:absolute;top:4px;left:4px;background:var(--bad);color:#fff;border:0;border-radius:50%;width:24px;height:24px;cursor:pointer;font-weight:800;line-height:1}
+.pr-head img.logo{width:74px;height:74px;border-radius:10px}
+.pr-head .bt b{color:var(--navy);font-size:20px}.pr-head .bt b .ar{color:var(--navy)}
+.pr-head .bt small{color:var(--navy2);font-size:12px;font-weight:700}
+.pr-head .bt em{color:var(--gold2);font-size:13px}
+.pr-photos{display:flex;gap:10px;margin:8px 0}
+.pr-photos img{width:48%;max-height:200px;object-fit:cover;border-radius:6px;border:1px solid #ccd}
+@media (max-width:700px){.bt small,.bt em{display:none}.brand img.logo{width:40px;height:40px}.auth .bt small,.auth .bt em{display:block}.gal img{width:31%;height:90px}}
+
+</style>
+</head>
+<body>
+<div id="demo" class="demo hidden">⚠️ وضع تجريبي — البيانات محفوظة على الجهاز ده بس</div>
+<div id="app"><div class="empty">جاري التحميل…</div></div>
+<div id="toasts" class="toasts"></div>
+<div id="print"></div>
+<script>
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(o*r,n*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
+</script>
+<script>
+// ================== برنامج وحدات موازن العقارية ==================
+const ADMIN_USERNAME = 'khaled';            // حساب المدير: khaled hadawy
+const EMAIL_DOMAIN = 'mowazen-units.app';   // بريد داخلي مخفي: username@mowazen-units.app
+const COMPANY = { name: 'شركة موازن للتطوير والاستثمار والتسويق العقاري والمقاولات', en: 'MAWAZEN', phones: ['01040535353', '01060800280', '01024743452', '01040624442'] };
+const LOGO_SRC = 'data:image/jpeg;base64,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';
+const LOGO = `<img class="logo" src="${LOGO_SRC}" alt="موازن">`;
+const APP_NAME = 'MAWAZEN موازن العقارية', CO_LINE = 'شركة موازن للتطوير والاستثمار والتسويق العقاري والمقاولات', DEPT_LINE = 'إدارة التسويق والمبيعات';
+const BRAND = `<div class="bt"><b>MAWAZEN <span class="ar">موازن العقارية</span></b><small>${CO_LINE}</small><em>${DEPT_LINE}</em></div>`;
+
+const SECTIONS = { R: { n: 'سكني', d: 'أرض · عمارة · شقة · روف · بدروم' }, C: { n: 'تجاري', d: 'محل · دور تجاري · مول · مكتب إداري' }, T: { n: 'صناعي', d: 'مصنع · مخزن · ورشة · أرض صناعية' } };
+const OPS = ['بيع', 'شراء', 'تأجير', 'وساطة', 'تسويق', 'إدارة'];
+const OPS_FULL = { 'وساطة': 'وساطة عقارية', 'إدارة': 'إدارة أملاك الغير' };
+const STATUSES = [
+  { k: 'available', n: 'متاحة', c: '#1f7a3f' }, { k: 'reserved', n: 'محجوزة', c: '#c48a00' },
+  { k: 'sold', n: 'تم البيع', c: '#b3261e' }, { k: 'rented', n: 'مؤجرة', c: '#2456a6' }, { k: 'stopped', n: 'موقوفة', c: '#7a808a' }];
+const KINDS = { land: 'أرض (رقم قطعة)', building: 'مبنى (رقم قطعة/عمارة)', unit: 'وحدة داخل مبنى (عمارة/دور/رقم)' };
+const PERMS = [
+  { k: 'add', n: 'إضافة وحدة' }, { k: 'edit', n: 'تعديل وحدة' }, { k: 'delete', n: 'حذف وحدة' }, { k: 'print', n: 'طباعة' },
+  { k: 'seeOwner', n: 'بيانات الملاك والأطراف' }, { k: 'seeCommission', n: 'العمولة' }, { k: 'appts', n: 'المواعيد' }];
+const ROLES = { admin: 'مدير', employee: 'موظف', viewer: 'مشاهد' };
+const ROLE_DEFAULTS = {
+  viewer: { add: false, edit: false, delete: false, print: false, seeOwner: false, seeCommission: false, appts: false },
+  employee: { add: true, edit: false, delete: false, print: true, seeOwner: true, seeCommission: false, appts: true },
+  admin: { add: true, edit: true, delete: true, print: true, seeOwner: true, seeCommission: true, appts: true }
+};
+const PRESENTER_KINDS = ['المالك', 'مكتب عقاري', 'مسوق عقاري'];
+const PARTIES = [['owner', 'المالك'], ['seller', 'البائع'], ['buyer', 'المشتري'], ['broker', 'الوسيط'], ['tenant', 'الساكن (المستأجر)']];
+const FLOORS = ['بدروم', 'أرضي', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر', 'روف'];
+const REMINDS = [[0, 'في نفس الوقت'], [30, 'قبلها بنص ساعة'], [60, 'قبلها بساعة'], [120, 'قبلها بساعتين'], [1440, 'قبلها بيوم'], [2880, 'قبلها بيومين'], [4320, 'قبلها بـ 3 أيام'], [10080, 'قبلها بأسبوع'], [43200, 'قبلها بشهر']];
+const UNIT_FIELDS = ['section', 'type', 'op', 'status', 'city', 'district', 'sub', 'street', 'plotNo', 'buildingNo', 'floor', 'unitNo', 'rooms', 'baths', 'kitchens', 'receptions', 'activities', 'area', 'price', 'links', 'notes'];
+const CONTACT_FIELDS = ['presenterKind', 'presenterName', 'presenterPhone', 'ownerName', 'ownerPhone', 'sellerName', 'sellerPhone', 'buyerName', 'buyerPhone', 'brokerName', 'brokerPhone', 'tenantName', 'tenantPhone', 'tenantStart', 'tenantEnd'];
+const LBL = {
+  section: 'القسم', type: 'نوع الوحدة', op: 'نوع العملية', status: 'الحالة', city: 'المدينة', district: 'الحي / المنطقة', sub: 'المجاورة / المنطقة', street: 'الشارع',
+  plotNo: 'رقم القطعة', buildingNo: 'رقم العمارة', floor: 'الدور', unitNo: 'رقم الوحدة', rooms: 'عدد الغرف', baths: 'عدد الحمامات', kitchens: 'عدد المطابخ', receptions: 'عدد الريسبشن', links: 'روابط الصور والفيديو', activities: 'النشاط', area: 'المساحة م²', price: 'السعر', photos: 'رابط الصور', video: 'رابط الفيديو', notes: 'ملاحظات',
+  pct: 'نسبة العمولة %', presenterKind: 'العارض (نوعه)', presenterName: 'اسم العارض', presenterPhone: 'تليفون العارض',
+  ownerName: 'اسم المالك', ownerPhone: 'تليفون المالك', sellerName: 'اسم البائع', sellerPhone: 'تليفون البائع', buyerName: 'اسم المشتري', buyerPhone: 'تليفون المشتري',
+  brokerName: 'اسم الوسيط', brokerPhone: 'تليفون الوسيط', tenantName: 'اسم الساكن', tenantPhone: 'تليفون الساكن', tenantStart: 'بداية عقد الإيجار', tenantEnd: 'نهاية عقد الإيجار'
+};
+const ACTIONS = { login: 'دخول', logout: 'خروج', register: 'حساب جديد', add: 'إضافة وحدة', edit: 'تعديل وحدة', status: 'تغيير حالة', delete: 'حذف وحدة', appt_add: 'إضافة موعد', appt_done: 'موعد تم', appt_del: 'حذف موعد', user: 'صلاحيات مستخدم', config: 'تعديل القوائم', password: 'تغيير كلمة المرور' };
+
+function defaultConfig() {
+  const ord = ['الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة', 'التاسعة', 'العاشرة'];
+  const hayy = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن'];
+  const districts = hayy.map(h => ({ name: 'الحي ' + h, subs: ord.map(o => 'المجاورة ' + o) }));
+  districts.push({ name: 'الحي المتميز', subs: Array.from({ length: 14 }, (_, i) => 'منطقة ' + (i + 1)) });
+  districts.push({ name: 'بيت الوطن (جامعة بدر)', subs: [] }, { name: 'بيت الوطن (المركزية)', subs: [] }, { name: 'الإسكان', subs: [] }, { name: 'المنطقة الصناعية', subs: [] });
+  return {
+    cities: [{ name: 'مدينة بدر', districts }],
+    types: {
+      R: [{ n: 'أرض', k: 'land' }, { n: 'عمارة', k: 'building' }, { n: 'شقة', k: 'unit' }, { n: 'روف', k: 'unit' }, { n: 'بدروم', k: 'unit' }, { n: 'دوبلكس', k: 'unit' }, { n: 'فيلا', k: 'building' }],
+      C: [{ n: 'محل', k: 'unit' }, { n: 'دور تجاري', k: 'unit' }, { n: 'مول', k: 'building' }, { n: 'أرض تجارية', k: 'land' }, { n: 'مكتب إداري', k: 'unit' }],
+      T: [{ n: 'مصنع', k: 'building' }, { n: 'مخزن', k: 'building' }, { n: 'ورشة', k: 'building' }, { n: 'أرض صناعية', k: 'land' }]
+    },
+    activities: {
+      C: ['يصلح لأي نشاط', 'صيدلية', 'مطعم / كافيه', 'سوبر ماركت', 'عيادة / مركز طبي', 'ملابس', 'مكتب عقارات', 'بنك / خدمات مالية', 'حضانة / تعليم', 'جيم'],
+      T: ['يصلح لأي نشاط', 'صناعات غذائية', 'صناعات كيماوية', 'صناعات هندسية / معدنية', 'بلاستيك', 'أخشاب وأثاث', 'ملابس ونسيج', 'تخزين']
+    },
+    apptTypes: ['تسجيل شراء', 'تسجيل بيع', 'معاينة', 'توقيع عقد', 'تسليم', 'تحصيل', 'تجديد إيجار', 'انتهاء عقد إيجار', 'أخرى']
+  };
+}
+
+// ================== Helpers ==================
+const memStore = () => { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; } }; };
+const safeStore = name => { try { const s = window[name]; s.setItem('_mwz', '1'); s.removeItem('_mwz'); return s; } catch (e) { return memStore(); } };
+const LS = safeStore('localStorage'), SS = safeStore('sessionStorage');
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clean = o => JSON.parse(JSON.stringify(o));
+const fmt = n => (n === '' || n == null || isNaN(n)) ? '' : Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 });
+const num = v => { if (v === '' || v == null) return null; const n = parseFloat(String(v).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/,/g, '')); return isNaN(n) ? null : n; };
+const norm = s => String(s ?? '').toLowerCase().replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s+/g, ' ').trim();
+const pad = n => String(n).padStart(2, '0');
+const fmtDate = ms => { if (!ms) return ''; const d = new Date(ms); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear(); };
+const fmtTime = ms => { const d = new Date(ms); let h = d.getHours(); const ap = h < 12 ? 'ص' : 'م'; h = h % 12 || 12; return h + ':' + pad(d.getMinutes()) + ' ' + ap; };
+const fmtDT = ms => ms ? fmtDate(ms) + ' ' + fmtTime(ms) : '';
+const dayStart = (ms = Date.now()) => { const d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const relDay = ms => { const a = dayStart(ms), t = dayStart(); if (a === t) return 'اليوم'; if (a === t + 864e5) return 'بكرة'; if (a === t - 864e5) return 'امبارح'; return fmtDate(ms); };
+const statusOf = k => STATUSES.find(s => s.k === k) || STATUSES[0];
+const stBadge = k => { const s = statusOf(k); return `<span class="st" style="background:${s.c}">${s.n}</span>`; };
+const phoneLinks = p => { if (!p) return ''; const d = String(p).replace(/[^\d+]/g, ''); const w = d.startsWith('0') ? '2' + d : d.replace('+', ''); return `<span class="ltr">${esc(p)}</span> <a href="tel:${esc(d)}" title="اتصال">📞</a> <a href="https://wa.me/${esc(w)}" target="_blank" rel="noopener" title="واتساب">💬</a>`; };
+const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : (u ? 'https://' + u : '');
+function device() { const u = navigator.userAgent; const os = /iPhone|iPad/.test(u) ? 'آيفون' : /Android/.test(u) ? 'أندرويد' : /Windows/.test(u) ? 'كمبيوتر ويندوز' : /Mac/.test(u) ? 'ماك' : 'جهاز'; const br = /Edg\//.test(u) ? 'Edge' : /Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : /Firefox/.test(u) ? 'Firefox' : ''; return os + (br ? ' · ' + br : ''); }
+const userEmail = u => u.trim().toLowerCase() + '@' + EMAIL_DOMAIN;
+const unameOf = email => String(email || '').split('@')[0];
+function toast(text, cls = '', actions = '', ms = 4000) {
+  const t = document.createElement('div'); t.className = 'toast ' + cls; t.innerHTML = `<div>${text}</div>${actions ? `<div class="row">${actions}</div>` : ''}`;
+  $('#toasts').appendChild(t); if (ms) setTimeout(() => t.remove(), ms); return t;
+}
+function authErr(e) {
+  const c = e && (e.code || e.message) || '';
+  if (/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)) return 'اسم المستخدم أو كلمة المرور غلط';
+  if (/email-already-in-use/.test(c)) return 'اسم المستخدم ده موجود قبل كده، اختار اسم تاني';
+  if (/weak-password/.test(c)) return 'كلمة المرور لازم تكون 6 حروف أو أرقام على الأقل';
+  if (/too-many-requests/.test(c)) return 'محاولات كتير، استنى شوية وجرب تاني';
+  if (/network/.test(c)) return 'مفيش اتصال بالإنترنت';
+  if (/requires-recent-login/.test(c)) return 'لأسباب أمان: اعمل خروج ودخول تاني وبعدين غيّر كلمة المرور';
+  if (/permission/.test(c)) return 'مالكش صلاحية للعملية دي';
+  return 'حصل خطأ: ' + c;
+}
+
+// ================== Data layer: Firebase ==================
+async function makeFirebaseDB(cfg) {
+  const B = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  const [A, AU, F] = await Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-auth.js'), import(B + 'firebase-firestore.js')]);
+  const app = A.initializeApp(cfg); const auth = AU.getAuth(app);
+  let db; try { db = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) }); } catch (e) { db = F.getFirestore(app); }
+  const d = (c, id) => F.doc(db, c, id), col = c => F.collection(db, c);
+  const arr = s => s.docs.map(x => ({ id: x.id, ...x.data() }));
+  return {
+    kind: 'firebase',
+    onAuth: cb => AU.onAuthStateChanged(auth, u => cb(u ? { uid: u.uid, email: u.email } : null)),
+    signIn: (e, p) => AU.signInWithEmailAndPassword(auth, e, p),
+    signUp: async (e, p) => { const r = await AU.createUserWithEmailAndPassword(auth, e, p); return { uid: r.user.uid, email: r.user.email }; },
+    signOut: () => AU.signOut(auth),
+    changePassword: p => AU.updatePassword(auth.currentUser, p),
+    get: async (c, id) => { const s = await F.getDoc(d(c, id)); return s.exists() ? { id: s.id, ...s.data() } : null; },
+    set: (c, id, data, merge) => F.setDoc(d(c, id), clean(data), merge ? { merge: true } : {}),
+    update: (c, id, data) => F.updateDoc(d(c, id), clean(data)),
+    del: (c, id) => F.deleteDoc(d(c, id)),
+    add: async (c, data) => (await F.addDoc(col(c), clean(data))).id,
+    listen: (c, cb, err, o) => { let q = col(c); if (o && o.orderBy) q = F.query(q, F.orderBy(o.orderBy, 'desc'), F.limit(o.limit || 500)); return F.onSnapshot(q, s => cb(arr(s)), err); },
+    listenWhere: (c, f, v, cb, err) => F.onSnapshot(F.query(col(c), F.where(f, '==', v)), s => cb(arr(s)), err),
+    listenDoc: (c, id, cb, err) => F.onSnapshot(d(c, id), s => cb(s.exists() ? { id: s.id, ...s.data() } : null), err),
+    batch: async ops => { const b = F.writeBatch(db); ops.forEach(o => { if (o.op === 'set') b.set(d(o.c, o.id), clean(o.data), o.merge ? { merge: true } : {}); else if (o.op === 'update') b.update(d(o.c, o.id), clean(o.data)); else b.delete(d(o.c, o.id)); }); await b.commit(); },
+    createUnit: (sec, unit, extra) => F.runTransaction(db, async t => {
+      const cr = d('counters', sec); const cs = await t.get(cr); const n = cs.exists() ? (cs.data().next || 1) : 1;
+      const id = F.doc(col('units')).id; const code = sec + '-' + String(n).padStart(4, '0');
+      t.set(cr, { next: n + 1 }); t.set(d('units', id), clean({ ...unit, code, seq: n }));
+      if (extra.contacts) t.set(d('units_contacts', id), clean(extra.contacts));
+      if (extra.comm) t.set(d('units_comm', id), clean(extra.comm));
+      return { id, code };
+    })
+  };
+}
+
+// ================== Data layer: local demo (للتجربة فقط) ==================
+function makeLocalDB() {
+  const KEY = 'mwz_units_demo';
+  let st = JSON.parse(LS.getItem(KEY) || 'null') || { c: {}, acc: {}, cur: null };
+  const save = () => LS.setItem(KEY, JSON.stringify(st));
+  const L = {}, D = {}, authCbs = [];
+  const co = c => st.c[c] || (st.c[c] = {});
+  const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+  const emit = c => { setTimeout(() => { (L[c] || []).forEach(f => f()); Object.keys(D).filter(k => k.startsWith(c + '/')).forEach(k => D[k].forEach(f => f())); }, 0); };
+  const fireAuth = () => setTimeout(() => authCbs.forEach(cb => cb(st.cur)), 0);
+  const perr = () => { const e = new Error('permission'); e.code = 'permission-denied'; return e; };
+  return {
+    kind: 'local',
+    onAuth: cb => { authCbs.push(cb); setTimeout(() => cb(st.cur), 0); return () => { }; },
+    signIn: async (e, p) => { const a = st.acc[e]; if (!a || a.p !== p) { const x = new Error(); x.code = 'auth/invalid-credential'; throw x; } st.cur = { uid: a.uid, email: e }; save(); fireAuth(); },
+    signUp: async (e, p) => { if (st.acc[e]) { const x = new Error(); x.code = 'auth/email-already-in-use'; throw x; } if (p.length < 6) { const x = new Error(); x.code = 'auth/weak-password'; throw x; } const uid = rid(); st.acc[e] = { uid, p }; st.cur = { uid, email: e }; save(); fireAuth(); return st.cur; },
+    signOut: async () => { st.cur = null; save(); fireAuth(); },
+    changePassword: async p => { const a = st.acc[st.cur.email]; a.p = p; save(); },
+    get: async (c, id) => { const v = co(c)[id]; return v ? clean({ id, ...v }) : null; },
+    set: async (c, id, data, merge) => { co(c)[id] = merge ? { ...(co(c)[id] || {}), ...clean(data) } : clean(data); save(); emit(c); },
+    update: async (c, id, data) => { if (!co(c)[id]) throw perr(); co(c)[id] = { ...co(c)[id], ...clean(data) }; save(); emit(c); },
+    del: async (c, id) => { delete co(c)[id]; save(); emit(c); },
+    add: async (c, data) => { const id = rid(); co(c)[id] = clean(data); save(); emit(c); return id; },
+    listen: (c, cb, err, o) => { const f = () => { let a = Object.entries(co(c)).map(([id, v]) => clean({ id, ...v })); if (o && o.orderBy) a = a.sort((x, y) => (y[o.orderBy] || 0) - (x[o.orderBy] || 0)).slice(0, o.limit || 500); cb(a); }; (L[c] = L[c] || []).push(f); setTimeout(f, 0); return () => { L[c] = L[c].filter(x => x !== f); }; },
+    listenWhere: (c, f, v, cb) => { const g = () => cb(Object.entries(co(c)).map(([id, x]) => clean({ id, ...x })).filter(x => x[f] === v)); (L[c] = L[c] || []).push(g); setTimeout(g, 0); return () => { L[c] = L[c].filter(x => x !== g); }; },
+    listenDoc: (c, id, cb) => { const k = c + '/' + id; const f = () => { const v = co(c)[id]; cb(v ? clean({ id, ...v }) : null); }; (D[k] = D[k] || []).push(f); setTimeout(f, 0); return () => { D[k] = D[k].filter(x => x !== f); }; },
+    batch: async ops => { ops.forEach(o => { if (o.op === 'set') co(o.c)[o.id] = o.merge ? { ...(co(o.c)[o.id] || {}), ...clean(o.data) } : clean(o.data); else if (o.op === 'update') co(o.c)[o.id] = { ...co(o.c)[o.id], ...clean(o.data) }; else delete co(o.c)[o.id]; }); save(); [...new Set(ops.map(o => o.c))].forEach(emit); },
+    createUnit: async (sec, unit, extra) => { const cr = co('counters'); const n = (cr[sec] && cr[sec].next) || 1; cr[sec] = { next: n + 1 }; const id = rid(); const code = sec + '-' + String(n).padStart(4, '0'); co('units')[id] = clean({ ...unit, code, seq: n }); if (extra.contacts) co('units_contacts')[id] = clean(extra.contacts); if (extra.comm) co('units_comm')[id] = clean(extra.comm); save(); ['units', 'units_contacts', 'units_comm', 'counters'].forEach(emit); return { id, code }; }
+  };
+}
+
+// ================== State ==================
+let DB = null;
+const S = {
+  auth: null, me: null, units: [], contacts: {}, comm: {}, appts: [], users: [], logs: [], config: null,
+  view: 'home', arg: null, filters: { section: '', op: '', status: '', q: '', qf: 'all' },
+  form: null, authTab: 'login', settingsTab: 'users', logF: { uid: '', action: '' }, subs: {}, permKey: '', pending: false
+};
+const isAdmin = () => S.me?.role === 'admin';
+const can = p => isAdmin() || !!(S.me?.perms || {})[p];
+const cfg = () => S.config || defaultConfig();
+
+// ================== Boot ==================
+async function loadTxtConfig() {
+  try {
+    const t = await (await fetch('firebase-config.txt', { cache: 'no-store' })).text();
+    const o = {}; ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'].forEach(k => { const m = new RegExp(k + '["\']?\\s*:\\s*["\']([^"\']+)["\']').exec(t); if (m) o[k] = m[1]; });
+    return o.apiKey ? o : null;
+  } catch (e) { return null; }
+}
+async function boot() {
+  const demo = window.MWZ_DEMO === true || /[?&]demo=1/.test(location.search) || location.protocol === 'file:';
+  try {
+    if (!demo && !(window.FB_CONFIG && window.FB_CONFIG.apiKey)) window.FB_CONFIG = await loadTxtConfig();
+    if (demo || !window.FB_CONFIG || !window.FB_CONFIG.apiKey) {
+      if (!demo) { $('#app').innerHTML = `<div class="auth"><div class="logo">${LOGO}${BRAND}</div><div class="card"><h2>البرنامج لسه مش مربوط بقاعدة البيانات</h2><p>ملف <b>firebase-config.txt</b> فاضي. لازم يتلصق فيه كود الربط بتاع Firebase.</p></div></div>`; return; }
+      DB = makeLocalDB(); $('#demo').classList.remove('hidden');
+    } else DB = await makeFirebaseDB(window.FB_CONFIG);
+  } catch (e) { $('#app').innerHTML = `<div class="auth"><div class="card"><h2>تعذر تشغيل البرنامج</h2><p>اتأكد من الإنترنت وحدّث الصفحة.</p><p class="mut">${esc(e.message)}</p></div></div>`; return; }
+  window.addEventListener('hashchange', route);
+  DB.onAuth(onAuth);
+  setInterval(checkReminders, 30000);
+  setInterval(heartbeat, 120000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { heartbeat(); checkReminders(); } });
+}
+
+async function onAuth(u) {
+  unsubAll(); S.auth = u; S.me = null;
+  if (!u) { renderAuth(); return; }
+  $('#app').innerHTML = '<div class="empty">جاري التحميل…</div>';
+  try {
+    let me = await DB.get('users', u.uid);
+    if (!me) { me = await createProfile(u, S.pendingProfile || { name: unameOf(u.email), phone: '' }); S.pendingProfile = null; }
+    if (!me.active) { $('#app').innerHTML = `<div class="auth"><div class="card"><h2>الحساب موقوف</h2><p>تم إيقاف الحساب ده. كلّم مدير البرنامج.</p><button class="btn p" onclick="App.logout(true)">رجوع</button></div></div>`; return; }
+    S.me = me;
+    if (!SS.getItem('mwz_logged_' + u.uid)) { SS.setItem('mwz_logged_' + u.uid, '1'); await DB.update('users', u.uid, { lastLogin: Date.now(), lastSeen: Date.now() }).catch(() => { }); log('login', '', 'دخول من ' + device()); }
+    S.subs.me = DB.listenDoc('users', u.uid, d => { if (!d) return; const was = S.me && S.me.active; S.me = d; if (was && !d.active) { toast('تم إيقاف حسابك من المدير', 'bad'); App.logout(true); return; } resubscribe(); refresh(); });
+    resubscribe(true);
+    if (!location.hash) location.hash = 'home'; else route();
+    setTimeout(() => checkReminders(true), 1500);
+  } catch (e) { $('#app').innerHTML = `<div class="auth"><div class="card"><h2>تعذر التحميل</h2><p class="err">${esc(authErr(e))}</p><button class="btn" onclick="App.logout(true)">خروج</button></div></div>`; }
+}
+
+async function createProfile(u, extra) {
+  const uname = unameOf(u.email);
+  const role = uname === ADMIN_USERNAME ? 'admin' : 'viewer';
+  const me = { username: uname, name: extra.name || uname, phone: extra.phone || '', role, active: true, perms: { ...ROLE_DEFAULTS[role === 'admin' ? 'admin' : 'viewer'] }, createdAt: Date.now(), lastLogin: Date.now(), lastSeen: Date.now() };
+  await DB.set('users', u.uid, me);
+  S.me = me;
+  await log('register', '', `${me.name} (${uname}) — ${ROLES[role]}`);
+  return { id: u.uid, ...me };
+}
+
+function unsubAll() { Object.values(S.subs).forEach(f => { try { f && f(); } catch (e) { } }); S.subs = {}; S.permKey = ''; S.units = []; S.contacts = {}; S.comm = {}; S.appts = []; S.users = []; S.logs = []; }
+function sub(key, on, fn) { if (on && !S.subs[key]) S.subs[key] = fn(); if (!on && S.subs[key]) { S.subs[key](); delete S.subs[key]; } }
+function resubscribe(force) {
+  const key = [S.me.role, ...PERMS.map(p => can(p.k) ? 1 : 0)].join('');
+  if (key === S.permKey && !force) return; S.permKey = key;
+  const errh = e => console.warn(e);
+  sub('units', true, () => DB.listen('units', a => { S.units = a; refresh(); }, errh));
+  sub('config', true, () => DB.listenDoc('lists', 'main', d => { if (!d && isAdmin()) { DB.set('lists', 'main', defaultConfig()); return; } S.config = d; refresh(); }, errh));
+  sub('contacts', can('seeOwner'), () => DB.listen('units_contacts', a => { S.contacts = Object.fromEntries(a.map(x => [x.id, x])); refresh(); }, errh));
+  if (!can('seeOwner')) S.contacts = {};
+  sub('comm', can('seeCommission'), () => DB.listen('units_comm', a => { S.comm = Object.fromEntries(a.map(x => [x.id, x])); refresh(); }, errh));
+  if (!can('seeCommission')) S.comm = {};
+  sub('appts', can('appts'), () => DB.listen('appointments', a => { S.appts = a.sort((x, y) => x.at - y.at); refresh(); }, errh));
+  if (!can('appts')) S.appts = [];
+  sub('users', isAdmin(), () => DB.listen('users', a => { S.users = a; refresh(); }, errh));
+  sub('logs', isAdmin(), () => DB.listen('logs', a => { S.logs = a; refresh(); }, errh, { orderBy: 'at', limit: 500 }));
+}
+function heartbeat() { if (S.auth && S.me && !document.hidden) DB.update('users', S.auth.uid, { lastSeen: Date.now() }).catch(() => { }); }
+async function log(action, target, details, changes) {
+  try { await DB.add('logs', { at: Date.now(), uid: S.auth.uid, name: S.me?.name || unameOf(S.auth.email), action, target: target || '', details: details || '', changes: changes || [], device: device() }); } catch (e) { console.warn('log', e); }
+}
+
+// ================== Router & render ==================
+const backRow = () => `<div class="backrow"><a class="btn sm" onclick="App.back()">→ رجوع</a></div>`;
+function route() { S.navCount = (S.navCount || 0) + 1; const h = (location.hash || '#home').slice(1).split('/'); S.view = h[0] || 'home'; S.arg = h[1] ? decodeURIComponent(h[1]) : null; S.form = null; render(); window.scrollTo(0, 0); }
+const go = h => { if (location.hash === '#' + h) route(); else location.hash = h; };
+function refresh() {
+  if (!S.me) return;
+  const ae = document.activeElement;
+  if (S.view === 'new' || S.view === 'edit') { if (!S.form) render(); else renderHeader(); return; }
+  if (S.view === 'list') { renderHeader(); renderResults(); return; }
+  if (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && $('#app').contains(ae)) { renderHeader(); S.pending = true; return; }
+  render();
+}
+function render() {
+  if (!S.me) return;
+  S.pending = false;
+  const v = S.view;
+  const body = v === 'list' ? viewList() : v === 'unit' ? viewUnit() : (v === 'new' || v === 'edit') ? viewForm() : v === 'appts' ? viewAppts() : v === 'settings' ? viewSettings() : v === 'account' ? viewAccount() : viewHome();
+  const back = v === 'home' ? '' : backRow();
+  $('#app').innerHTML = `<div class="top" id="hdr"></div><div class="wrap" id="main">${back}${body}</div>`;
+  renderHeader();
+  if (v === 'list') renderResults();
+  if (v === 'unit' && S.arg) { ensureMedia(S.arg); renderGallery(); }
+  if (v === 'edit' && S.arg) ensureMedia(S.arg);
+  if ((v === 'new' || v === 'edit') && S.form) { renderFormLinks(); renderFormMedia(); updateCalc(); }
+}
+function renderHeader() {
+  const h = $('#hdr'); if (!h) return;
+  const n = bellCount();
+  h.innerHTML = `<div class="wrap"><a class="brand" onclick="App.go('home')">${LOGO}${BRAND}</a>
+  <nav class="nav">
+    <a onclick="App.go('home')" class="${S.view === 'home' ? 'on' : ''}">🏠<span class="lb">الرئيسية</span></a>
+    <a onclick="App.openList({})" class="${S.view === 'list' ? 'on' : ''}">📋<span class="lb">الوحدات</span></a>
+    ${can('appts') ? `<a onclick="App.go('appts')" class="${S.view === 'appts' ? 'on' : ''}">🔔${n ? `<span class="badge">${n}</span>` : ''}<span class="lb">المواعيد</span></a>` : ''}
+    ${isAdmin() ? `<a onclick="App.go('settings')" class="${S.view === 'settings' ? 'on' : ''}">⚙️<span class="lb">الإدارة</span></a>` : ''}
+    ${canShowInstall() ? `<a onclick="App.install()" title="تثبيت البرنامج كأيقونة على الجهاز">📥<span class="lb">تثبيت</span></a>` : ''}
+    <a onclick="App.go('account')" class="${S.view === 'account' ? 'on' : ''}">👤<span class="lb">${esc(S.me.name)}</span></a>
+    <span class="who">${ROLES[S.me.role] || ''}</span>
+    <a onclick="App.logout()">↩<span class="lb">خروج</span></a>
+  </nav></div>`;
+}
+
+// ================== Auth view ==================
+function renderAuth() {
+  const t = S.authTab;
+  $('#app').innerHTML = `<div class="auth"><div class="logo">${LOGO}${BRAND}</div>
+  <div class="card"><div class="tabs"><a class="${t === 'login' ? 'on' : ''}" onclick="App.authTab('login')">دخول</a><a class="${t === 'reg' ? 'on' : ''}" onclick="App.authTab('reg')">حساب جديد</a></div>
+  <form class="stack" onsubmit="event.preventDefault();App.${t === 'login' ? 'login' : 'register'}()">
+    ${t === 'reg' ? `<div><label class="f">الاسم بالكامل</label><input type="text" id="a_name" required></div>` : ''}
+    <div><label class="f">اسم المستخدم (إنجليزي)</label><input type="text" id="a_user" dir="ltr" autocomplete="username" autocapitalize="none" required placeholder="مثال: ahmed"></div>
+    ${t === 'reg' ? `<div><label class="f">رقم الموبايل</label><input type="tel" id="a_phone" dir="ltr"></div>` : ''}
+    <div><label class="f">كلمة المرور</label><input type="password" id="a_pass" dir="ltr" autocomplete="${t === 'login' ? 'current-password' : 'new-password'}" required></div>
+    ${t === 'reg' ? `<div><label class="f">تأكيد كلمة المرور</label><input type="password" id="a_pass2" dir="ltr" autocomplete="new-password" required></div><div class="mut">الحساب الجديد بيبدأ بصلاحية <b>مشاهد</b>، والمدير يقدر يغيّرها.</div>` : ''}
+    <div class="err" id="a_err"></div>
+    <button class="btn p" style="width:100%;padding:10px" id="a_btn">${t === 'login' ? 'دخول' : 'إنشاء الحساب'}</button>
+  </form></div>
+  <div id="instbox" style="text-align:center">${canShowInstall() ? `<a class="btn g" onclick="App.install()">📥 تثبيت البرنامج كأيقونة على الجهاز</a>` : ''}</div></div>`;
+}
+
+// ================== Home ==================
+function bellItems() { const now = Date.now(), end = dayStart() + 864e5; return S.appts.filter(a => !a.done && (a.at < end || now >= a.at - (a.remind || 0) * 60000)); }
+function bellCount() { return can('appts') ? bellItems().length : 0; }
+function viewHome() {
+  const cnt = s => S.units.filter(u => u.section === s).length;
+  const up = S.appts.filter(a => !a.done && a.at < Date.now() + 7 * 864e5).slice(0, 6);
+  return `<form class="search" onsubmit="event.preventDefault();App.homeSearch()">
+    <input type="search" id="hq" placeholder="ابحث برقم الكود أو المنطقة أو نوع الوحدة… مثال: R-15 أو الحي المتميز أو شقة" value="${esc(S.filters.q)}">
+    <select id="hqf">${[['all', 'الكل'], ['code', 'الكود'], ['area', 'المنطقة'], ['type', 'نوع الوحدة']].map(([k, n]) => `<option value="${k}" ${S.filters.qf === k ? 'selected' : ''}>${n}</option>`).join('')}</select>
+    <button class="btn g">بحث</button>
+  </form>
+  <div class="secs">${Object.entries(SECTIONS).map(([k, s]) => `<a onclick="App.openList({section:'${k}'})"><b>${s.n}</b><small>${s.d}</small><span class="n">${cnt(k)} وحدة</span></a>`).join('')}</div>
+  <div class="ops">${OPS.map(o => `<a onclick="App.openList({op:'${o}'})">${o}</a>`).join('')}</div>
+  <div class="homelow">
+    <div class="card" style="margin:0">${can('appts') ? `<div class="row"><b>📅 المواعيد القريبة</b><span class="sp"></span><a class="btn sm" onclick="App.go('appts')">كل المواعيد</a></div>
+      ${up.length ? `<ul class="apl">${up.map(apptLine).join('')}</ul>` : '<div class="mut">مفيش مواعيد خلال الأسبوع ده</div>'}` :
+      `<b>أهلاً ${esc(S.me.name)}</b><div class="mut">صلاحيتك: ${ROLES[S.me.role]}. ${S.me.role === 'viewer' ? 'تقدر تبحث وتشوف الوحدات. لو محتاج صلاحيات أكتر كلّم المدير.' : ''}</div>`}
+      <div class="row" style="margin-top:8px">${STATUSES.map(s => `<span class="chip" onclick="App.openList({status:'${s.k}'})">${stBadge(s.k)} ${S.units.filter(u => u.status === s.k).length}</span>`).join('')}</div>
+    </div>
+    ${can('add') ? `<a class="addbig" onclick="App.go('new')">+ إضافة وحدة</a>` : `<a class="addbig" style="background:var(--navy)" onclick="App.openList({})">📋 كل الوحدات</a>`}
+  </div>`;
+}
+function apptLine(a) {
+  const late = a.at < Date.now();
+  return `<li><span class="${late ? 'late' : ''}">${relDay(a.at)} ${fmtTime(a.at)}</span> — <b>${esc(a.type)}</b>${a.title ? ' · ' + esc(a.title) : ''}${a.unitCode ? ` · <a onclick="App.openUnitByCode('${esc(a.unitCode)}')" class="ltr">${esc(a.unitCode)}</a>` : ''}</li>`;
+}
+
+// ================== List ==================
+function haystack(u) {
+  const c = S.contacts[u.id] || {};
+  return norm([u.code, SECTIONS[u.section]?.n, u.type, u.op, statusOf(u.status).n, u.city, u.district, u.sub, u.street, u.plotNo, u.buildingNo, u.floor, u.unitNo, (u.activities || []).join(' '), u.notes, ...CONTACT_FIELDS.map(f => c[f])].join(' | '));
+}
+function codeMatch(u, q) { const s = String(q).replace(/[\s-]/g, '').toUpperCase().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)); const m = /^([RCT])?0*(\d+)$/.exec(s); if (m) return (!m[1] || u.section === m[1]) && u.seq === +m[2]; return norm(u.code).includes(norm(q)); }
+function matchUnit(u) {
+  const f = S.filters;
+  if (f.section && u.section !== f.section) return false;
+  if (f.op && u.op !== f.op) return false;
+  if (f.status && u.status !== f.status) return false;
+  const q = (f.q || '').trim(); if (!q) return true;
+  if (f.qf === 'code') return codeMatch(u, q);
+  if (f.qf === 'area') { const h = norm([u.city, u.district, u.sub, u.street].join(' ')); return norm(q).split(' ').every(t => h.includes(t)); }
+  if (f.qf === 'type') return norm(u.type).includes(norm(q));
+  if (codeMatch(u, q)) return true;
+  const h = haystack(u); return norm(q).split(' ').every(t => h.includes(t));
+}
+function viewList() {
+  const f = S.filters;
+  return `<div class="filters">
+    <div class="row"><input type="search" id="lq" placeholder="بحث بالكود أو المنطقة أو النوع أو الاسم…" value="${esc(f.q)}" oninput="App.setQ(this.value)" style="flex:1;min-width:180px">
+    <select id="lqf" style="width:auto" onchange="App.setF('qf',this.value)">${[['all', 'الكل'], ['code', 'الكود'], ['area', 'المنطقة'], ['type', 'نوع الوحدة']].map(([k, n]) => `<option value="${k}" ${f.qf === k ? 'selected' : ''}>${n}</option>`).join('')}</select>
+    ${can('add') ? `<a class="btn g" onclick="App.go('new')">+ إضافة وحدة</a>` : ''}</div>
+    <div class="row" id="fchips"></div>
+  </div>
+  <div class="row" style="margin-bottom:8px"><b id="rcount"></b><span class="sp"></span>${isAdmin() ? `<a class="btn sm" onclick="App.exportCSV(true)">⬇ تحميل النتيجة Excel</a>` : ''}</div>
+  <div id="results"></div>`;
+}
+function renderResults() {
+  const box = $('#results'); if (!box) return;
+  const f = S.filters;
+  const chip = (on, label, act) => `<span class="chip ${on ? 'on' : ''}" onclick="${act}">${label}</span>`;
+  $('#fchips').innerHTML =
+    chip(!f.section, 'كل الأقسام', "App.setF('section','')") + Object.entries(SECTIONS).map(([k, s]) => chip(f.section === k, s.n, `App.setF('section','${k}')`)).join('') + '<span style="width:10px"></span>' +
+    chip(!f.op, 'كل العمليات', "App.setF('op','')") + OPS.map(o => chip(f.op === o, o, `App.setF('op','${o}')`)).join('') + '<span style="width:10px"></span>' +
+    chip(!f.status, 'كل الحالات', "App.setF('status','')") + STATUSES.map(s => chip(f.status === s.k, s.n, `App.setF('status','${s.k}')`)).join('');
+  const list = S.units.filter(matchUnit).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  $('#rcount').textContent = list.length + ' وحدة';
+  box.innerHTML = list.length ? `<div class="units">${list.map(unitCard).join('')}</div>` : `<div class="empty">مفيش وحدات مطابقة${can('add') ? ` — <a onclick="App.go('new')">أضف وحدة</a>` : ''}</div>`;
+}
+function unitCard(u) {
+  const st = statusOf(u.status);
+  return `<div class="u" style="border-top-color:${st.c}" onclick="App.go('unit/${u.id}')">${u.status === 'sold' ? '<div class="stamp">تم البيع</div>' : ''}
+    <div class="row"><span class="code">${esc(u.code)}</span><span class="sp"></span>${stBadge(u.status)}</div>
+    <div class="t">${esc(u.type)} · ${esc(u.op)}</div>
+    <div class="l">📍 ${esc([u.district, u.sub].filter(Boolean).join(' — ') || u.city || '')}${u.street ? ' · ' + esc(u.street) : ''}</div>
+    <div class="l">${numLine(u)}${specLine(u)}</div>
+    <div class="row"><span class="mut">${u.area ? fmt(u.area) + ' م²' : ''}</span><span class="sp"></span><span class="pr">${u.price ? fmt(u.price) + ' ج' + (u.op === 'تأجير' ? ' / شهر' : '') : ''}</span></div>
+  </div>`;
+}
+function specLine(u) { const p = []; if (u.rooms) p.push(u.rooms + ' غرف'); if (u.baths) p.push(u.baths + ' حمام'); if (u.photoCount) p.push('📷 ' + u.photoCount); const l = unitLinks(u).length; if (l) p.push('🔗 ' + l); return p.length ? (numLine(u) ? ' · ' : '') + esc(p.join(' · ')) : ''; }
+function numLine(u) { const p = []; if (u.plotNo) p.push('قطعة ' + u.plotNo); if (u.buildingNo) p.push('عمارة ' + u.buildingNo); if (u.floor) p.push('دور ' + u.floor); if (u.unitNo) p.push('رقم ' + u.unitNo); return esc(p.join(' · ')); }
+
+// ================== Unit view ==================
+const kindOf = (sec, type) => ((cfg().types[sec] || []).find(t => t.n === type) || {}).k || 'building';
+const unitNoLabel = t => /شقة|دوبلكس/.test(t) ? 'رقم الشقة' : /محل/.test(t) ? 'رقم المحل' : /مكتب/.test(t) ? 'رقم المكتب' : 'رقم الوحدة';
+function viewUnit() {
+  const u = S.units.find(x => x.id === S.arg);
+  if (!u) return `<div class="empty">${S.units.length ? 'الوحدة دي مش موجودة (ممكن تكون اتحذفت)' : 'جاري التحميل…'}</div>`;
+  const c = S.contacts[u.id] || {}, m = S.comm[u.id] || {};
+  const kv = (k, v, raw) => (v === '' || v == null) ? '' : `<div><span>${k}</span><span>${raw ? v : esc(v)}</span></div>`;
+  const rent = u.op === 'تأجير';
+  const ppm = !rent && u.area && u.price ? u.price / u.area : null;
+  const commVal = m.pct && u.price ? u.price * m.pct / 100 : null;
+  const appts = S.appts.filter(a => a.unitId === u.id);
+  const showTenant = c.tenantName || c.tenantPhone || c.tenantStart || c.tenantEnd;
+  const links = unitLinks(u);
+  const specs = ['rooms', 'baths', 'kitchens', 'receptions'].some(f => u[f]);
+  const party = (title, name, phone, extra = '') => (name || phone || extra) ? `<div class="party"><h4>${title}</h4><div class="kv">${kv('الاسم', name)}${kv('التليفون', phoneLinks(phone), 1)}${extra}</div></div>` : '';
+  return `<div class="card"><div class="uv-head"><span class="code">${esc(u.code)}</span>${stBadge(u.status)}${u.status === 'sold' ? '<span class="bigstamp">تم البيع</span>' : ''}<span class="sp"></span>
+    ${can('edit') ? `<select style="width:auto" onchange="App.quickStatus('${u.id}',this.value)">${STATUSES.map(s => `<option value="${s.k}" ${u.status === s.k ? 'selected' : ''}>${s.n}</option>`).join('')}</select>` : ''}
+    ${can('edit') ? `<a class="btn" onclick="App.go('edit/${u.id}')">✏️ تعديل</a>` : ''}
+    ${can('print') ? `<a class="btn p" onclick="App.printDialog('${u.id}')">🖨 طباعة</a>` : ''}
+    ${can('appts') ? `<a class="btn" onclick="App.apptDialog('${u.id}')">📅 موعد</a>` : ''}
+    ${can('delete') ? `<a class="btn r" onclick="App.delUnit('${u.id}')">🗑 حذف</a>` : ''}
+  </div>
+  <div id="gallery"></div>
+  <h3>البيانات الأساسية</h3><div class="kv">${kv('القسم', SECTIONS[u.section]?.n)}${kv('نوع الوحدة', u.type)}${kv('نوع العملية', OPS_FULL[u.op] || u.op)}${kv('الحالة', statusOf(u.status).n)}${kv('النشاط', (u.activities || []).join('، '))}</div>
+  <h3>الموقع</h3><div class="kv">${kv('المدينة', u.city)}${kv('الحي / المنطقة', u.district)}${kv('المجاورة / المنطقة', u.sub)}${kv('الشارع', u.street)}${kv('رقم القطعة', u.plotNo)}${kv('رقم العمارة', u.buildingNo)}${kv('الدور', u.floor)}${kv(unitNoLabel(u.type), u.unitNo)}</div>
+  ${specs ? `<h3>مواصفات الوحدة</h3><div class="kv">${kv('عدد الغرف', u.rooms)}${kv('عدد الحمامات', u.baths)}${kv('عدد المطابخ', u.kitchens)}${kv('عدد الريسبشن', u.receptions)}</div>` : ''}
+  <h3>المساحة والسعر</h3><div class="kv">${kv('المساحة', u.area ? fmt(u.area) + ' م²' : '')}${kv(rent ? 'الإيجار الشهري' : 'السعر', u.price ? fmt(u.price) + ' جنيه' : '')}${kv('سعر المتر', ppm ? fmt(Math.round(ppm)) + ' جنيه' : '')}
+    ${can('seeCommission') ? kv('نسبة العمولة', m.pct ? m.pct + ' %' : '') + kv('قيمة العمولة', commVal ? fmt(Math.round(commVal)) + ' جنيه' : '') : ''}</div>
+  ${can('seeOwner') ? `<h3>العارض والأطراف</h3><div class="parties">
+    ${party('📣 العارض' + (c.presenterKind ? ' — ' + esc(c.presenterKind) : ''), c.presenterName, c.presenterPhone)}
+    ${PARTIES.map(([k, n]) => party(PARTY_ICON[k] + ' ' + n, c[k + 'Name'], c[k + 'Phone'], k === 'tenant' && (c.tenantStart || c.tenantEnd) ? kv('عقد الإيجار', [c.tenantStart && 'من ' + fmtDate(Date.parse(c.tenantStart)), c.tenantEnd && 'إلى ' + fmtDate(Date.parse(c.tenantEnd))].filter(Boolean).join(' ')) : '')).join('')}
+    </div>` : ''}
+  ${links.length ? `<h3>روابط الصور والفيديو</h3><div class="row">${links.map((l, i) => `<a class="btn" href="${esc(l)}" target="_blank" rel="noopener">${linkLabel(l, i)}</a>`).join('')}</div>` : ''}
+  ${u.notes ? `<h3>ملاحظات</h3><div style="white-space:pre-wrap">${esc(u.notes)}</div>` : ''}
+  ${can('appts') && appts.length ? `<h3>مواعيد الوحدة</h3><ul class="apl">${appts.map(a => `<li>${a.done ? '✅' : '⏳'} ${apptLine(a).replace(/^<li>|<\/li>$/g, '')}</li>`).join('')}</ul>` : ''}
+  <div class="mut" style="margin-top:12px">أضافها: ${esc(u.createdByName || '')} — ${fmtDT(u.createdAt)}${u.updatedAt && u.updatedAt !== u.createdAt ? ` · آخر تعديل: ${esc(u.updatedByName || '')} — ${fmtDT(u.updatedAt)}` : ''}</div>
+  </div>`;
+}
+const PARTY_ICON = { owner: '🏠', seller: '🤝', buyer: '🛒', broker: '🧭', tenant: '🔑' };
+const MAX_MEDIA = 5;
+const unitLinks = u => (u.links && u.links.length ? u.links : [u.photos, u.video]).filter(Boolean);
+function linkLabel(l, i) { return /youtu\.?be/i.test(l) ? '▶ فيديو يوتيوب' : /drive\.google|photos\.google/i.test(l) ? '📁 جوجل درايف' : /\.(jpe?g|png|webp|gif)(\?|$)/i.test(l) ? '🖼 صورة' : /\.(mp4|mov|webm)(\?|$)/i.test(l) ? '🎬 فيديو' : /facebook|fb\.watch/i.test(l) ? '📘 فيسبوك' : '🔗 رابط ' + (i + 1); }
+function ensureMedia(id) {
+  if (S.mediaFor === id && S.subs.media) return;
+  if (S.subs.media) { S.subs.media(); delete S.subs.media; }
+  S.mediaFor = id; S.mediaItems = null;
+  S.subs.media = DB.listenWhere('units_media', 'unitId', id, a => { S.mediaItems = a.sort((x, y) => (x.createdAt || 0) - (y.createdAt || 0)); if (S.view === 'unit') renderGallery(); if (S.view === 'edit') renderFormMedia(); }, e => console.warn(e));
+}
+function renderGallery() {
+  const g = $('#gallery'); if (!g) return;
+  const items = S.mediaFor === S.arg ? (S.mediaItems || []) : [];
+  g.innerHTML = items.length ? `<div class="gal">${items.map((m, i) => `<img src="${m.data}" alt="صورة ${i + 1}" onclick="App.lightbox(${i})">`).join('')}</div>` : '';
+}
+function renderFormLinks() {
+  const box = $('#flinks'); if (!box || !S.form) return; const L = S.form.links;
+  box.innerHTML = L.map((l, i) => `<div class="inl" style="margin-bottom:6px"><input type="url" dir="ltr" placeholder="https://" value="${esc(l)}" oninput="App.setLink(${i},this.value)"><button class="plus" type="button" style="color:var(--bad);border-color:#f0c4c0" onclick="App.delLink(${i})">×</button></div>`).join('') +
+    (L.length < MAX_MEDIA ? `<a class="btn sm" onclick="App.addLink()">+ رابط${L.length ? ' تاني' : ''}</a>` : '<span class="mut">وصلت للحد الأقصى (5 روابط)</span>');
+}
+function formMediaList() { const F = S.form; const ex = (F.id && S.mediaFor === F.id ? (S.mediaItems || []) : []).filter(m => !F.removed.includes(m.id)); return ex.map(m => ({ id: m.id, data: m.data })).concat(F.newPhotos.map((n, i) => ({ nid: i, data: n.data }))); }
+function renderFormMedia() {
+  const box = $('#fmedia'); if (!box || !S.form) return; const L = formMediaList();
+  box.innerHTML = `<div class="gal">${L.map(m => `<div class="th"><img src="${m.data}"><button type="button" onclick="${m.id ? `App.rmMedia('${m.id}')` : `App.rmNew(${m.nid})`}">×</button></div>`).join('')}</div>` +
+    (L.length < MAX_MEDIA ? `<a class="btn" onclick="document.getElementById('fpick').click()">📷 رفع صور من الجهاز</a> <span class="mut">(${L.length} من ${MAX_MEDIA})</span>` : `<span class="mut">وصلت للحد الأقصى (${MAX_MEDIA} صور)</span>`);
+}
+async function compressImage(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const s = Math.min(1, 1280 / Math.max(img.width, img.height)); const w = Math.round(img.width * s), h = Math.round(img.height * s);
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
+    let q = 0.82, d = c.toDataURL('image/jpeg', q); while (d.length > 650000 && q > 0.35) { q -= 0.1; d = c.toDataURL('image/jpeg', q); }
+    return d;
+  } finally { URL.revokeObjectURL(url); }
+}
+
+// ================== Form (new / edit) ==================
+function initForm() {
+  if (S.form) return;
+  if (S.view === 'edit') {
+    const u = S.units.find(x => x.id === S.arg); if (!u) return;
+    S.form = { id: u.id, u: clean(u), c: clean(S.contacts[u.id] || {}), m: clean(S.comm[u.id] || {}), links: unitLinks(u).slice(0, MAX_MEDIA), newPhotos: [], removed: [] };
+    delete S.form.c.id; delete S.form.m.id;
+  } else {
+    const c0 = cfg().cities[0]?.name || '';
+    S.form = { id: null, u: { section: S.filters.section || 'R', type: '', op: S.filters.op || 'بيع', status: 'available', city: c0, district: '', sub: '', activities: [] }, c: { presenterKind: 'المالك' }, m: {}, links: [], newPhotos: [], removed: [] };
+  }
+}
+function viewForm() {
+  if (S.view === 'new' && !can('add')) return '<div class="empty">مالكش صلاحية إضافة وحدات</div>';
+  if (S.view === 'edit' && !can('edit')) return '<div class="empty">مالكش صلاحية تعديل الوحدات</div>';
+  initForm();
+  if (!S.form) return '<div class="empty">جاري التحميل…</div>';
+  const F = S.form, u = F.u, c = F.c, C = cfg();
+  const kind = kindOf(u.section, u.type);
+  const city = C.cities.find(x => x.name === u.city) || { districts: [] };
+  const dist = city.districts.find(x => x.name === u.district) || { subs: [] };
+  const opt = (arr, v, ph) => (ph ? `<option value="">${ph}</option>` : '') + arr.map(x => `<option ${x === v ? 'selected' : ''}>${esc(x)}</option>`).join('') + (v && !arr.includes(v) ? `<option selected>${esc(v)}</option>` : '');
+  const inp = (k, lbl, type = 'text', extra = '') => `<div><label class="f">${lbl}</label><input type="${type}" value="${esc(u[k] ?? '')}" oninput="App.fu('${k}',this.value)" ${extra}></div>`;
+  const cinp = (k, lbl, type = 'text', extra = '') => `<div><label class="f">${lbl}</label><input type="${type}" value="${esc(c[k] ?? '')}" oninput="App.fc('${k}',this.value)" ${extra}></div>`;
+  const rent = u.op === 'تأجير';
+  const showTenant = rent || u.op === 'إدارة' || u.status === 'rented' || c.tenantName;
+  const canAddList = can('add') || isAdmin();
+  const showRooms = u.section === 'R' && (kind === 'unit' || /فيلا|دوبلكس/.test(u.type || ''));
+  const people = [...new Set(Object.values(S.contacts).flatMap(x => PARTIES.map(p => x[p[0] + 'Name']).concat(x.presenterName)).filter(Boolean))];
+  return `<h1>${F.id ? 'تعديل الوحدة ' + esc(u.code) : 'إضافة وحدة جديدة'}</h1>
+  <div class="card"><h3>القسم ونوع الوحدة</h3>
+   <div class="row" style="margin-bottom:8px">${Object.entries(SECTIONS).map(([k, s]) => `<span class="chip ${u.section === k ? 'on' : ''}" ${F.id ? '' : `onclick="App.fs('section','${k}')"`}>${s.n}</span>`).join('')}${F.id ? '<span class="mut">(القسم ما يتغيرش بعد الحفظ لأنه مربوط بالكود)</span>' : ''}</div>
+   <div class="grid">
+    <div><label class="f">نوع الوحدة *</label><div class="inl"><select onchange="App.fs('type',this.value)">${opt((C.types[u.section] || []).map(t => t.n), u.type, '— اختار —')}</select>${isAdmin() ? `<button class="plus" type="button" onclick="App.addType('${u.section}')">+</button>` : ''}</div></div>
+    <div><label class="f">نوع العملية *</label><select onchange="App.fs('op',this.value)">${OPS.map(o => `<option value="${o}" ${u.op === o ? 'selected' : ''}>${OPS_FULL[o] || o}</option>`).join('')}</select></div>
+    <div><label class="f">الحالة *</label><select onchange="App.fs('status',this.value)">${STATUSES.map(s => `<option value="${s.k}" ${u.status === s.k ? 'selected' : ''}>${s.n}</option>`).join('')}</select></div>
+   </div>
+   ${u.section !== 'R' ? `<div style="margin-top:8px"><label class="f">النشاط المسموح</label><div>${(C.activities[u.section] || []).map((a, i) => `<span class="chip ${(u.activities || []).includes(a) ? 'on' : ''}" onclick="App.toggleAct(${i})">${esc(a)}</span>`).join('')}${canAddList ? `<span class="chip add" onclick="App.addActivity('${u.section}',true)">+ نشاط</span>` : ''}</div></div>` : ''}
+  </div>
+  <div class="card"><h3>الموقع</h3><div class="grid">
+    <div><label class="f">المدينة</label><div class="inl"><select onchange="App.fs('city',this.value)">${opt(C.cities.map(x => x.name), u.city, '— اختار —')}</select>${canAddList ? `<button class="plus" type="button" onclick="App.addCity(true)">+</button>` : ''}</div></div>
+    <div><label class="f">الحي / المنطقة</label><div class="inl"><select onchange="App.fs('district',this.value)">${opt(city.districts.map(x => x.name), u.district, '— اختار —')}</select>${canAddList ? `<button class="plus" type="button" title="إضافة حي" onclick="App.addDistrict(true)">+</button>` : ''}</div></div>
+    <div><label class="f">المجاورة / المنطقة</label><div class="inl"><select onchange="App.fs('sub',this.value)">${opt(dist.subs, u.sub, dist.subs.length ? '— اختار —' : '— لا يوجد —')}</select>${canAddList && u.district ? `<button class="plus" type="button" title="إضافة مجاورة" onclick="App.addSub(true)">+</button>` : ''}</div></div>
+    ${inp('street', 'اسم الشارع (إن وجد)')}
+    ${kind !== 'unit' ? inp('plotNo', 'رقم القطعة / الأرض') : ''}
+    ${kind !== 'land' ? inp('buildingNo', 'رقم العمارة') : ''}
+    ${kind === 'unit' ? `<div><label class="f">الدور</label><input type="text" list="floors" value="${esc(u.floor ?? '')}" oninput="App.fu('floor',this.value)"></div>` + inp('unitNo', unitNoLabel(u.type)) : ''}
+  </div></div>
+  ${showRooms ? `<div class="card"><h3>مواصفات الوحدة</h3><div class="grid">
+    ${inp('rooms', 'عدد الغرف', 'text', 'inputmode="numeric" dir="ltr"')}${inp('baths', 'عدد الحمامات', 'text', 'inputmode="numeric" dir="ltr"')}
+    ${inp('kitchens', 'عدد المطابخ', 'text', 'inputmode="numeric" dir="ltr"')}${inp('receptions', 'عدد الريسبشن', 'text', 'inputmode="numeric" dir="ltr"')}
+  </div></div>` : ''}
+  <div class="card"><h3>المساحة والسعر</h3><div class="grid">
+    ${inp('area', 'المساحة (م²)', 'text', 'inputmode="decimal" dir="ltr"')}
+    ${inp('price', rent ? 'قيمة الإيجار الشهري (جنيه)' : 'السعر (جنيه)', 'text', 'inputmode="decimal" dir="ltr"')}
+    ${!rent ? `<div><label class="f">سعر المتر</label><div id="ppm" style="padding:8px 0;font-weight:800;color:var(--gold2)"></div></div>` : ''}
+    ${can('seeCommission') ? `<div><label class="f">نسبتي (العمولة) %</label><input type="text" inputmode="decimal" dir="ltr" value="${esc(F.m.pct ?? '')}" oninput="App.fm(this.value)"></div><div><label class="f">قيمة العمولة</label><div id="commv" style="padding:8px 0;font-weight:800;color:var(--ok)"></div></div>` : ''}
+  </div></div>
+  ${can('seeOwner') ? `<div class="card"><h3>📣 العارض (مين عارض الوحدة)</h3><div class="grid">
+    <div><label class="f">نوع العارض</label><select onchange="App.fc('presenterKind',this.value)">${opt(PRESENTER_KINDS, c.presenterKind)}</select></div>
+    ${cinp('presenterName', 'اسم العارض', 'text', 'list="people"')}${cinp('presenterPhone', 'تليفون العارض', 'tel', 'dir="ltr"')}
+  </div></div>
+  <div class="card"><h3>الأطراف</h3><div class="parties">
+    ${PARTIES.filter(p => p[0] !== 'tenant' || showTenant).map(([k, n]) => `<div class="party"><h4>${PARTY_ICON[k]} ${n}</h4><div class="grid">
+      ${cinp(k + 'Name', 'اسم ' + n, 'text', 'list="people" onchange="App.autoPhone(\'' + k + '\',this.value)"')}${cinp(k + 'Phone', 'تليفون ' + n, 'tel', 'dir="ltr"')}
+      ${k === 'tenant' ? cinp('tenantStart', 'بداية عقد الإيجار', 'date') + cinp('tenantEnd', 'نهاية عقد الإيجار', 'date') : ''}
+    </div>${k === 'tenant' && can('appts') ? '<div class="mut">لو كتبت نهاية العقد، البرنامج هيعمل تذكير لوحده قبلها بشهر.</div>' : ''}</div>`).join('')}
+  </div></div>` : ''}
+  <div class="card"><h3>الصور والفيديو</h3>
+    <label class="f">روابط من الإنترنت (صور أو فيديو: يوتيوب، جوجل درايف، فيسبوك…) — لحد 5 روابط</label>
+    <div id="flinks"></div>
+    <label class="f" style="margin-top:12px">صور من جهازك — لحد ${MAX_MEDIA} صور بتتحفظ جوه البرنامج</label>
+    <div id="fmedia"></div>
+    <input type="file" id="fpick" accept="image/*,video/*" multiple style="display:none" onchange="App.pickFiles(this)">
+    <div class="mut" style="margin-top:6px">الصور بتتصغّر لوحدها عشان تفتح بسرعة. الفيديو حجمه كبير: ارفعه على يوتيوب أو جوجل درايف وحط الرابط فوق.</div>
+  </div>
+  <div class="card"><h3>ملاحظات</h3><textarea oninput="App.fu('notes',this.value)">${esc(u.notes || '')}</textarea></div>
+  <datalist id="floors">${FLOORS.map(f => `<option value="${f}">`).join('')}</datalist>
+  <datalist id="people">${people.map(p => `<option value="${esc(p)}">`).join('')}</datalist>
+  <div class="err" id="f_err"></div>
+  <div class="row" style="position:sticky;bottom:0;background:var(--bg);padding:10px 0"><button class="btn g" style="padding:10px 30px;font-size:16px" id="f_save" onclick="App.saveUnit()">💾 حفظ</button><a class="btn" onclick="App.back()">إلغاء</a></div>`;
+}
+function updateCalc() {
+  const F = S.form; if (!F) return; const a = num(F.u.area), p = num(F.u.price), pc = num(F.m.pct);
+  const e1 = $('#ppm'); if (e1) e1.textContent = a && p ? fmt(Math.round(p / a)) + ' جنيه / م²' : '—';
+  const e2 = $('#commv'); if (e2) e2.textContent = p && pc ? fmt(Math.round(p * pc / 100)) + ' جنيه' : '—';
+}
+
+function diffs(oldO, newO, fields) {
+  const out = []; fields.forEach(f => { const o = oldO[f] ?? '', n = newO[f] ?? ''; const os = Array.isArray(o) ? o.join('، ') : String(o), ns = Array.isArray(n) ? n.join('، ') : String(n); if (os !== ns) out.push({ f, l: LBL[f] || f, o: f === 'status' ? statusOf(o).n : os, n: f === 'status' ? statusOf(n).n : ns }); }); return out;
+}
+
+// ================== Appointments ==================
+function viewAppts() {
+  if (!can('appts')) return '<div class="empty">مالكش صلاحية المواعيد</div>';
+  const now = Date.now(), t0 = dayStart(), t1 = t0 + 864e5;
+  const open = S.appts.filter(a => !a.done);
+  const groups = [['⚠️ متأخرة', open.filter(a => a.at < t0)], ['اليوم', open.filter(a => a.at >= t0 && a.at < t1)], ['الجاية', open.filter(a => a.at >= t1)], ['✅ اتعملت', S.appts.filter(a => a.done).sort((x, y) => y.at - x.at).slice(0, 30)]];
+  const row = a => `<tr><td>${a.done ? '✅' : a.at < now ? '<span class="late">متأخر</span>' : '⏳'}</td><td>${relDay(a.at)}<br><span class="mut">${fmtTime(a.at)}</span></td><td><b>${esc(a.type)}</b>${a.title ? '<br>' + esc(a.title) : ''}${a.notes ? `<div class="mut">${esc(a.notes)}</div>` : ''}</td><td>${a.unitCode ? `<a class="ltr" onclick="App.openUnitByCode('${esc(a.unitCode)}')">${esc(a.unitCode)}</a>` : ''}</td><td class="mut">${(REMINDS.find(r => r[0] === a.remind) || [0, ''])[1]}<br>${esc(a.createdByName || '')}</td>
+    <td><div class="row">${!a.done ? `<a class="btn sm" onclick="App.apptDone('${a.id}',true)">✓ تم</a>` : `<a class="btn sm" onclick="App.apptDone('${a.id}',false)">↺</a>`}<a class="btn sm" href="${gcal(a)}" target="_blank" rel="noopener" title="إضافة لتقويم جوجل على الموبايل">📅 تقويم</a>${(isAdmin() || a.createdBy === S.auth.uid) ? `<a class="btn sm r" onclick="App.apptDel('${a.id}')">🗑</a>` : ''}</div></td></tr>`;
+  return `<div class="row"><h1 style="margin:0">المواعيد والتذكير</h1><span class="sp"></span><a class="btn g" onclick="App.apptDialog()">+ موعد جديد</a>
+    ${'Notification' in window && Notification.permission !== 'granted' ? `<a class="btn" onclick="App.enableNotif()">🔔 تفعيل الإشعارات</a>` : ''}</div>
+  <div class="warnbox">التذكير بيظهر كرسالة في البرنامج طول ما هو مفتوح (حتى لو في الخلفية). عشان يوصلك التذكير على الموبايل والبرنامج مقفول، دوس «📅 تقويم» جنب الموعد، فيتضاف لتقويم جوجل بتاعك.</div>
+  ${groups.map(([n, a]) => `<h2>${n} <span class="mut">(${a.length})</span></h2>${a.length ? `<div class="scroll"><table class="t"><tr><th></th><th>الميعاد</th><th>الموعد</th><th>الوحدة</th><th>التذكير / بواسطة</th><th></th></tr>${a.map(row).join('')}</table></div>` : '<div class="mut">لا يوجد</div>'}`).join('')}`;
+}
+function gcal(a) {
+  const z = ms => new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const u = S.units.find(x => x.id === a.unitId);
+  const det = [a.title, a.notes, u ? `الوحدة: ${u.code} — ${u.type} — ${[u.district, u.sub].filter(Boolean).join(' / ')}` : ''].filter(Boolean).join('\n');
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('موازن: ' + a.type + (a.unitCode ? ' ' + a.unitCode : '')) + '&dates=' + z(a.at) + '/' + z(a.at + 3600e3) + '&details=' + encodeURIComponent(det);
+}
+function notifiedKey(a) { return 'mwz_n_' + a.id + '_' + a.at; }
+function checkReminders(initial) {
+  if (!S.me || !can('appts')) return;
+  const now = Date.now();
+  const due = S.appts.filter(a => !a.done && now >= a.at - (a.remind || 0) * 60000 && !LS.getItem(notifiedKey(a)));
+  due.slice(0, 5).forEach(a => {
+    LS.setItem(notifiedKey(a), '1');
+    const txt = `🔔 <b>تذكير:</b> ${esc(a.type)}${a.title ? ' — ' + esc(a.title) : ''}${a.unitCode ? ` — <span class="ltr">${esc(a.unitCode)}</span>` : ''}<br><span style="color:#e8d9a8">${relDay(a.at)} ${fmtTime(a.at)}</span>`;
+    const t = toast(txt, '', `${a.unitCode ? `<a class="btn" onclick="App.openUnitByCode('${esc(a.unitCode)}');this.closest('.toast').remove()">فتح الوحدة</a>` : ''}<a class="btn" onclick="App.apptDone('${a.id}',true);this.closest('.toast').remove()">✓ تم</a><a class="btn" onclick="this.closest('.toast').remove()">إخفاء</a>`, 0);
+    try { if ('Notification' in window && Notification.permission === 'granted') new Notification('تذكير موعد — موازن', { body: a.type + (a.title ? ' — ' + a.title : '') + (a.unitCode ? ' — ' + a.unitCode : '') + '\n' + relDay(a.at) + ' ' + fmtTime(a.at) }); } catch (e) { }
+    beep();
+  });
+  if (due.length) renderHeader();
+}
+function beep() { try { const c = new (window.AudioContext || window.webkitAudioContext)(); const o = c.createOscillator(), g = c.createGain(); o.connect(g); g.connect(c.destination); o.frequency.value = 880; g.gain.value = .08; o.start(); setTimeout(() => { o.stop(); c.close(); }, 250); } catch (e) { } }
+
+// ================== Settings (admin) ==================
+function viewSettings() {
+  if (!isAdmin()) return '<div class="empty">الشاشة دي للمدير بس</div>';
+  const t = S.settingsTab;
+  const tabs = [['users', '👥 المستخدمين'], ['logs', '📜 سجل العمليات'], ['lists', '🗂 القوائم والمناطق'], ['backup', '💾 نسخة احتياطية']];
+  return `<h1>الإدارة</h1><div class="tabs">${tabs.map(([k, n]) => `<a class="${t === k ? 'on' : ''}" onclick="App.setTab('${k}')">${n}</a>`).join('')}</div>` +
+    (t === 'users' ? setUsers() : t === 'logs' ? setLogs() : t === 'lists' ? setLists() : setBackup());
+}
+const online = u => u.lastSeen && Date.now() - u.lastSeen < 4 * 60000;
+function setUsers() {
+  const list = [...S.users].sort((a, b) => (a.role === 'admin' ? 0 : a.role === 'employee' ? 1 : 2) - (b.role === 'admin' ? 0 : b.role === 'employee' ? 1 : 2) || (a.name || '').localeCompare(b.name || ''));
+  const on = list.filter(online);
+  return `<div class="card"><b>🟢 المتصلين الآن (${on.length}):</b> ${on.map(u => esc(u.name)).join('، ') || '<span class="mut">محدش</span>'}</div>
+  <div class="mut" style="margin-bottom:6px">أي موظف يقدر يعمل حساب لنفسه من شاشة الدخول، وبيبدأ «مشاهد». غيّر نوعه هنا، وعلّم الصلاحيات اللي تحبها. التغيير بيتطبق فوراً.</div>
+  <div class="scroll"><table class="t"><tr><th>المستخدم</th><th>النوع</th><th>الصلاحيات</th><th>الحالة</th><th>آخر دخول</th></tr>
+  ${list.map(u => { const self = u.id === S.auth.uid; return `<tr><td><b>${esc(u.name)}</b><br><span class="mut ltr">${esc(u.username)}</span>${u.phone ? `<br><span class="mut ltr">${esc(u.phone)}</span>` : ''}</td>
+    <td><select style="width:auto" ${self ? 'disabled' : ''} onchange="App.setRole('${u.id}',this.value)">${Object.entries(ROLES).map(([k, n]) => `<option value="${k}" ${u.role === k ? 'selected' : ''}>${n}</option>`).join('')}</select></td>
+    <td>${u.role === 'admin' ? '<span class="mut">كل الصلاحيات</span>' : PERMS.map(p => `<label class="chip ${(u.perms || {})[p.k] ? 'on' : ''}"><input type="checkbox" style="display:none" ${(u.perms || {})[p.k] ? 'checked' : ''} onchange="App.setPerm('${u.id}','${p.k}',this.checked)">${p.n}</label>`).join('')}</td>
+    <td>${self ? 'أنت' : `<label class="chip ${u.active ? 'on' : ''}"><input type="checkbox" style="display:none" ${u.active ? 'checked' : ''} onchange="App.setActive('${u.id}',this.checked)">${u.active ? 'شغّال' : 'موقوف'}</label>`}<br><span class="dot ${online(u) ? 'on' : ''}"></span><span class="mut">${online(u) ? 'متصل الآن' : (u.lastSeen ? 'آخر ظهور ' + relDay(u.lastSeen) + ' ' + fmtTime(u.lastSeen) : '')}</span></td>
+    <td class="mut">${fmtDT(u.lastLogin)}</td></tr>`; }).join('')}</table></div>`;
+}
+function setLogs() {
+  const f = S.logF;
+  const rows = S.logs.filter(l => (!f.uid || l.uid === f.uid) && (!f.action || l.action === f.action)).slice(0, 300);
+  const names = [...new Map(S.logs.map(l => [l.uid, l.name])).entries()];
+  return `<div class="row" style="margin-bottom:8px"><select style="width:auto" onchange="App.logF('uid',this.value)"><option value="">كل المستخدمين</option>${names.map(([id, n]) => `<option value="${id}" ${f.uid === id ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
+   <select style="width:auto" onchange="App.logF('action',this.value)"><option value="">كل العمليات</option>${Object.entries(ACTIONS).map(([k, n]) => `<option value="${k}" ${f.action === k ? 'selected' : ''}>${n}</option>`).join('')}</select><span class="mut">آخر ${rows.length} عملية</span></div>
+  <div class="scroll"><table class="t"><tr><th>الوقت</th><th>المستخدم</th><th>العملية</th><th>الوحدة</th><th>التفاصيل</th></tr>
+  ${rows.map(l => `<tr><td class="mut" style="white-space:nowrap">${fmtDT(l.at)}</td><td>${esc(l.name)}<div class="mut" style="font-size:11px">${esc(l.device || '')}</div></td><td><b>${ACTIONS[l.action] || esc(l.action)}</b></td><td>${l.target ? `<a class="ltr" onclick="App.openUnitByCode('${esc(l.target)}')">${esc(l.target)}</a>` : ''}</td>
+    <td>${esc(l.details)}${(l.changes || []).length ? `<div style="font-size:13px">${l.changes.map(c => `• ${esc(c.l)}: <span style="color:var(--bad);text-decoration:line-through">${esc(c.o) || 'فاضي'}</span> ← <span style="color:var(--ok)">${esc(c.n) || 'فاضي'}</span>`).join('<br>')}</div>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">لا يوجد</td></tr>'}</table></div>`;
+}
+function setLists() {
+  const C = cfg();
+  return `<div class="warnbox">لما تغيّر اسم حي أو مجاورة أو مدينة، البرنامج بيغيّره كمان في كل الوحدات المسجلة عليه.</div>
+  ${C.cities.map((ct, ci) => `<div class="card"><div class="row"><h2 style="margin:0">🏙 ${esc(ct.name)}</h2><span class="sp"></span><a class="btn sm" onclick="App.renCity(${ci})">تغيير الاسم</a><a class="btn sm r" onclick="App.delCity(${ci})">حذف</a></div>
+    <table class="t" style="margin-top:8px"><tr><th style="width:28%">الحي / المنطقة</th><th>المجاورات / المناطق</th><th style="width:150px"></th></tr>
+    ${ct.districts.map((d, di) => `<tr><td><b>${esc(d.name)}</b></td><td>${d.subs.map((s, si) => `<span class="chip">${esc(s)} <span class="x" title="تغيير الاسم" onclick="App.renSub(${ci},${di},${si})">✎</span><span class="x" onclick="App.delSub(${ci},${di},${si})">×</span></span>`).join('')}<span class="chip add" onclick="App.addSubAt(${ci},${di})">+ مجاورة</span></td>
+      <td><a class="btn sm" onclick="App.renDistrict(${ci},${di})">تغيير الاسم</a> <a class="btn sm r" onclick="App.delDistrict(${ci},${di})">حذف</a></td></tr>`).join('')}</table>
+    <div style="margin-top:8px"><a class="btn g sm" onclick="App.addDistrictAt(${ci})">+ إضافة حي / منطقة</a></div></div>`).join('')}
+  <a class="btn g" onclick="App.addCity()">+ إضافة مدينة</a>
+  <h2>أنواع الوحدات</h2><div class="card">${Object.entries(SECTIONS).map(([k, s]) => `<div style="margin-bottom:6px"><b>${s.n}:</b> ${(C.types[k] || []).map((t, i) => `<span class="chip" title="${KINDS[t.k]}">${esc(t.n)} <span class="mut" style="font-size:11px">(${t.k === 'land' ? 'أرض' : t.k === 'unit' ? 'وحدة' : 'مبنى'})</span><span class="x" onclick="App.delType('${k}',${i})">×</span></span>`).join('')}<span class="chip add" onclick="App.addType('${k}')">+ نوع</span></div>`).join('')}</div>
+  <h2>الأنشطة</h2><div class="card">${['C', 'T'].map(k => `<div style="margin-bottom:6px"><b>${SECTIONS[k].n}:</b> ${(C.activities[k] || []).map((a, i) => `<span class="chip">${esc(a)}<span class="x" onclick="App.delActivity('${k}',${i})">×</span></span>`).join('')}<span class="chip add" onclick="App.addActivity('${k}')">+ نشاط</span></div>`).join('')}</div>
+  <h2>أنواع المواعيد</h2><div class="card">${(C.apptTypes || []).map((a, i) => `<span class="chip">${esc(a)}<span class="x" onclick="App.delApptType(${i})">×</span></span>`).join('')}<span class="chip add" onclick="App.addApptType()">+ نوع</span></div>`;
+}
+function setBackup() {
+  return `<div class="card"><h3>تحميل البيانات</h3><p>نزّل نسخة من كل الوحدات في ملف بيفتح على Excel. يُفضل تعمل كده كل أسبوع.</p>
+  <div class="row"><a class="btn g" onclick="App.exportCSV()">⬇ كل الوحدات (Excel)</a><a class="btn" onclick="App.exportJSON()">⬇ نسخة كاملة (JSON)</a></div>
+  <p class="mut">النسخة الكاملة فيها الوحدات والأطراف والعمولات والمواعيد والقوائم.</p></div>
+  <div class="card"><h3>معلومات</h3><div class="kv"><div><span>عدد الوحدات</span><span>${S.units.length}</span></div><div><span>عدد المستخدمين</span><span>${S.users.length}</span></div><div><span>عدد المواعيد</span><span>${S.appts.length}</span></div></div></div>`;
+}
+function viewAccount() {
+  return `<h1>حسابي</h1><div class="card"><div class="kv"><div><span>الاسم</span><span>${esc(S.me.name)}</span></div><div><span>اسم المستخدم</span><span class="ltr">${esc(S.me.username)}</span></div><div><span>النوع</span><span>${ROLES[S.me.role]}</span></div>
+   <div><span>الصلاحيات</span><span>${S.me.role === 'admin' ? 'كل الصلاحيات' : PERMS.filter(p => can(p.k)).map(p => p.n).join('، ') || 'مشاهدة وبحث فقط'}</span></div></div></div>
+  <div class="card"><h3>تغيير كلمة المرور</h3><div class="grid"><div><label class="f">كلمة المرور الجديدة</label><input type="password" id="np1" dir="ltr"></div><div><label class="f">تأكيدها</label><input type="password" id="np2" dir="ltr"></div></div>
+  <div class="err" id="np_err"></div><button class="btn p" onclick="App.changePass()">حفظ كلمة المرور</button></div>
+  ${'Notification' in window && can('appts') ? `<div class="card"><h3>الإشعارات</h3><p>${Notification.permission === 'granted' ? '✅ الإشعارات شغالة على الجهاز ده' : 'فعّل الإشعارات عشان يظهرلك التذكير حتى لو البرنامج في الخلفية.'}</p>${Notification.permission !== 'granted' ? '<a class="btn" onclick="App.enableNotif()">🔔 تفعيل</a>' : ''}</div>` : ''}`;
+}
+
+// ================== Print ==================
+function printUnit(id, mode) {
+  const u = S.units.find(x => x.id === id); if (!u) return;
+  const internal = mode === 'internal';
+  const c = S.contacts[u.id] || {}, m = S.comm[u.id] || {};
+  const rent = u.op === 'تأجير';
+  const tr = (k, v) => (v === '' || v == null) ? '' : `<td class="k">${k}</td><td>${v}</td>|`;
+  const T = str => { const c = str.split('|').map(x => x.trim()).filter(Boolean); let o = ''; for (let i = 0; i < c.length; i += 2) o += '<tr>' + c[i] + (c[i + 1] || '<td class="k"></td><td></td>') + '</tr>'; return o; };
+  const qr = url => { try { const q = qrcode(0, 'M'); q.addData(safeUrl(url)); q.make(); return q.createSvgTag(3, 0); } catch (e) { return ''; } };
+  const parties = internal && can('seeOwner') ? [['العارض', [c.presenterKind, c.presenterName, c.presenterPhone].filter(Boolean).join(' — ')], ...PARTIES.map(([k, n]) => [n, [c[k + 'Name'], c[k + 'Phone']].filter(Boolean).join(' — ')])].filter(x => x[1]) : [];
+  if (internal && (c.tenantStart || c.tenantEnd)) parties.push(['عقد الإيجار', [c.tenantStart && 'من ' + fmtDate(Date.parse(c.tenantStart)), c.tenantEnd && 'إلى ' + fmtDate(Date.parse(c.tenantEnd))].filter(Boolean).join(' ')]);
+  const links = unitLinks(u).slice(0, 3);
+  const photos = (S.mediaFor === id ? (S.mediaItems || []) : []).slice(0, 2);
+  $('#print').innerHTML = `<div class="pr"><div class="pr-head">${LOGO}${BRAND}<span class="sp"></span><div class="ph">${COMPANY.phones.join('<br>')}</div></div>
+   <div class="pr-title"><span class="code">${esc(u.code)}</span>${stBadge(u.status)}<b>${esc(u.type)} — ${esc(OPS_FULL[u.op] || u.op)}</b><span class="sp"></span><span class="mut">${internal ? 'نسخة داخلية' : ''}</span></div>
+   <h3>بيانات الوحدة</h3><table>${T(`${tr('القسم', SECTIONS[u.section]?.n)}${tr('نوع الوحدة', esc(u.type))}${tr('نوع العملية', esc(OPS_FULL[u.op] || u.op))}${tr('النشاط', esc((u.activities || []).join('، ')))}
+    ${tr('المدينة', esc(u.city))}${tr('الحي / المنطقة', esc(u.district))}${tr('المجاورة / المنطقة', esc(u.sub))}${tr('الشارع', esc(u.street))}${tr('رقم القطعة', esc(u.plotNo))}${tr('رقم العمارة', esc(u.buildingNo))}${tr('الدور', esc(u.floor))}${tr(unitNoLabel(u.type), esc(u.unitNo))}
+    ${tr('عدد الغرف', u.rooms)}${tr('عدد الحمامات', u.baths)}${tr('عدد المطابخ', u.kitchens)}${tr('عدد الريسبشن', u.receptions)}
+    ${tr('المساحة', u.area ? fmt(u.area) + ' م²' : '')}${tr(rent ? 'الإيجار الشهري' : 'السعر', u.price ? fmt(u.price) + ' جنيه' : '')}${!rent && u.area && u.price ? tr('سعر المتر', fmt(Math.round(u.price / u.area)) + ' جنيه') : ''}
+    ${internal && can('seeCommission') && m.pct ? tr('العمولة', m.pct + ' % = ' + fmt(Math.round((u.price || 0) * m.pct / 100)) + ' جنيه') : ''}`)}</table>
+   ${parties.length ? `<h3>العارض والأطراف</h3><table>${T(parties.map(([k, v]) => tr(k, esc(v))).join(''))}</table>` : ''}
+   ${u.notes ? `<h3>ملاحظات</h3><div style="white-space:pre-wrap;font-size:13px">${esc(u.notes)}</div>` : ''}
+   ${photos.length ? `<div class="pr-photos">${photos.map(p => `<img src="${p.data}">`).join('')}</div>` : ''}
+   ${links.length ? `<div class="qr">${links.map((l, i) => `<div>${qr(l)}<br>${linkLabel(l, i).replace(/^\S+ /, '')}<br><small>امسح الكود بالموبايل</small></div>`).join('')}</div>` : ''}
+   <div class="foot"><span>${APP_NAME} · ${DEPT_LINE}</span><span>طُبع بواسطة ${esc(S.me.name)} — ${fmtDT(Date.now())}</span></div></div>`;
+  setTimeout(() => window.print(), 150);
+}
+
+// ================== Export ==================
+function download(name, text, type) { const b = new Blob([text], { type }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+function csvCell(v) { v = Array.isArray(v) ? v.join('، ') : (v ?? ''); v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+
+// ================== Config editing ==================
+async function saveConfig(C, details) { await DB.set('lists', 'main', C); S.config = C; log('config', '', details); }
+async function renameInUnits(field, oldV, newV, extraMatch) {
+  const hits = S.units.filter(u => u[field] === oldV && (!extraMatch || extraMatch(u)));
+  for (let i = 0; i < hits.length; i += 400) await DB.batch(hits.slice(i, i + 400).map(u => ({ op: 'update', c: 'units', id: u.id, data: { [field]: newV } })));
+  return hits.length;
+}
+function dlg(o) {
+  return new Promise(res => {
+    modal(`<h2>${esc(o.title)}</h2>${o.text ? `<p>${o.text}</p>` : ''}${o.input ? `<input type="text" id="dlg_in" value="${esc(o.value || '')}">` : ''}${o.options ? `<select id="dlg_sel">${o.options.map(([v, n]) => `<option value="${v}" ${v === o.value ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>` : ''}
+      <div class="row" style="margin-top:14px"><button class="btn ${o.danger ? 'r' : 'g'}" id="dlg_ok">${o.ok || 'تمام'}</button><a class="btn" id="dlg_no">إلغاء</a></div>`);
+    const done = v => { App.closeModal(); res(v); };
+    $('#dlg_ok').onclick = () => done(o.input ? ($('#dlg_in').value.trim() || null) : o.options ? $('#dlg_sel').value : true);
+    $('#dlg_no').onclick = () => done(o.input || o.options ? null : false);
+    const i = $('#dlg_in'); if (i) { i.focus(); i.select(); i.onkeydown = e => { if (e.key === 'Enter') $('#dlg_ok').click(); }; }
+  });
+}
+const ask = (q, v = '') => dlg({ title: q, input: true, value: v });
+const confirmD = (t, danger) => dlg({ title: 'تأكيد', text: esc(t).replace(/\n/g, '<br>'), danger, ok: danger ? 'نعم' : 'تمام' });
+
+// ================== Actions ==================
+const App = {
+  go, authTab(t) { S.authTab = t; renderAuth(); },
+  async login() {
+    const u = $('#a_user').value.trim(), p = $('#a_pass').value; const e = $('#a_err'), b = $('#a_btn');
+    if (!/^[a-zA-Z0-9._-]{3,30}$/.test(u)) { e.textContent = 'اسم المستخدم بالإنجليزي (حروف وأرقام بدون مسافات)'; return; }
+    b.disabled = true; e.textContent = '';
+    try { await DB.signIn(userEmail(u), p); } catch (x) { e.textContent = authErr(x); b.disabled = false; }
+  },
+  async register() {
+    const name = $('#a_name').value.trim(), u = $('#a_user').value.trim(), ph = $('#a_phone').value.trim(), p = $('#a_pass').value, p2 = $('#a_pass2').value; const e = $('#a_err'), b = $('#a_btn');
+    if (!name) { e.textContent = 'اكتب اسمك'; return; }
+    if (!/^[a-zA-Z0-9._-]{3,30}$/.test(u)) { e.textContent = 'اسم المستخدم بالإنجليزي من 3 حروف أو أكتر، بدون مسافات'; return; }
+    if (p.length < 6) { e.textContent = 'كلمة المرور 6 حروف أو أرقام على الأقل'; return; }
+    if (p !== p2) { e.textContent = 'كلمتين المرور مش زي بعض'; return; }
+    b.disabled = true; e.textContent = '';
+    try { S.pendingProfile = { name, phone: ph }; await DB.signUp(userEmail(u), p); }
+    catch (x) { S.pendingProfile = null; e.textContent = authErr(x); b.disabled = false; }
+  },
+  async logout(silent) { if (!silent && S.me) await log('logout', '', ''); if (S.auth) SS.removeItem('mwz_logged_' + S.auth.uid); await DB.signOut(); location.hash = ''; },
+  homeSearch() { S.filters = { section: '', op: '', status: '', q: $('#hq').value.trim(), qf: $('#hqf').value }; go('list'); },
+  openList(f) { S.filters = { section: '', op: '', status: '', q: '', qf: 'all', ...f }; go('list'); },
+  setQ(v) { S.filters.q = v; renderResults(); },
+  setF(k, v) { S.filters[k] = v; renderResults(); },
+  openUnitByCode(code) { const u = S.units.find(x => x.code === code); if (u) go('unit/' + u.id); else toast('الوحدة ' + esc(code) + ' مش موجودة', 'bad'); },
+  // form
+  fu(k, v) { S.form.u[k] = v; updateCalc(); }, fc(k, v) { S.form.c[k] = v; }, fm(v) { S.form.m.pct = v; updateCalc(); },
+  fs(k, v) {
+    const u = S.form.u; u[k] = v;
+    if (k === 'section') { u.type = ''; u.activities = []; }
+    if (k === 'city') { u.district = ''; u.sub = ''; }
+    if (k === 'district') u.sub = '';
+    if (k === 'type') { const kd = kindOf(u.section, v); if (kd === 'land') { u.buildingNo = ''; u.floor = ''; u.unitNo = ''; } if (kd === 'building') { u.floor = ''; u.unitNo = ''; } if (kd === 'unit') u.plotNo = ''; if (/روف/.test(v) && !u.floor) u.floor = 'روف'; if (/بدروم/.test(v) && !u.floor) u.floor = 'بدروم'; }
+    if (k === 'op' && v === 'تأجير' && u.status === 'available') { }
+    const y = window.scrollY; $('#main').innerHTML = backRow() + viewForm(); renderFormLinks(); renderFormMedia(); updateCalc(); window.scrollTo(0, y);
+  },
+  back() { if ((S.navCount || 0) > 1) history.back(); else go('home'); },
+  setLink(i, v) { S.form.links[i] = v; },
+  addLink() { if (S.form.links.length < MAX_MEDIA) { S.form.links.push(''); renderFormLinks(); const ins = document.querySelectorAll('#flinks input'); ins[ins.length - 1]?.focus(); } },
+  delLink(i) { S.form.links.splice(i, 1); renderFormLinks(); },
+  rmMedia(id) { S.form.removed.push(id); renderFormMedia(); },
+  rmNew(i) { S.form.newPhotos.splice(i, 1); renderFormMedia(); },
+  async pickFiles(inp) {
+    const files = [...inp.files]; inp.value = '';
+    let vids = 0;
+    for (const f of files) {
+      if (/^video\//.test(f.type)) { vids++; continue; }
+      if (!/^image\//.test(f.type)) continue;
+      if (formMediaList().length >= MAX_MEDIA) { toast(`الحد الأقصى ${MAX_MEDIA} صور للوحدة`, 'bad'); break; }
+      try { S.form.newPhotos.push({ data: await compressImage(f) }); renderFormMedia(); } catch (e) { toast('الملف ده مش صورة سليمة: ' + esc(f.name), 'bad'); }
+    }
+    if (vids) toast('🎬 الفيديو حجمه كبير ومينفعش يتحفظ جوه البرنامج. ارفعه على يوتيوب أو جوجل درايف وحط الرابط في خانة الروابط.', 'bad', '', 9000);
+  },
+  lightbox(i) { const it = (S.mediaItems || [])[i]; if (!it) return; modal(`<img src="${it.data}" style="width:100%;border-radius:8px"><div class="row" style="margin-top:8px"><span class="mut">صورة ${i + 1} من ${S.mediaItems.length}</span><span class="sp"></span>${i > 0 ? `<a class="btn sm" onclick="App.lightbox(${i - 1})">→ السابقة</a>` : ''}${i < S.mediaItems.length - 1 ? `<a class="btn sm" onclick="App.lightbox(${i + 1})">التالية ←</a>` : ''}<a class="btn sm" onclick="App.closeModal()">إغلاق</a></div>`); },
+  toggleAct(i) { const a = cfg().activities[S.form.u.section][i]; const L = S.form.u.activities = S.form.u.activities || []; const j = L.indexOf(a); if (j >= 0) L.splice(j, 1); else L.push(a); App.fs('activities', L); },
+  autoPhone(k, name) { if (!name || S.form.c[k + 'Phone']) return; for (const c of Object.values(S.contacts)) { for (const [pk] of [...PARTIES, ['presenter']]) { if (c[pk + 'Name'] === name && c[pk + 'Phone']) { S.form.c[k + 'Phone'] = c[pk + 'Phone']; App.fs('_', ''); return; } } } },
+  async saveUnit() {
+    const F = S.form, e = $('#f_err'), b = $('#f_save'); const u0 = F.u;
+    if (!u0.section || !u0.type) { e.textContent = 'اختار نوع الوحدة'; return; }
+    if (!u0.op || !u0.status) { e.textContent = 'اختار نوع العملية والحالة'; return; }
+    const unit = {}; UNIT_FIELDS.forEach(f => unit[f] = u0[f] ?? ''); unit.area = num(u0.area); unit.price = num(u0.price); unit.activities = u0.section === 'R' ? [] : (u0.activities || []);
+    ['street', 'plotNo', 'buildingNo', 'floor', 'unitNo', 'notes'].forEach(f => unit[f] = String(unit[f] || '').trim());
+    ['rooms', 'baths', 'kitchens', 'receptions'].forEach(f => unit[f] = num(u0[f]));
+    unit.links = F.links.map(l => l.trim()).filter(Boolean).map(safeUrl).slice(0, MAX_MEDIA);
+    const keptMedia = (F.id && S.mediaFor === F.id ? (S.mediaItems || []) : []).filter(m => !F.removed.includes(m.id));
+    unit.photoCount = keptMedia.length + F.newPhotos.length;
+    const contacts = can('seeOwner') ? Object.fromEntries(CONTACT_FIELDS.map(f => [f, String(F.c[f] || '').trim()])) : null;
+    const comm = can('seeCommission') ? { pct: num(F.m.pct) } : null;
+    const now = Date.now(); b.disabled = true; e.textContent = '';
+    try {
+      let id = F.id, code = u0.code;
+      if (!F.id) {
+        Object.assign(unit, { createdBy: S.auth.uid, createdByName: S.me.name, createdAt: now, updatedAt: now });
+        const r = await DB.createUnit(unit.section, unit, { contacts, comm }); id = r.id; code = r.code;
+        await log('add', code, `${unit.type} — ${OPS_FULL[unit.op] || unit.op} — ${[unit.district, unit.sub].filter(Boolean).join(' / ')}`);
+        toast('✅ اتحفظت الوحدة بالكود <span class="ltr">' + code + '</span>', 'ok');
+      } else {
+        const old = S.units.find(x => x.id === F.id) || {};
+        const ch = diffs(old, unit, UNIT_FIELDS).concat(contacts ? diffs(S.contacts[F.id] || {}, contacts, CONTACT_FIELDS) : []).concat(comm ? diffs(S.comm[F.id] || {}, comm, ['pct']) : []);
+        Object.assign(unit, { updatedAt: now, updatedBy: S.auth.uid, updatedByName: S.me.name });
+        delete unit.section;
+        const ops = [{ op: 'update', c: 'units', id, data: unit }];
+        if (contacts) ops.push({ op: 'set', c: 'units_contacts', id, data: contacts, merge: true });
+        if (comm) ops.push({ op: 'set', c: 'units_comm', id, data: comm, merge: true });
+        await DB.batch(ops);
+        if (ch.length) await log('edit', code, ch.length + ' تعديل', ch);
+        toast('✅ اتحفظت التعديلات', 'ok');
+      }
+      for (const ph of F.newPhotos) await DB.add('units_media', { unitId: id, unitCode: code, data: ph.data, createdAt: Date.now(), createdBy: S.auth.uid });
+      for (const mid of F.removed) await DB.del('units_media', mid);
+      if (F.id && (F.newPhotos.length || F.removed.length)) await log('edit', code, `الصور: ${F.newPhotos.length ? 'إضافة ' + F.newPhotos.length : ''}${F.newPhotos.length && F.removed.length ? ' و' : ''}${F.removed.length ? 'حذف ' + F.removed.length : ''}`);
+      if (contacts && contacts.tenantEnd && can('appts')) {
+        const at = Date.parse(contacts.tenantEnd + 'T10:00:00');
+        if (at && !S.appts.some(a => a.unitId === id && a.type === 'انتهاء عقد إيجار' && a.at === at)) {
+          await DB.add('appointments', { type: 'انتهاء عقد إيجار', title: contacts.tenantName || '', at, remind: 43200, unitId: id, unitCode: code, notes: '', done: false, createdBy: S.auth.uid, createdByName: S.me.name, createdAt: now });
+        }
+      }
+      S.form = null; location.replace('#unit/' + id);
+    } catch (x) { e.textContent = authErr(x); b.disabled = false; }
+  },
+  async quickStatus(id, st) {
+    const u = S.units.find(x => x.id === id); if (!u || u.status === st) return;
+    try { await DB.update('units', id, { status: st, updatedAt: Date.now(), updatedBy: S.auth.uid, updatedByName: S.me.name }); await log('status', u.code, statusOf(u.status).n + ' ← ' + statusOf(st).n, [{ f: 'status', l: 'الحالة', o: statusOf(u.status).n, n: statusOf(st).n }]); toast('✅ الحالة بقت: ' + statusOf(st).n, 'ok'); }
+    catch (x) { toast(authErr(x), 'bad'); }
+  },
+  async delUnit(id) {
+    const u = S.units.find(x => x.id === id); if (!u) return;
+    if (!await confirmD(`حذف الوحدة ${u.code} نهائياً؟\nالحذف ما ينفعش يترجع (بس بياناتها هتفضل مكتوبة في سجل العمليات عند المدير).`, true)) return;
+    try {
+      const c = S.contacts[id], m = S.comm[id];
+      const snap = UNIT_FIELDS.filter(f => u[f] !== '' && u[f] != null && !(Array.isArray(u[f]) && !u[f].length)).map(f => ({ f, l: LBL[f], o: Array.isArray(u[f]) ? u[f].join('، ') : String(u[f]), n: '' }))
+        .concat(c ? CONTACT_FIELDS.filter(f => c[f]).map(f => ({ f, l: LBL[f], o: c[f], n: '' })) : []).concat(m && m.pct ? [{ f: 'pct', l: LBL.pct, o: String(m.pct), n: '' }] : []);
+      const media = S.mediaFor === id ? (S.mediaItems || []) : [];
+      await DB.batch([{ op: 'delete', c: 'units', id }, { op: 'delete', c: 'units_contacts', id }, { op: 'delete', c: 'units_comm', id }, ...media.map(x => ({ op: 'delete', c: 'units_media', id: x.id }))]);
+      await log('delete', u.code, `${u.type} — ${[u.district, u.sub].filter(Boolean).join(' / ')}`, snap);
+      toast('تم حذف الوحدة ' + u.code); go('list');
+    } catch (x) { toast(authErr(x), 'bad'); }
+  },
+  printDialog(id) {
+    const intOK = can('seeOwner') || can('seeCommission');
+    if (!intOK) return printUnit(id, 'client');
+    modal(`<h2>طباعة الوحدة</h2><p>اختار نوع النسخة:</p><div class="row"><a class="btn p" onclick="App.closeModal();App.print('${id}','internal')">📄 نسخة داخلية<br><small>(فيها الملاك والعمولة)</small></a><a class="btn g" onclick="App.closeModal();App.print('${id}','client')">👤 نسخة للعميل<br><small>(من غير بيانات المالك والعمولة)</small></a></div><div style="margin-top:10px"><a class="btn sm" onclick="App.closeModal()">إلغاء</a></div>`);
+  },
+  print: printUnit,
+  // appointments
+  apptDialog(unitId) {
+    const u = unitId ? S.units.find(x => x.id === unitId) : null;
+    const d = new Date(Date.now() + 864e5); const dv = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    modal(`<h2>موعد جديد</h2><div class="grid">
+      <div><label class="f">نوع الموعد</label><div class="inl"><select id="ap_type">${(cfg().apptTypes || []).map(t => `<option>${esc(t)}</option>`).join('')}</select></div></div>
+      <div><label class="f">الوحدة (الكود)</label><input type="text" id="ap_unit" list="unitcodes" dir="ltr" value="${u ? esc(u.code) : ''}" placeholder="R-0001"></div>
+      <div><label class="f">التاريخ</label><input type="date" id="ap_date" value="${dv}"></div>
+      <div><label class="f">الساعة</label><input type="time" id="ap_time" value="11:00"></div>
+      <div><label class="f">التذكير</label><select id="ap_rem">${REMINDS.map(([v, n]) => `<option value="${v}" ${v === 1440 ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+      <div><label class="f">العنوان (اختياري)</label><input type="text" id="ap_title" placeholder="مثال: مع الأستاذ محمد في الشهر العقاري"></div>
+      <div class="full"><label class="f">ملاحظات</label><textarea id="ap_notes" style="min-height:60px"></textarea></div></div>
+      <datalist id="unitcodes">${S.units.map(x => `<option value="${esc(x.code)}">${esc(x.type + ' — ' + (x.district || ''))}</option>`).join('')}</datalist>
+      <div class="err" id="ap_err"></div><div class="row"><button class="btn g" onclick="App.saveAppt()">💾 حفظ الموعد</button><a class="btn" onclick="App.closeModal()">إلغاء</a></div>`);
+  },
+  async saveAppt() {
+    const type = $('#ap_type').value, code = $('#ap_unit').value.trim().toUpperCase(), dt = $('#ap_date').value, tm = $('#ap_time').value || '09:00';
+    const e = $('#ap_err'); if (!dt) { e.textContent = 'اختار التاريخ'; return; }
+    let u = null; if (code) { u = S.units.find(x => x.code === code) || S.units.find(x => codeMatch(x, code)); if (!u) { e.textContent = 'الكود ده مش موجود'; return; } }
+    const at = new Date(dt + 'T' + tm).getTime();
+    try {
+      await DB.add('appointments', { type, title: $('#ap_title').value.trim(), notes: $('#ap_notes').value.trim(), at, remind: +$('#ap_rem').value, unitId: u ? u.id : '', unitCode: u ? u.code : '', done: false, createdBy: S.auth.uid, createdByName: S.me.name, createdAt: Date.now() });
+      await log('appt_add', u ? u.code : '', `${type} — ${fmtDT(at)}`); App.closeModal(); toast('✅ اتحفظ الموعد', 'ok');
+    } catch (x) { e.textContent = authErr(x); }
+  },
+  async apptDone(id, v) { const a = S.appts.find(x => x.id === id); try { await DB.update('appointments', id, { done: v, doneAt: Date.now(), doneBy: S.me.name }); if (a) log('appt_done', a.unitCode, (v ? 'تم: ' : 'رجوع: ') + a.type + ' — ' + fmtDT(a.at)); } catch (x) { toast(authErr(x), 'bad'); } },
+  async apptDel(id) { const a = S.appts.find(x => x.id === id); if (!a || !await confirmD('حذف الموعد ده؟')) return; try { await DB.del('appointments', id); log('appt_del', a.unitCode, a.type + ' — ' + fmtDT(a.at)); } catch (x) { toast(authErr(x), 'bad'); } },
+  async enableNotif() { try { const r = await Notification.requestPermission(); toast(r === 'granted' ? '✅ الإشعارات اتفعّلت' : 'المتصفح رفض الإشعارات — فعّلها من إعدادات المتصفح', r === 'granted' ? 'ok' : 'bad'); render(); } catch (e) { } },
+  // modal
+  closeModal() { const m = $('#modal'); if (m) m.remove(); },
+  // settings
+  setTab(t) { S.settingsTab = t; render(); },
+  logF(k, v) { S.logF[k] = v; render(); },
+  async setRole(uid, role) {
+    const u = S.users.find(x => x.id === uid); if (!u || uid === S.auth.uid) return;
+    if (role === 'admin' && !await confirmD(`تخلّي ${u.name} مدير؟ المدير بيقدر يعمل كل حاجة ويغيّر صلاحيات الكل.`)) { render(); return; }
+    const perms = { ...ROLE_DEFAULTS[role] };
+    try { await DB.update('users', uid, { role, perms }); await log('user', '', `${u.name}: ${ROLES[u.role]} ← ${ROLES[role]}`); toast('✅ ' + esc(u.name) + ' بقى ' + ROLES[role], 'ok'); } catch (x) { toast(authErr(x), 'bad'); }
+  },
+  async setPerm(uid, k, v) {
+    const u = S.users.find(x => x.id === uid); if (!u) return; const perms = { ...ROLE_DEFAULTS.viewer, ...(u.perms || {}), [k]: v };
+    try { await DB.update('users', uid, { perms }); await log('user', '', `${u.name}: ${v ? 'إضافة' : 'إلغاء'} صلاحية «${PERMS.find(p => p.k === k).n}»`); } catch (x) { toast(authErr(x), 'bad'); }
+  },
+  async setActive(uid, v) {
+    const u = S.users.find(x => x.id === uid); if (!u) return;
+    if (!v && !await confirmD(`إيقاف حساب ${u.name}؟ مش هيقدر يدخل البرنامج لحد ما ترجّعه.`)) { render(); return; }
+    try { await DB.update('users', uid, { active: v }); await log('user', '', `${u.name}: ${v ? 'تفعيل الحساب' : 'إيقاف الحساب'}`); } catch (x) { toast(authErr(x), 'bad'); }
+  },
+  async changePass() { const a = $('#np1').value, b = $('#np2').value, e = $('#np_err'); if (a.length < 6) { e.textContent = '6 حروف أو أرقام على الأقل'; return; } if (a !== b) { e.textContent = 'الكلمتين مش زي بعض'; return; } try { await DB.changePassword(a); await log('password', '', ''); e.textContent = ''; toast('✅ اتغيرت كلمة المرور', 'ok'); $('#np1').value = $('#np2').value = ''; } catch (x) { e.textContent = authErr(x); } },
+  // lists editing (used from settings and from the form "+")
+  async addCity(fromForm) { const n = await ask('اسم المدينة الجديدة:'); if (!n) return; const C = clean(cfg()); if (C.cities.some(c => c.name === n)) return toast('موجودة قبل كده', 'bad'); C.cities.push({ name: n, districts: [] }); await saveConfig(C, 'إضافة مدينة: ' + n); if (fromForm) App.fs('city', n); else render(); },
+  async addDistrict(fromForm) { const city = S.form?.u.city; if (!city) return toast('اختار المدينة الأول', 'bad'); const ci = cfg().cities.findIndex(c => c.name === city); return App.addDistrictAt(ci, fromForm); },
+  async addDistrictAt(ci, fromForm) { const n = await ask('اسم الحي / المنطقة الجديدة:'); if (!n) return; const C = clean(cfg()); const ct = C.cities[ci]; if (ct.districts.some(d => d.name === n)) return toast('موجود قبل كده', 'bad'); const subsTxt = await ask('لو الحي ليه مجاورات، اكتب عددها (مثلاً 10) — أو سيبها فاضية:'); let subs = []; const k = parseInt(subsTxt); const ord = ['الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة', 'التاسعة', 'العاشرة']; if (k > 0) subs = Array.from({ length: Math.min(k, 40) }, (_, i) => i < 10 ? 'المجاورة ' + ord[i] : 'المجاورة ' + (i + 1)); ct.districts.push({ name: n, subs }); await saveConfig(C, `إضافة حي: ${n} (${ct.name})`); if (fromForm) App.fs('district', n); else render(); },
+  async addSub(fromForm) { const F = S.form.u; const C0 = cfg(); const ci = C0.cities.findIndex(c => c.name === F.city); const di = C0.cities[ci].districts.findIndex(d => d.name === F.district); return App.addSubAt(ci, di, fromForm); },
+  async addSubAt(ci, di, fromForm) { const n = await ask('اسم المجاورة / المنطقة الجديدة:'); if (!n) return; const C = clean(cfg()); const d = C.cities[ci].districts[di]; if (d.subs.includes(n)) return toast('موجودة قبل كده', 'bad'); d.subs.push(n); await saveConfig(C, `إضافة مجاورة: ${n} (${d.name})`); if (fromForm) App.fs('sub', n); else render(); },
+  async renCity(ci) { const C = clean(cfg()); const o = C.cities[ci].name; const n = await ask('الاسم الجديد للمدينة:', o); if (!n || n === o) return; C.cities[ci].name = n; await saveConfig(C, `تغيير اسم مدينة: ${o} ← ${n}`); const k = await renameInUnits('city', o, n); toast(`✅ اتغير الاسم${k ? ' في ' + k + ' وحدة' : ''}`, 'ok'); },
+  async renDistrict(ci, di) { const C = clean(cfg()); const ct = C.cities[ci], o = ct.districts[di].name; const n = await ask('الاسم الجديد للحي / المنطقة:', o); if (!n || n === o) return; ct.districts[di].name = n; await saveConfig(C, `تغيير اسم حي: ${o} ← ${n}`); const k = await renameInUnits('district', o, n, u => u.city === ct.name); toast(`✅ اتغير الاسم${k ? ' في ' + k + ' وحدة' : ''}`, 'ok'); },
+  async renSub(ci, di, si) { const C = clean(cfg()); const ct = C.cities[ci], d = ct.districts[di], o = d.subs[si]; const n = await ask('الاسم الجديد:', o); if (!n || n === o) return; d.subs[si] = n; await saveConfig(C, `تغيير اسم مجاورة: ${o} ← ${n} (${d.name})`); const k = await renameInUnits('sub', o, n, u => u.city === ct.name && u.district === d.name); toast(`✅ اتغير الاسم${k ? ' في ' + k + ' وحدة' : ''}`, 'ok'); },
+  async delCity(ci) { const C = clean(cfg()); const o = C.cities[ci].name; const k = S.units.filter(u => u.city === o).length; if (!await confirmD(`حذف «${o}» من القائمة؟${k ? `\nفيه ${k} وحدة عليها، هتفضل زي ما هي.` : ''}`)) return; C.cities.splice(ci, 1); await saveConfig(C, 'حذف مدينة: ' + o); },
+  async delDistrict(ci, di) { const C = clean(cfg()); const o = C.cities[ci].districts[di].name; const k = S.units.filter(u => u.district === o).length; if (!await confirmD(`حذف «${o}» من القائمة؟${k ? `\nفيه ${k} وحدة عليه، هتفضل زي ما هي.` : ''}`)) return; C.cities[ci].districts.splice(di, 1); await saveConfig(C, 'حذف حي: ' + o); },
+  async delSub(ci, di, si) { const C = clean(cfg()); const d = C.cities[ci].districts[di]; const o = d.subs[si]; if (!await confirmD(`حذف «${o}» من ${d.name}؟`)) return; d.subs.splice(si, 1); await saveConfig(C, `حذف مجاورة: ${o} (${d.name})`); },
+  async addType(sec) { const n = await ask(`نوع وحدة جديد في «${SECTIONS[sec].n}»:`); if (!n) return; const kind = await dlg({ title: `«${n}» نوعه إيه؟`, options: [['unit', 'وحدة داخل مبنى (عمارة ودور ورقم)'], ['building', 'مبنى (رقم قطعة وعمارة)'], ['land', 'أرض (رقم قطعة)']], value: 'unit' }); if (!kind) return; const C = clean(cfg()); if (C.types[sec].some(t => t.n === n)) return toast('موجود قبل كده', 'bad'); C.types[sec].push({ n, k: kind }); await saveConfig(C, `إضافة نوع وحدة: ${n} (${SECTIONS[sec].n})`); if (S.form) App.fs('type', n); else render(); },
+  async delType(sec, i) { const C = clean(cfg()); const o = C.types[sec][i].n; if (!await confirmD(`حذف النوع «${o}» من القائمة؟`)) return; C.types[sec].splice(i, 1); await saveConfig(C, 'حذف نوع وحدة: ' + o); },
+  async addActivity(sec, fromForm) { const n = await ask('اسم النشاط:'); if (!n) return; const C = clean(cfg()); C.activities[sec] = C.activities[sec] || []; if (C.activities[sec].includes(n)) return; C.activities[sec].push(n); await saveConfig(C, 'إضافة نشاط: ' + n); if (fromForm) { S.form.u.activities = [...(S.form.u.activities || []), n]; App.fs('activities', S.form.u.activities); } else render(); },
+  async delActivity(sec, i) { const C = clean(cfg()); const o = C.activities[sec][i]; if (!await confirmD(`حذف النشاط «${o}»؟`)) return; C.activities[sec].splice(i, 1); await saveConfig(C, 'حذف نشاط: ' + o); },
+  async addApptType(inModal) { const n = await ask('نوع موعد جديد:'); if (!n) return; const C = clean(cfg()); C.apptTypes = C.apptTypes || []; if (C.apptTypes.includes(n)) return; C.apptTypes.push(n); await saveConfig(C, 'إضافة نوع موعد: ' + n); if (inModal) { const s = $('#ap_type'); s.insertAdjacentHTML('beforeend', `<option selected>${esc(n)}</option>`); } else render(); },
+  async delApptType(i) { const C = clean(cfg()); const o = C.apptTypes[i]; if (!await confirmD(`حذف «${o}»؟`)) return; C.apptTypes.splice(i, 1); await saveConfig(C, 'حذف نوع موعد: ' + o); },
+  exportCSV(onlyFiltered) {
+    const list = (onlyFiltered ? S.units.filter(matchUnit) : S.units).slice().sort((a, b) => a.section.localeCompare(b.section) || a.seq - b.seq);
+    const cols = [['code', 'الكود'], ...UNIT_FIELDS.filter(f => f !== 'section').map(f => [f, LBL[f]])];
+    const head = ['الكود', 'القسم', ...cols.slice(1).map(c => c[1]), 'سعر المتر', 'نسبة العمولة %', 'قيمة العمولة', ...CONTACT_FIELDS.map(f => LBL[f]), 'أضافها', 'تاريخ الإضافة', 'آخر تعديل'];
+    const rows = list.map(u => { const c = S.contacts[u.id] || {}, m = S.comm[u.id] || {}; return [u.code, SECTIONS[u.section]?.n, ...cols.slice(1).map(([f]) => f === 'status' ? statusOf(u.status).n : u[f]), (u.op !== 'تأجير' && u.area && u.price) ? Math.round(u.price / u.area) : '', m.pct ?? '', m.pct && u.price ? Math.round(u.price * m.pct / 100) : '', ...CONTACT_FIELDS.map(f => c[f]), u.createdByName, fmtDT(u.createdAt), fmtDT(u.updatedAt)]; });
+    download(`وحدات موازن ${fmtDate(Date.now()).replace(/\//g, '-')}.csv`, '﻿' + [head, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
+  },
+  exportJSON() { download(`نسخة موازن الوحدات ${fmtDate(Date.now()).replace(/\//g, '-')}.json`, JSON.stringify({ at: Date.now(), units: S.units, contacts: S.contacts, comm: S.comm, appointments: S.appts, config: S.config, users: S.users.map(u => ({ id: u.id, name: u.name, username: u.username, role: u.role })) }, null, 1), 'application/json'); }
+};
+function modal(html) { App.closeModal(); const m = document.createElement('div'); m.id = 'modal'; m.className = 'modal'; m.innerHTML = `<div class="box">${html}</div>`; m.addEventListener('click', e => { if (e.target === m) App.closeModal(); }); document.body.appendChild(m); }
+// ===== تثبيت البرنامج كأيقونة على الكمبيوتر والموبايل =====
+let installEvt = null;
+const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent);
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (S.me) renderHeader(); else if ($('#instbox')) renderAuth(); });
+window.addEventListener('appinstalled', () => { installEvt = null; toast('✅ البرنامج اتثبت — هتلاقي أيقونة «موازن العقارية» على الجهاز', 'ok', '', 7000); if (S.me) renderHeader(); });
+const canShowInstall = () => !isStandalone() && !window.MWZ_DEMO;
+App.install = async () => {
+  if (installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch (e) { } installEvt = null; renderHeader(); return; }
+  modal(`<h2>📥 تثبيت البرنامج كأيقونة</h2>
+    ${isIOS() ? `<p><b>على الآيفون (Safari):</b></p><ol><li>دوس زرار المشاركة <b>⬆️</b> تحت.</li><li>اختار <b>«إضافة إلى الشاشة الرئيسية»</b>.</li><li>دوس <b>«إضافة»</b>.</li></ol>`
+      : /Android/.test(navigator.userAgent) ? `<p><b>على أندرويد (Chrome):</b></p><ol><li>دوس النقط التلاتة <b>⋮</b> فوق.</li><li>اختار <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</li></ol>`
+      : `<p><b>على الكمبيوتر (Chrome أو Edge):</b></p><ol><li>دوس النقط التلاتة <b>⋮</b> فوق على اليمين.</li><li>اختار <b>«حفظ ومشاركة» ← «تثبيت الصفحة كتطبيق»</b> (في Edge: «التطبيقات ← تثبيت هذا الموقع كتطبيق»).</li><li>دوس <b>«تثبيت»</b>، والأيقونة هتظهر على سطح المكتب وفي قائمة ابدأ.</li></ol>`}
+    <div class="row"><a class="btn" onclick="App.closeModal()">تمام</a></div>`);
+};
+window.App = App;
+if ('serviceWorker' in navigator && !window.MWZ_DEMO && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+if (window.qrcode && qrcode.stringToBytesFuncs && qrcode.stringToBytesFuncs['UTF-8']) qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+boot();
+
+</script>
+</body>
+</html>
