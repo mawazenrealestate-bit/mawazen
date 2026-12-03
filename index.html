@@ -195,10 +195,17 @@ table.t tr:nth-child(even) td{background:#fafbfc}
 .pr-photos img{width:48%;max-height:200px;object-fit:cover;border-radius:6px;border:1px solid #ccd}
 @media (max-width:700px){.bt small,.bt em{display:none}.brand img.logo{width:40px;height:40px}.auth .bt small,.auth .bt em{display:block}.gal img{width:31%;height:90px}}
 
+.connbad{position:sticky;top:0;z-index:30;background:#fdecea;color:#8a1c14;border-bottom:2px solid #f2b8b2;padding:8px 14px;text-align:center;font-weight:700;font-size:14px}
+.uchip{display:inline-block;background:var(--gold-l);border:1px solid #e3d3a6;border-radius:8px;padding:0 8px;margin:2px 0;font-size:13px}
+.nowrap{white-space:nowrap}
+table.t td{word-break:normal;overflow-wrap:anywhere}
+details summary{list-style:none;cursor:pointer}
+
 </style>
 </head>
 <body>
 <div id="demo" class="demo hidden">⚠️ وضع تجريبي — البيانات محفوظة على الجهاز ده بس</div>
+<div id="conn" class="connbad hidden"></div>
 <div id="app"><div class="empty">جاري التحميل…</div></div>
 <div id="toasts" class="toasts"></div>
 <div id="print"></div>
@@ -207,6 +214,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 </script>
 <script>
 // ================== برنامج وحدات موازن العقارية ==================
+const APP_VERSION = '2026.12.03-1316';
 const ADMIN_USERNAME = 'khaled';            // حساب المدير: khaled hadawy
 const EMAIL_DOMAIN = 'mowazen-units.app';   // بريد داخلي مخفي: username@mowazen-units.app
 const COMPANY = { name: 'شركة موازن للتطوير والاستثمار والتسويق العقاري والمقاولات', en: 'MAWAZEN', phones: ['01040535353', '01060800280', '01024743452', '01040624442'] };
@@ -244,7 +252,7 @@ const LBL = {
   ownerName: 'اسم المالك', ownerPhone: 'تليفون المالك', sellerName: 'اسم البائع', sellerPhone: 'تليفون البائع', buyerName: 'اسم المشتري', buyerPhone: 'تليفون المشتري',
   brokerName: 'اسم الوسيط', brokerPhone: 'تليفون الوسيط', tenantName: 'اسم الساكن', tenantPhone: 'تليفون الساكن', tenantStart: 'بداية عقد الإيجار', tenantEnd: 'نهاية عقد الإيجار'
 };
-const ACTIONS = { login: 'دخول', logout: 'خروج', register: 'حساب جديد', add: 'إضافة وحدة', edit: 'تعديل وحدة', status: 'تغيير حالة', delete: 'حذف وحدة', appt_add: 'إضافة موعد', appt_done: 'موعد تم', appt_del: 'حذف موعد', user: 'صلاحيات مستخدم', config: 'تعديل القوائم', password: 'تغيير كلمة المرور' };
+const ACTIONS = { login: 'دخول', logout: 'خروج', register: 'حساب جديد', add: 'إضافة وحدة', edit: 'تعديل وحدة', status: 'تغيير حالة', delete: 'حذف وحدة', appt_add: 'إضافة موعد', appt_done: 'موعد تم', appt_del: 'حذف موعد', user: 'صلاحيات مستخدم', config: 'تعديل القوائم', password: 'تغيير كلمة المرور', support: 'طلب مساعدة' };
 
 function defaultConfig() {
   const ord = ['الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة', 'التاسعة', 'العاشرة'];
@@ -288,7 +296,8 @@ const stBadge = k => { const s = statusOf(k); return `<span class="st" style="ba
 const phoneLinks = p => { if (!p) return ''; const d = String(p).replace(/[^\d+]/g, ''); const w = d.startsWith('0') ? '2' + d : d.replace('+', ''); return `<span class="ltr">${esc(p)}</span> <a href="tel:${esc(d)}" title="اتصال">📞</a> <a href="https://wa.me/${esc(w)}" target="_blank" rel="noopener" title="واتساب">💬</a>`; };
 const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : (u ? 'https://' + u : '');
 function device() { const u = navigator.userAgent; const os = /iPhone|iPad/.test(u) ? 'آيفون' : /Android/.test(u) ? 'أندرويد' : /Windows/.test(u) ? 'كمبيوتر ويندوز' : /Mac/.test(u) ? 'ماك' : 'جهاز'; const br = /Edg\//.test(u) ? 'Edge' : /Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : /Firefox/.test(u) ? 'Firefox' : ''; return os + (br ? ' · ' + br : ''); }
-const userEmail = u => u.trim().toLowerCase() + '@' + EMAIL_DOMAIN;
+const normUser = s => String(s || '').trim().toLowerCase().replace(/[\s_]+/g, '.').replace(/[^a-z0-9.\-]/g, '').replace(/\.{2,}/g, '.').replace(/^[.\-]+|[.\-]+$/g, '').slice(0, 30);
+const userEmail = u => normUser(u) + '@' + EMAIL_DOMAIN;
 const unameOf = email => String(email || '').split('@')[0];
 function toast(text, cls = '', actions = '', ms = 4000) {
   const t = document.createElement('div'); t.className = 'toast ' + cls; t.innerHTML = `<div>${text}</div>${actions ? `<div class="row">${actions}</div>` : ''}`;
@@ -311,7 +320,8 @@ async function makeFirebaseDB(cfg) {
   const B = 'https://www.gstatic.com/firebasejs/10.12.2/';
   const [A, AU, F] = await Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-auth.js'), import(B + 'firebase-firestore.js')]);
   const app = A.initializeApp(cfg); const auth = AU.getAuth(app);
-  let db; try { db = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) }); } catch (e) { db = F.getFirestore(app); }
+  auth.languageCode = 'ar';
+  let db; try { db = F.initializeFirestore(app, { localCache: F.memoryLocalCache(), experimentalForceLongPolling: true }); } catch (e) { db = F.getFirestore(app); }
   const d = (c, id) => F.doc(db, c, id), col = c => F.collection(db, c);
   const arr = s => s.docs.map(x => ({ id: x.id, ...x.data() }));
   return {
@@ -321,12 +331,14 @@ async function makeFirebaseDB(cfg) {
     signUp: async (e, p) => { const r = await AU.createUserWithEmailAndPassword(auth, e, p); return { uid: r.user.uid, email: r.user.email }; },
     signOut: () => AU.signOut(auth),
     changePassword: p => AU.updatePassword(auth.currentUser, p),
+    sendReset: email => AU.sendPasswordResetEmail(auth, email),
+    requestEmailChange: email => AU.verifyBeforeUpdateEmail(auth.currentUser, email),
     get: async (c, id) => { const s = await F.getDoc(d(c, id)); return s.exists() ? { id: s.id, ...s.data() } : null; },
     set: (c, id, data, merge) => F.setDoc(d(c, id), clean(data), merge ? { merge: true } : {}),
     update: (c, id, data) => F.updateDoc(d(c, id), clean(data)),
     del: (c, id) => F.deleteDoc(d(c, id)),
     add: async (c, data) => (await F.addDoc(col(c), clean(data))).id,
-    listen: (c, cb, err, o) => { let q = col(c); if (o && o.orderBy) q = F.query(q, F.orderBy(o.orderBy, 'desc'), F.limit(o.limit || 500)); return F.onSnapshot(q, s => cb(arr(s)), err); },
+    listen: (c, cb, err, o) => { let q = col(c); if (o && o.orderBy) q = F.query(q, F.orderBy(o.orderBy, 'desc'), F.limit(o.limit || 500)); return F.onSnapshot(q, { includeMetadataChanges: true }, s => cb(arr(s), { fromCache: s.metadata.fromCache }), err); },
     listenWhere: (c, f, v, cb, err) => F.onSnapshot(F.query(col(c), F.where(f, '==', v)), s => cb(arr(s)), err),
     listenDoc: (c, id, cb, err) => F.onSnapshot(d(c, id), s => cb(s.exists() ? { id: s.id, ...s.data() } : null), err),
     batch: async ops => { const b = F.writeBatch(db); ops.forEach(o => { if (o.op === 'set') b.set(d(o.c, o.id), clean(o.data), o.merge ? { merge: true } : {}); else if (o.op === 'update') b.update(d(o.c, o.id), clean(o.data)); else b.delete(d(o.c, o.id)); }); await b.commit(); },
@@ -359,12 +371,13 @@ function makeLocalDB() {
     signUp: async (e, p) => { if (st.acc[e]) { const x = new Error(); x.code = 'auth/email-already-in-use'; throw x; } if (p.length < 6) { const x = new Error(); x.code = 'auth/weak-password'; throw x; } const uid = rid(); st.acc[e] = { uid, p }; st.cur = { uid, email: e }; save(); fireAuth(); return st.cur; },
     signOut: async () => { st.cur = null; save(); fireAuth(); },
     changePassword: async p => { const a = st.acc[st.cur.email]; a.p = p; save(); },
+    sendReset: async () => { }, requestEmailChange: async () => { },
     get: async (c, id) => { const v = co(c)[id]; return v ? clean({ id, ...v }) : null; },
     set: async (c, id, data, merge) => { co(c)[id] = merge ? { ...(co(c)[id] || {}), ...clean(data) } : clean(data); save(); emit(c); },
     update: async (c, id, data) => { if (!co(c)[id]) throw perr(); co(c)[id] = { ...co(c)[id], ...clean(data) }; save(); emit(c); },
     del: async (c, id) => { delete co(c)[id]; save(); emit(c); },
     add: async (c, data) => { const id = rid(); co(c)[id] = clean(data); save(); emit(c); return id; },
-    listen: (c, cb, err, o) => { const f = () => { let a = Object.entries(co(c)).map(([id, v]) => clean({ id, ...v })); if (o && o.orderBy) a = a.sort((x, y) => (y[o.orderBy] || 0) - (x[o.orderBy] || 0)).slice(0, o.limit || 500); cb(a); }; (L[c] = L[c] || []).push(f); setTimeout(f, 0); return () => { L[c] = L[c].filter(x => x !== f); }; },
+    listen: (c, cb, err, o) => { const f = () => { let a = Object.entries(co(c)).map(([id, v]) => clean({ id, ...v })); if (o && o.orderBy) a = a.sort((x, y) => (y[o.orderBy] || 0) - (x[o.orderBy] || 0)).slice(0, o.limit || 500); cb(a, { fromCache: false }); }; (L[c] = L[c] || []).push(f); setTimeout(f, 0); return () => { L[c] = L[c].filter(x => x !== f); }; },
     listenWhere: (c, f, v, cb) => { const g = () => cb(Object.entries(co(c)).map(([id, x]) => clean({ id, ...x })).filter(x => x[f] === v)); (L[c] = L[c] || []).push(g); setTimeout(g, 0); return () => { L[c] = L[c].filter(x => x !== g); }; },
     listenDoc: (c, id, cb) => { const k = c + '/' + id; const f = () => { const v = co(c)[id]; cb(v ? clean({ id, ...v }) : null); }; (D[k] = D[k] || []).push(f); setTimeout(f, 0); return () => { D[k] = D[k].filter(x => x !== f); }; },
     batch: async ops => { ops.forEach(o => { if (o.op === 'set') co(o.c)[o.id] = o.merge ? { ...(co(o.c)[o.id] || {}), ...clean(o.data) } : clean(o.data); else if (o.op === 'update') co(o.c)[o.id] = { ...co(o.c)[o.id], ...clean(o.data) }; else delete co(o.c)[o.id]; }); save(); [...new Set(ops.map(o => o.c))].forEach(emit); },
@@ -404,7 +417,30 @@ async function boot() {
   DB.onAuth(onAuth);
   setInterval(checkReminders, 30000);
   setInterval(heartbeat, 120000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { heartbeat(); checkReminders(); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { heartbeat(); checkReminders(); checkVersion(); } });
+  setInterval(checkVersion, 5 * 60000); setTimeout(checkVersion, 20000);
+}
+let versionToast = null;
+async function checkVersion() {
+  if (DB && DB.kind !== 'firebase') return;
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
+    const v = (await r.json()).v;
+    if (v && v !== APP_VERSION && !versionToast) versionToast = toast('🆕 <b>فيه تحديث جديد للبرنامج</b><br>دوس «تحديث» عشان يظهرلك آخر نسخة.', 'ok', `<a class="btn" onclick="location.reload()">🔄 تحديث الآن</a>`, 0);
+  } catch (e) { }
+}
+// ===== حالة الاتصال بالسيرفر =====
+let connTimer = null;
+function setConn(ok, errText) {
+  S.connOk = ok; if (ok) { S.lastSync = Date.now(); clearTimeout(connTimer); connTimer = null; showConn(''); return; }
+  if (errText) { showConn(errText); return; }
+  if (!connTimer) connTimer = setTimeout(() => { connTimer = null; if (!S.connOk) showConn('⚠️ البرنامج مش قادر يتصل بالسيرفر — البيانات اللي قدامك ممكن تكون قديمة. اتأكد من النت، أو اقفل البرنامج وافتحه تاني.'); }, 9000);
+}
+function showConn(t) { const c = $('#conn'); if (!c) return; c.innerHTML = t ? `${t} <a class="btn sm" onclick="location.reload()">🔄 تحديث</a>` : ''; c.classList.toggle('hidden', !t); }
+const reported = {};
+function reportError(where, e) {
+  const code = (e && (e.code || e.message)) || String(e); const k = where + code; if (reported[k] || !DB || !S.auth) return; reported[k] = 1;
+  DB.add('support', { kind: 'error', name: S.me?.name || '', phone: S.me?.phone || '', username: S.me?.username || unameOf(S.auth.email), message: `${where}: ${code}`, device: device(), version: APP_VERSION, at: Date.now(), status: 'new', uid: S.auth.uid }).catch(() => { });
 }
 
 async function onAuth(u) {
@@ -421,7 +457,8 @@ async function onAuth(u) {
     resubscribe(true);
     if (!location.hash) location.hash = 'home'; else route();
     setTimeout(() => checkReminders(true), 1500);
-  } catch (e) { $('#app').innerHTML = `<div class="auth"><div class="card"><h2>تعذر التحميل</h2><p class="err">${esc(authErr(e))}</p><button class="btn" onclick="App.logout(true)">خروج</button></div></div>`; }
+    if (S.justRegistered) { const un = S.justRegistered; S.justRegistered = null; setTimeout(() => modal(`<h2>✅ حسابك اتعمل</h2><p>اسم المستخدم بتاعك اللي هتدخل بيه:</p><div style="font-size:26px;font-weight:800;color:var(--navy);direction:ltr;text-align:center;background:var(--gold-l);border-radius:10px;padding:8px">${esc(un)}</div><p class="mut">احفظه أو صوّره. الدخول بيكون باسم المستخدم ده مش باسمك.</p>${S.me.role === 'viewer' ? '<p>حسابك بدأ «مشاهد». المدير وصله إشعار وهيحدد صلاحيتك.</p>' : ''}<div class="row"><a class="btn g" onclick="App.closeModal()">تمام</a></div>`), 300); }
+  } catch (e) { reportError('تحميل الحساب', e); $('#app').innerHTML = `<div class="auth"><div class="card"><h2>تعذر التحميل</h2><p class="err">${esc(authErr(e))}</p><p class="mut">اتبعت تقرير بالمشكلة للمدير.</p><button class="btn" onclick="App.logout(true)">خروج</button></div></div>`; }
 }
 
 async function createProfile(u, extra) {
@@ -431,16 +468,17 @@ async function createProfile(u, extra) {
   await DB.set('users', u.uid, me);
   S.me = me;
   await log('register', '', `${me.name} (${uname}) — ${ROLES[role]}`);
+  S.justRegistered = uname;
   return { id: u.uid, ...me };
 }
 
-function unsubAll() { Object.values(S.subs).forEach(f => { try { f && f(); } catch (e) { } }); S.subs = {}; S.permKey = ''; S.units = []; S.contacts = {}; S.comm = {}; S.appts = []; S.users = []; S.logs = []; }
+function unsubAll() { Object.values(S.subs).forEach(f => { try { f && f(); } catch (e) { } }); S.subs = {}; S.permKey = ''; S.units = []; S.contacts = {}; S.comm = {}; S.appts = []; S.users = []; S.logs = []; S.support = []; S.supportLoaded = false; }
 function sub(key, on, fn) { if (on && !S.subs[key]) S.subs[key] = fn(); if (!on && S.subs[key]) { S.subs[key](); delete S.subs[key]; } }
 function resubscribe(force) {
   const key = [S.me.role, ...PERMS.map(p => can(p.k) ? 1 : 0)].join('');
   if (key === S.permKey && !force) return; S.permKey = key;
-  const errh = e => console.warn(e);
-  sub('units', true, () => DB.listen('units', a => { S.units = a; refresh(); }, errh));
+  const errh = e => { console.warn(e); setConn(false, '⚠️ مشكلة في قراءة البيانات: ' + esc(authErr(e)) + ' — اتبعت تقرير للمدير.'); reportError('قراءة البيانات', e); };
+  sub('units', true, () => DB.listen('units', (a, m) => { setConn(!(m && m.fromCache)); if (m && m.fromCache && !a.length && S.units.length) return; S.units = a; refresh(); }, errh));
   sub('config', true, () => DB.listenDoc('lists', 'main', d => { if (!d && isAdmin()) { DB.set('lists', 'main', defaultConfig()); return; } S.config = d; refresh(); }, errh));
   sub('contacts', can('seeOwner'), () => DB.listen('units_contacts', a => { S.contacts = Object.fromEntries(a.map(x => [x.id, x])); refresh(); }, errh));
   if (!can('seeOwner')) S.contacts = {};
@@ -450,7 +488,17 @@ function resubscribe(force) {
   if (!can('appts')) S.appts = [];
   sub('users', isAdmin(), () => DB.listen('users', a => { S.users = a; refresh(); }, errh));
   sub('logs', isAdmin(), () => DB.listen('logs', a => { S.logs = a; refresh(); }, errh, { orderBy: 'at', limit: 500 }));
+  sub('support', isAdmin(), () => DB.listen('support', a => {
+    const fresh = S.supportLoaded ? a.filter(x => x.status === 'new' && !S.support.some(y => y.id === x.id)) : [];
+    S.support = a; S.supportLoaded = true;
+    fresh.forEach(x => { toast(`🛟 <b>${x.kind === 'error' ? 'مشكلة في البرنامج' : 'طلب مساعدة'}</b> من ${esc(x.name || x.username || 'مستخدم')}<br>${esc((x.message || '').slice(0, 120))}`, 'bad', `<a class="btn" onclick="App.openSupport();this.closest('.toast').remove()">فتح</a>`, 15000); try { if ('Notification' in window && Notification.permission === 'granted') new Notification('طلب مساعدة — موازن', { body: (x.name || x.username || '') + ': ' + (x.message || '') }); } catch (e) { } beep(); });
+    refresh();
+  }, errh, { orderBy: 'at', limit: 200 }));
+  if (!isAdmin()) { S.support = []; S.supportLoaded = false; }
 }
+const newUsers = () => S.users.filter(u => u.role === 'viewer' && !u.reviewed && u.active);
+const supportNew = () => (S.support || []).filter(x => x.status === 'new');
+const adminAlerts = () => isAdmin() ? newUsers().length + supportNew().length : 0;
 function heartbeat() { if (S.auth && S.me && !document.hidden) DB.update('users', S.auth.uid, { lastSeen: Date.now() }).catch(() => { }); }
 async function log(action, target, details, changes) {
   try { await DB.add('logs', { at: Date.now(), uid: S.auth.uid, name: S.me?.name || unameOf(S.auth.email), action, target: target || '', details: details || '', changes: changes || [], device: device() }); } catch (e) { console.warn('log', e); }
@@ -489,7 +537,8 @@ function renderHeader() {
     <a onclick="App.go('home')" class="${S.view === 'home' ? 'on' : ''}">🏠<span class="lb">الرئيسية</span></a>
     <a onclick="App.openList({})" class="${S.view === 'list' ? 'on' : ''}">📋<span class="lb">الوحدات</span></a>
     ${can('appts') ? `<a onclick="App.go('appts')" class="${S.view === 'appts' ? 'on' : ''}">🔔${n ? `<span class="badge">${n}</span>` : ''}<span class="lb">المواعيد</span></a>` : ''}
-    ${isAdmin() ? `<a onclick="App.go('settings')" class="${S.view === 'settings' ? 'on' : ''}">⚙️<span class="lb">الإدارة</span></a>` : ''}
+    ${isAdmin() ? `<a onclick="App.openSupport()" title="طلبات المساعدة والحسابات الجديدة">🛟${adminAlerts() ? `<span class="badge">${adminAlerts()}</span>` : ''}<span class="lb">الطلبات</span></a>` : ''}
+    ${isAdmin() ? `<a onclick="App.go('settings')" class="${S.view === 'settings' && S.settingsTab !== 'support' ? 'on' : ''}">⚙️<span class="lb">الإدارة</span></a>` : ''}
     ${canShowInstall() ? `<a onclick="App.install()" title="تثبيت البرنامج كأيقونة على الجهاز">📥<span class="lb">تثبيت</span></a>` : ''}
     <a onclick="App.go('account')" class="${S.view === 'account' ? 'on' : ''}">👤<span class="lb">${esc(S.me.name)}</span></a>
     <span class="who">${ROLES[S.me.role] || ''}</span>
@@ -504,13 +553,15 @@ function renderAuth() {
   <div class="card"><div class="tabs"><a class="${t === 'login' ? 'on' : ''}" onclick="App.authTab('login')">دخول</a><a class="${t === 'reg' ? 'on' : ''}" onclick="App.authTab('reg')">حساب جديد</a></div>
   <form class="stack" onsubmit="event.preventDefault();App.${t === 'login' ? 'login' : 'register'}()">
     ${t === 'reg' ? `<div><label class="f">الاسم بالكامل</label><input type="text" id="a_name" required></div>` : ''}
-    <div><label class="f">اسم المستخدم (إنجليزي)</label><input type="text" id="a_user" dir="ltr" autocomplete="username" autocapitalize="none" required placeholder="مثال: ahmed"></div>
+    <div><label class="f">اسم المستخدم (بالإنجليزي)</label><input type="text" id="a_user" dir="ltr" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required placeholder="مثال: ahmed" oninput="App.userPreview(this.value)"><div class="mut" id="a_uprev"></div></div>
     ${t === 'reg' ? `<div><label class="f">رقم الموبايل</label><input type="tel" id="a_phone" dir="ltr"></div>` : ''}
     <div><label class="f">كلمة المرور</label><input type="password" id="a_pass" dir="ltr" autocomplete="${t === 'login' ? 'current-password' : 'new-password'}" required></div>
     ${t === 'reg' ? `<div><label class="f">تأكيد كلمة المرور</label><input type="password" id="a_pass2" dir="ltr" autocomplete="new-password" required></div><div class="mut">الحساب الجديد بيبدأ بصلاحية <b>مشاهد</b>، والمدير يقدر يغيّرها.</div>` : ''}
     <div class="err" id="a_err"></div>
     <button class="btn p" style="width:100%;padding:10px" id="a_btn">${t === 'login' ? 'دخول' : 'إنشاء الحساب'}</button>
-  </form></div>
+  </form>
+  ${t === 'login' ? `<div class="row" style="justify-content:space-between;margin-top:6px"><a class="btn sm" onclick="App.forgot()">🔑 نسيت كلمة المرور؟</a><a class="btn sm" onclick="App.helpForm()">🛟 مش عارف تدخل؟ ابعت للمدير</a></div>` : ''}
+  </div>
   <div id="instbox" style="text-align:center">${canShowInstall() ? `<a class="btn g" onclick="App.install()">📥 تثبيت البرنامج كأيقونة على الجهاز</a>` : ''}</div></div>`;
 }
 
@@ -802,9 +853,33 @@ function beep() { try { const c = new (window.AudioContext || window.webkitAudio
 function viewSettings() {
   if (!isAdmin()) return '<div class="empty">الشاشة دي للمدير بس</div>';
   const t = S.settingsTab;
-  const tabs = [['users', '👥 المستخدمين'], ['logs', '📜 سجل العمليات'], ['lists', '🗂 القوائم والمناطق'], ['backup', '💾 نسخة احتياطية']];
+  const tabs = [['support', '🛟 الطلبات' + (adminAlerts() ? ` (${adminAlerts()})` : '')], ['users', '👥 المستخدمين'], ['logs', '📜 سجل العمليات'], ['lists', '🗂 القوائم والمناطق'], ['backup', '💾 نسخة احتياطية']];
   return `<h1>الإدارة</h1><div class="tabs">${tabs.map(([k, n]) => `<a class="${t === k ? 'on' : ''}" onclick="App.setTab('${k}')">${n}</a>`).join('')}</div>` +
-    (t === 'users' ? setUsers() : t === 'logs' ? setLogs() : t === 'lists' ? setLists() : setBackup());
+    (t === 'support' ? setSupport() : t === 'users' ? setUsers() : t === 'logs' ? setLogs() : t === 'lists' ? setLists() : setBackup());
+}
+const digits = p => String(p || '').replace(/\D/g, '').slice(-9);
+function lev(a, b) { a = a || ''; b = b || ''; const m = a.length, n = b.length; if (!m) return n; if (!n) return m; let prev = Array.from({ length: n + 1 }, (_, j) => j); for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; } return prev[n]; }
+function similarUsers(username, name, phone, exceptId) {
+  const un = normUser(username), nm = norm(name), ph = digits(phone);
+  return S.users.filter(u => u.id !== exceptId && ((un && (u.username === un || lev(u.username, un) <= 2)) || (ph.length >= 8 && digits(u.phone) === ph) || (nm && nm.length >= 3 && (norm(u.name).includes(nm) || nm.includes(norm(u.name)) || lev(norm(u.name), nm) <= 2))));
+}
+const userChip = u => `<span class="uchip">🔑 <b class="ltr">${esc(u.username)}</b> — ${esc(u.name)}${u.active ? '' : ' (موقوف)'}</span>`;
+function setSupport() {
+  const nu = newUsers(), open = supportNew(), done = (S.support || []).filter(x => x.status !== 'new').slice(0, 30);
+  const row = x => { const sim = similarUsers(x.username, x.name, x.phone); return `<tr><td class="nowrap">${fmtDT(x.at)}</td>
+    <td style="min-width:150px"><b>${esc(x.name || '—')}</b>${x.phone ? '<br>' + phoneLinks(x.phone) : ''}<div class="mut">${x.kind === 'error' ? '⚙️ تقرير تلقائي' : x.kind === 'login' ? '🔐 مشكلة دخول' : '💬 طلب مساعدة'}</div></td>
+    <td style="min-width:200px">${x.username ? `جرّب: <b class="ltr">${esc(x.username)}</b>` : ''}${sim.length ? `<div style="margin-top:4px">الحسابات المطابقة:<br>${sim.map(userChip).join('<br>')}</div>` : (x.kind === 'login' ? '<div class="late">مفيش حساب مطابق — غالباً ما عملش حساب، أو كتب اسم غلط</div>' : '')}</td>
+    <td style="white-space:pre-wrap;min-width:220px">${esc(x.message)}</td><td class="mut" style="min-width:120px">${esc(x.device || '')}<br><span class="ltr">${esc(x.version || '')}</span></td>
+    <td style="min-width:110px">${x.status === 'new' ? `<a class="btn sm g" onclick="App.resolveSupport('${x.id}')">✓ اتحلت</a>` : `✅ ${esc(x.resolvedBy || '')}<br><span class="mut">${fmtDT(x.resolvedAt)}</span>${x.note ? `<div style="white-space:pre-wrap">${esc(x.note)}</div>` : ''}`}</td></tr>`; };
+  const head = '<tr><th>الوقت</th><th>من</th><th>الحساب</th><th>المشكلة</th><th>الجهاز</th><th>الحالة</th></tr>';
+  return `<h2>👤 حسابات جديدة محتاجة تحدد صلاحيتها (${nu.length})</h2>
+  ${nu.length ? `<div class="scroll"><table class="t"><tr><th>الاسم</th><th>اسم المستخدم</th><th>التليفون</th><th>اتعمل</th><th>تنبيه</th><th></th></tr>${nu.map(u => { const sim = similarUsers(u.username, u.name, u.phone, u.id); return `<tr><td><b>${esc(u.name)}</b></td><td><b class="ltr">${esc(u.username)}</b></td><td>${u.phone ? phoneLinks(u.phone) : ''}</td><td class="nowrap">${fmtDT(u.createdAt)}</td>
+    <td style="min-width:200px">${sim.length ? `⚠️ ممكن يكون نفس الشخص:<br>${sim.map(userChip).join('<br>')}` : ''}</td>
+    <td><div class="row"><a class="btn sm g" onclick="App.setRole('${u.id}','employee')">خليه موظف</a><a class="btn sm" onclick="App.markReviewed('${u.id}')">يفضل مشاهد</a><a class="btn sm r" onclick="App.setActive('${u.id}',false)">إيقاف</a></div></td></tr>`; }).join('')}</table></div>` : '<div class="mut">لا يوجد</div>'}
+  <h2>🛟 طلبات المساعدة والمشاكل (${open.length})</h2>
+  ${open.length ? `<div class="scroll"><table class="t">${head}${open.map(row).join('')}</table></div>` : '<div class="mut">مفيش طلبات جديدة</div>'}
+  ${done.length ? `<details style="margin-top:12px"><summary class="btn sm">اللي اتحل (${done.length})</summary><div class="scroll" style="margin-top:8px"><table class="t">${head}${done.map(row).join('')}</table></div></details>` : ''}
+  <div class="warnbox" style="margin-top:12px"><b>لو موظف نسي كلمة المرور:</b> لو ضايف إيميل استرجاع من «حسابي» يقدر يدوس «نسيت كلمة المرور؟» ويغيّرها بنفسه. لو مش ضايف: أوقف حسابه القديم، وخليه يعمل حساب جديد.</div>`;
 }
 const online = u => u.lastSeen && Date.now() - u.lastSeen < 4 * 60000;
 function setUsers() {
@@ -813,9 +888,9 @@ function setUsers() {
   return `<div class="card"><b>🟢 المتصلين الآن (${on.length}):</b> ${on.map(u => esc(u.name)).join('، ') || '<span class="mut">محدش</span>'}</div>
   <div class="mut" style="margin-bottom:6px">أي موظف يقدر يعمل حساب لنفسه من شاشة الدخول، وبيبدأ «مشاهد». غيّر نوعه هنا، وعلّم الصلاحيات اللي تحبها. التغيير بيتطبق فوراً.</div>
   <div class="scroll"><table class="t"><tr><th>المستخدم</th><th>النوع</th><th>الصلاحيات</th><th>الحالة</th><th>آخر دخول</th></tr>
-  ${list.map(u => { const self = u.id === S.auth.uid; return `<tr><td><b>${esc(u.name)}</b><br><span class="mut ltr">${esc(u.username)}</span>${u.phone ? `<br><span class="mut ltr">${esc(u.phone)}</span>` : ''}</td>
+  ${list.map(u => { const self = u.id === S.auth.uid; const dup = similarUsers(u.username, u.name, u.phone, u.id); return `<tr><td style="min-width:190px"><b>${esc(u.name)}</b><br><span class="uchip">🔑 <b class="ltr">${esc(u.username)}</b></span>${u.phone ? `<br><span class="mut ltr">${esc(u.phone)}</span>` : ''}${u.recoveryEmail ? `<br><span class="mut">📧 ${esc(u.recoveryEmail)}</span>` : ''}${dup.length ? `<div class="late" style="font-size:12px">⚠️ ممكن يكون نفس الشخص: ${dup.map(x => esc(x.username)).join('، ')}</div>` : ''}</td>
     <td><select style="width:auto" ${self ? 'disabled' : ''} onchange="App.setRole('${u.id}',this.value)">${Object.entries(ROLES).map(([k, n]) => `<option value="${k}" ${u.role === k ? 'selected' : ''}>${n}</option>`).join('')}</select></td>
-    <td>${u.role === 'admin' ? '<span class="mut">كل الصلاحيات</span>' : PERMS.map(p => `<label class="chip ${(u.perms || {})[p.k] ? 'on' : ''}"><input type="checkbox" style="display:none" ${(u.perms || {})[p.k] ? 'checked' : ''} onchange="App.setPerm('${u.id}','${p.k}',this.checked)">${p.n}</label>`).join('')}</td>
+    <td style="min-width:260px">${u.role === 'admin' ? '<span class="mut">كل الصلاحيات</span>' : PERMS.map(p => `<label class="chip ${(u.perms || {})[p.k] ? 'on' : ''}"><input type="checkbox" style="display:none" ${(u.perms || {})[p.k] ? 'checked' : ''} onchange="App.setPerm('${u.id}','${p.k}',this.checked)">${p.n}</label>`).join('')}</td>
     <td>${self ? 'أنت' : `<label class="chip ${u.active ? 'on' : ''}"><input type="checkbox" style="display:none" ${u.active ? 'checked' : ''} onchange="App.setActive('${u.id}',this.checked)">${u.active ? 'شغّال' : 'موقوف'}</label>`}<br><span class="dot ${online(u) ? 'on' : ''}"></span><span class="mut">${online(u) ? 'متصل الآن' : (u.lastSeen ? 'آخر ظهور ' + relDay(u.lastSeen) + ' ' + fmtTime(u.lastSeen) : '')}</span></td>
     <td class="mut">${fmtDT(u.lastLogin)}</td></tr>`; }).join('')}</table></div>`;
 }
@@ -827,7 +902,7 @@ function setLogs() {
    <select style="width:auto" onchange="App.logF('action',this.value)"><option value="">كل العمليات</option>${Object.entries(ACTIONS).map(([k, n]) => `<option value="${k}" ${f.action === k ? 'selected' : ''}>${n}</option>`).join('')}</select><span class="mut">آخر ${rows.length} عملية</span></div>
   <div class="scroll"><table class="t"><tr><th>الوقت</th><th>المستخدم</th><th>العملية</th><th>الوحدة</th><th>التفاصيل</th></tr>
   ${rows.map(l => `<tr><td class="mut" style="white-space:nowrap">${fmtDT(l.at)}</td><td>${esc(l.name)}<div class="mut" style="font-size:11px">${esc(l.device || '')}</div></td><td><b>${ACTIONS[l.action] || esc(l.action)}</b></td><td>${l.target ? `<a class="ltr" onclick="App.openUnitByCode('${esc(l.target)}')">${esc(l.target)}</a>` : ''}</td>
-    <td>${esc(l.details)}${(l.changes || []).length ? `<div style="font-size:13px">${l.changes.map(c => `• ${esc(c.l)}: <span style="color:var(--bad);text-decoration:line-through">${esc(c.o) || 'فاضي'}</span> ← <span style="color:var(--ok)">${esc(c.n) || 'فاضي'}</span>`).join('<br>')}</div>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">لا يوجد</td></tr>'}</table></div>`;
+    <td style="min-width:260px">${esc(l.details)}${(l.changes || []).length ? `<div style="font-size:13px">${l.changes.map(c => `• ${esc(c.l)}: <span style="color:var(--bad);text-decoration:line-through">${esc(c.o) || 'فاضي'}</span> ← <span style="color:var(--ok)">${esc(c.n) || 'فاضي'}</span>`).join('<br>')}</div>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">لا يوجد</td></tr>'}</table></div>`;
 }
 function setLists() {
   const C = cfg();
@@ -853,6 +928,12 @@ function viewAccount() {
    <div><span>الصلاحيات</span><span>${S.me.role === 'admin' ? 'كل الصلاحيات' : PERMS.filter(p => can(p.k)).map(p => p.n).join('، ') || 'مشاهدة وبحث فقط'}</span></div></div></div>
   <div class="card"><h3>تغيير كلمة المرور</h3><div class="grid"><div><label class="f">كلمة المرور الجديدة</label><input type="password" id="np1" dir="ltr"></div><div><label class="f">تأكيدها</label><input type="password" id="np2" dir="ltr"></div></div>
   <div class="err" id="np_err"></div><button class="btn p" onclick="App.changePass()">حفظ كلمة المرور</button></div>
+  <div class="card"><h3>📧 إيميل استرجاع كلمة المرور</h3>
+   <p>${S.me.recoveryEmail ? `الإيميل المسجّل: <b class="ltr">${esc(S.me.recoveryEmail)}</b> — لو نسيت كلمة المرور، دوس «نسيت كلمة المرور؟» في شاشة الدخول ويوصلك رابط على الإيميل ده.` : 'ضيف إيميلك الحقيقي (جيميل مثلاً) عشان لو نسيت كلمة المرور تقدر تغيّرها بنفسك.'}</p>
+   <div class="inl"><input type="text" id="rec_email" dir="ltr" placeholder="name@gmail.com" value="${esc(S.me.recoveryEmail || '')}"><button class="btn g" onclick="App.setRecovery()">حفظ</button></div>
+   <div class="mut">هيوصلك إيميل تأكيد (بص في الـ Spam لو ما لقيتوش). لازم تفتحه وتدوس الرابط عشان يتفعّل.</div></div>
+  <div class="card"><h3>🛟 مساعدة</h3><p>عندك مشكلة في البرنامج؟ ابعتها للمدير وهتوصله فوراً.</p><a class="btn" onclick="App.helpForm()">ابعت مشكلة للمدير</a></div>
+  <div class="card"><h3>معلومات الاتصال</h3><div class="kv"><div><span>الاتصال بالسيرفر</span><span>${S.connOk ? '🟢 متصل' : '🔴 مش متصل'}</span></div><div><span>آخر تحديث للبيانات</span><span>${S.lastSync ? fmtDT(S.lastSync) : '—'}</span></div><div><span>عدد الوحدات اللي ظاهرة</span><span>${S.units.length}</span></div><div><span>نسخة البرنامج</span><span class="ltr">${APP_VERSION}</span></div><div><span>الجهاز</span><span>${esc(device())}</span></div></div></div>
   ${'Notification' in window && can('appts') ? `<div class="card"><h3>الإشعارات</h3><p>${Notification.permission === 'granted' ? '✅ الإشعارات شغالة على الجهاز ده' : 'فعّل الإشعارات عشان يظهرلك التذكير حتى لو البرنامج في الخلفية.'}</p>${Notification.permission !== 'granted' ? '<a class="btn" onclick="App.enableNotif()">🔔 تفعيل</a>' : ''}</div>` : ''}`;
 }
 
@@ -900,7 +981,7 @@ function dlg(o) {
     modal(`<h2>${esc(o.title)}</h2>${o.text ? `<p>${o.text}</p>` : ''}${o.input ? `<input type="text" id="dlg_in" value="${esc(o.value || '')}">` : ''}${o.options ? `<select id="dlg_sel">${o.options.map(([v, n]) => `<option value="${v}" ${v === o.value ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>` : ''}
       <div class="row" style="margin-top:14px"><button class="btn ${o.danger ? 'r' : 'g'}" id="dlg_ok">${o.ok || 'تمام'}</button><a class="btn" id="dlg_no">إلغاء</a></div>`);
     const done = v => { App.closeModal(); res(v); };
-    $('#dlg_ok').onclick = () => done(o.input ? ($('#dlg_in').value.trim() || null) : o.options ? $('#dlg_sel').value : true);
+    $('#dlg_ok').onclick = () => done(o.input ? ($('#dlg_in').value.trim() || (o.allowEmpty ? '' : null)) : o.options ? $('#dlg_sel').value : true);
     $('#dlg_no').onclick = () => done(o.input || o.options ? null : false);
     const i = $('#dlg_in'); if (i) { i.focus(); i.select(); i.onkeydown = e => { if (e.key === 'Enter') $('#dlg_ok').click(); }; }
   });
@@ -911,23 +992,72 @@ const confirmD = (t, danger) => dlg({ title: 'تأكيد', text: esc(t).replace(
 // ================== Actions ==================
 const App = {
   go, authTab(t) { S.authTab = t; renderAuth(); },
+  userPreview(v) { const el = $('#a_uprev'); if (!el) return; const n = normUser(v); el.innerHTML = /[\u0600-\u06FF]/.test(v) ? '<span class="late">اكتب اسم المستخدم بحروف إنجليزي</span>' : (n && n !== v.trim() ? `اسم المستخدم هيبقى: <b class="ltr">${esc(n)}</b>` : ''); },
   async login() {
-    const u = $('#a_user').value.trim(), p = $('#a_pass').value; const e = $('#a_err'), b = $('#a_btn');
-    if (!/^[a-zA-Z0-9._-]{3,30}$/.test(u)) { e.textContent = 'اسم المستخدم بالإنجليزي (حروف وأرقام بدون مسافات)'; return; }
+    const raw = $('#a_user').value, u = normUser(raw), p = $('#a_pass').value; const e = $('#a_err'), b = $('#a_btn');
+    if (/[\u0600-\u06FF]/.test(raw)) { e.textContent = 'اسم المستخدم بيتكتب بالإنجليزي (مش اسمك بالعربي)'; return; }
+    if (u.length < 3) { e.textContent = 'اكتب اسم المستخدم'; return; }
     b.disabled = true; e.textContent = '';
-    try { await DB.signIn(userEmail(u), p); } catch (x) { e.textContent = authErr(x); b.disabled = false; }
+    try { await DB.signIn(userEmail(u), p); }
+    catch (x) {
+      let ok = false;
+      if (/invalid-credential|wrong-password|user-not-found|invalid-login/.test(x.code || '')) { try { const m = await DB.get('usernames', u); if (m && m.email) { await DB.signIn(m.email, p); ok = true; } } catch (y) { } }
+      if (!ok) { e.innerHTML = esc(authErr(x)) + `<br>اتأكد إنك كاتب <b>اسم المستخدم</b> مش اسمك. <a onclick="App.helpForm()" style="cursor:pointer;text-decoration:underline">ابعت للمدير</a>`; b.disabled = false; }
+    }
+  },
+  async forgot() {
+    const v = await dlg({ title: 'نسيت كلمة المرور', text: 'اكتب اسم المستخدم بتاعك:', input: true, value: normUser($('#a_user')?.value || ''), ok: 'ابعت رابط' }); if (!v) return;
+    const u = normUser(v); let m = null; try { m = await DB.get('usernames', u); } catch (e) { }
+    if (m && m.email) { try { await DB.sendReset(m.email); const [a, d] = m.email.split('@'); toast(`✅ بعتنا رابط تغيير كلمة المرور على <span class="ltr">${esc(a.slice(0, 2))}***@${esc(d)}</span><br>بص في الإيميل (وفي الـ Spam).`, 'ok', '', 12000); } catch (e) { toast(authErr(e), 'bad'); } }
+    else modal(`<h2>الحساب ده مالوش إيميل استرجاع</h2><p>ابعت طلب للمدير، وهو هيساعدك (غالباً هيوقف الحساب القديم وتعمل حساب جديد).</p><div class="row"><a class="btn g" onclick="App.helpForm('${esc(u)}')">ابعت للمدير</a><a class="btn" onclick="App.closeModal()">إلغاء</a></div>`);
+  },
+  helpForm(un) {
+    const lu = S.me ? S.me.username : (un || normUser($('#a_user')?.value || ''));
+    modal(`<h2>🛟 ابعت مشكلتك للمدير</h2><div class="grid">
+      <div><label class="f">اسمك</label><input type="text" id="h_name" value="${esc(S.me?.name || '')}"></div>
+      <div><label class="f">رقم موبايلك</label><input type="tel" id="h_phone" dir="ltr" value="${esc(S.me?.phone || '')}"></div>
+      <div><label class="f">اسم المستخدم اللي بتجربه</label><input type="text" id="h_user" dir="ltr" value="${esc(lu)}"></div>
+      <div class="full"><label class="f">المشكلة</label><textarea id="h_msg" placeholder="مثال: بكتب اسم المستخدم وكلمة المرور ومش بيفتح"></textarea></div></div>
+      <div class="err" id="h_err"></div><div class="row"><button class="btn g" id="h_btn" onclick="App.sendHelp()">إرسال للمدير</button><a class="btn" onclick="App.closeModal()">إلغاء</a></div>`);
+  },
+  async sendHelp() {
+    const name = $('#h_name').value.trim(), phone = $('#h_phone').value.trim(), username = normUser($('#h_user').value), msg = $('#h_msg').value.trim(), e = $('#h_err');
+    if (!name || (!phone && !S.me)) { e.textContent = 'اكتب اسمك ورقم موبايلك عشان المدير يكلمك'; return; }
+    $('#h_btn').disabled = true;
+    const d = { kind: S.me ? 'help' : 'login', name: name.slice(0, 150), phone: phone.slice(0, 40), username: username.slice(0, 60), message: (msg || 'مش قادر أدخل البرنامج').slice(0, 1500), device: device(), version: APP_VERSION, at: Date.now(), status: 'new' };
+    if (S.auth) d.uid = S.auth.uid;
+    try { await DB.add('support', d); App.closeModal(); toast('✅ طلبك وصل للمدير، وهيكلمك قريب', 'ok', '', 7000); } catch (x) { e.textContent = authErr(x); $('#h_btn').disabled = false; }
+  },
+  openSupport() { S.settingsTab = 'support'; go('settings'); },
+  async resolveSupport(id) {
+    const note = await dlg({ title: 'تم حل المشكلة', text: 'اكتب الحل باختصار (اختياري):', input: true, allowEmpty: true, ok: 'حفظ' });
+    if (note === null) return;
+    try { await DB.update('support', id, { status: 'done', resolvedBy: S.me.name, resolvedAt: Date.now(), note: note || '' }); await log('support', '', 'حل طلب مساعدة' + (note ? ': ' + note : '')); } catch (x) { toast(authErr(x), 'bad'); }
+  },
+  async markReviewed(uid) { try { await DB.update('users', uid, { reviewed: true }); } catch (x) { toast(authErr(x), 'bad'); } },
+  async setRecovery() {
+    const em = ($('#rec_email').value || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(em)) { toast('اكتب إيميل صحيح', 'bad'); return; }
+    if (em.endsWith('@' + EMAIL_DOMAIN)) return;
+    try {
+      await DB.requestEmailChange(em);
+      await DB.update('users', S.auth.uid, { recoveryEmail: em });
+      await DB.set('usernames', S.me.username, { uid: S.auth.uid, email: em });
+      toast(`✅ بعتنا إيميل تأكيد على <span class="ltr">${esc(em)}</span> — افتحه ودوس الرابط عشان يتفعّل.`, 'ok', '', 12000);
+    } catch (x) { const c = x.code || ''; toast(/email-already-in-use/.test(c) ? 'الإيميل ده مستخدم في حساب تاني' : /invalid-(new-)?email/.test(c) ? 'الإيميل مش صحيح' : authErr(x), 'bad', '', 8000); }
   },
   async register() {
-    const name = $('#a_name').value.trim(), u = $('#a_user').value.trim(), ph = $('#a_phone').value.trim(), p = $('#a_pass').value, p2 = $('#a_pass2').value; const e = $('#a_err'), b = $('#a_btn');
+    const name = $('#a_name').value.trim(), raw = $('#a_user').value, u = normUser(raw), ph = $('#a_phone').value.trim(), p = $('#a_pass').value, p2 = $('#a_pass2').value; const e = $('#a_err'), b = $('#a_btn');
     if (!name) { e.textContent = 'اكتب اسمك'; return; }
-    if (!/^[a-zA-Z0-9._-]{3,30}$/.test(u)) { e.textContent = 'اسم المستخدم بالإنجليزي من 3 حروف أو أكتر، بدون مسافات'; return; }
+    if (/[\u0600-\u06FF]/.test(raw)) { e.textContent = 'اسم المستخدم لازم يكون بحروف إنجليزي (مثلاً nour)'; return; }
+    if (u.length < 3 || u.length > 30) { e.textContent = 'اسم المستخدم من 3 لـ 30 حرف إنجليزي أو رقم'; return; }
     if (p.length < 6) { e.textContent = 'كلمة المرور 6 حروف أو أرقام على الأقل'; return; }
     if (p !== p2) { e.textContent = 'كلمتين المرور مش زي بعض'; return; }
     b.disabled = true; e.textContent = '';
     try { S.pendingProfile = { name, phone: ph }; await DB.signUp(userEmail(u), p); }
     catch (x) { S.pendingProfile = null; e.textContent = authErr(x); b.disabled = false; }
   },
-  async logout(silent) { if (!silent && S.me) await log('logout', '', ''); if (S.auth) SS.removeItem('mwz_logged_' + S.auth.uid); await DB.signOut(); location.hash = ''; },
+  async logout(silent) { if (!silent && S.me) await log('logout', '', ''); if (S.auth) SS.removeItem('mwz_logged_' + S.auth.uid); S.authTab = 'login'; await DB.signOut(); location.hash = ''; },
   homeSearch() { S.filters = { section: '', op: '', status: '', q: $('#hq').value.trim(), qf: $('#hqf').value }; go('list'); },
   openList(f) { S.filters = { section: '', op: '', status: '', q: '', qf: 'all', ...f }; go('list'); },
   setQ(v) { S.filters.q = v; renderResults(); },
@@ -1006,7 +1136,7 @@ const App = {
         }
       }
       S.form = null; location.replace('#unit/' + id);
-    } catch (x) { e.textContent = authErr(x); b.disabled = false; }
+    } catch (x) { e.textContent = authErr(x); b.disabled = false; reportError('حفظ وحدة', x); }
   },
   async quickStatus(id, st) {
     const u = S.units.find(x => x.id === id); if (!u || u.status === st) return;
@@ -1069,16 +1199,16 @@ const App = {
     const u = S.users.find(x => x.id === uid); if (!u || uid === S.auth.uid) return;
     if (role === 'admin' && !await confirmD(`تخلّي ${u.name} مدير؟ المدير بيقدر يعمل كل حاجة ويغيّر صلاحيات الكل.`)) { render(); return; }
     const perms = { ...ROLE_DEFAULTS[role] };
-    try { await DB.update('users', uid, { role, perms }); await log('user', '', `${u.name}: ${ROLES[u.role]} ← ${ROLES[role]}`); toast('✅ ' + esc(u.name) + ' بقى ' + ROLES[role], 'ok'); } catch (x) { toast(authErr(x), 'bad'); }
+    try { await DB.update('users', uid, { role, perms, reviewed: true }); await log('user', '', `${u.name}: ${ROLES[u.role]} ← ${ROLES[role]}`); toast('✅ ' + esc(u.name) + ' بقى ' + ROLES[role], 'ok'); } catch (x) { toast(authErr(x), 'bad'); }
   },
   async setPerm(uid, k, v) {
     const u = S.users.find(x => x.id === uid); if (!u) return; const perms = { ...ROLE_DEFAULTS.viewer, ...(u.perms || {}), [k]: v };
-    try { await DB.update('users', uid, { perms }); await log('user', '', `${u.name}: ${v ? 'إضافة' : 'إلغاء'} صلاحية «${PERMS.find(p => p.k === k).n}»`); } catch (x) { toast(authErr(x), 'bad'); }
+    try { await DB.update('users', uid, { perms, reviewed: true }); await log('user', '', `${u.name}: ${v ? 'إضافة' : 'إلغاء'} صلاحية «${PERMS.find(p => p.k === k).n}»`); } catch (x) { toast(authErr(x), 'bad'); }
   },
   async setActive(uid, v) {
     const u = S.users.find(x => x.id === uid); if (!u) return;
     if (!v && !await confirmD(`إيقاف حساب ${u.name}؟ مش هيقدر يدخل البرنامج لحد ما ترجّعه.`)) { render(); return; }
-    try { await DB.update('users', uid, { active: v }); await log('user', '', `${u.name}: ${v ? 'تفعيل الحساب' : 'إيقاف الحساب'}`); } catch (x) { toast(authErr(x), 'bad'); }
+    try { await DB.update('users', uid, { active: v, reviewed: true }); await log('user', '', `${u.name}: ${v ? 'تفعيل الحساب' : 'إيقاف الحساب'}`); } catch (x) { toast(authErr(x), 'bad'); }
   },
   async changePass() { const a = $('#np1').value, b = $('#np2').value, e = $('#np_err'); if (a.length < 6) { e.textContent = '6 حروف أو أرقام على الأقل'; return; } if (a !== b) { e.textContent = 'الكلمتين مش زي بعض'; return; } try { await DB.changePassword(a); await log('password', '', ''); e.textContent = ''; toast('✅ اتغيرت كلمة المرور', 'ok'); $('#np1').value = $('#np2').value = ''; } catch (x) { e.textContent = authErr(x); } },
   // lists editing (used from settings and from the form "+")

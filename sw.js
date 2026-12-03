@@ -1,4 +1,9 @@
-// Service worker بسيط عشان البرنامج يتثبت كتطبيق. مش بيخزن حاجة، فالنسخة الجديدة بتظهر على طول.
+// Service worker بسيط عشان البرنامج يتثبت كتطبيق.
+// بيتعامل مع ملفات البرنامج نفسه بس، وبيسيب الاتصال بقاعدة البيانات يروح مباشرة.
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
-self.addEventListener('fetch', e => { if (e.request.method === 'GET') e.respondWith(fetch(e.request)); });
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || u.origin !== self.location.origin) return;
+  e.respondWith(fetch(e.request));
+});

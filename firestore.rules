@@ -25,7 +25,29 @@ service cloud.firestore {
             || (request.resource.data.role == 'admin' && request.auth.token.email == 'khaled@mowazen-units.app'));
       allow update: if isAdmin()
         || (signedIn() && request.auth.uid == uid
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLogin', 'lastSeen']));
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLogin', 'lastSeen', 'recoveryEmail']));
+      allow delete: if false;
+    }
+
+    // ربط اسم المستخدم بإيميل الاسترجاع (لـ «نسيت كلمة المرور»)
+    match /usernames/{name} {
+      allow get: if true;
+      allow list: if false;
+      allow write: if signedIn() && request.resource.data.uid == request.auth.uid
+        && meDoc().data.username == name
+        && (!exists(/databases/$(database)/documents/usernames/$(name)) || resource.data.uid == request.auth.uid);
+    }
+    // طلبات المساعدة: أي حد (حتى لو مش داخل) يبعت طلب، والمدير بس اللي يقراها ويحلها
+    match /support/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['kind','name','phone','username','message','device','version','at','status','uid'])
+        && request.resource.data.status == 'new'
+        && request.resource.data.kind in ['login','help','error']
+        && request.resource.data.name is string && request.resource.data.name.size() < 200
+        && request.resource.data.phone is string && request.resource.data.phone.size() < 60
+        && request.resource.data.username is string && request.resource.data.username.size() < 100
+        && request.resource.data.message is string && request.resource.data.message.size() < 2000
+        && (!('uid' in request.resource.data) || (signedIn() && request.resource.data.uid == request.auth.uid));
+      allow read, update: if isAdmin();
       allow delete: if false;
     }
 
