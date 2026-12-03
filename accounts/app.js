@@ -1,6 +1,6 @@
 // ================== MAWAZEN — برنامج الحسابات (نسخة الويب من برنامج الأكسس) ==================
 'use strict';
-const APP_VERSION = '2026.12.03-2';
+const APP_VERSION = '2026.12.04-1';
 const ADMIN_USERNAME = 'khaled';
 const EMAIL_DOMAIN = 'mowazen-accounts.app';
 const CO_NAME = 'شركة موازن للتطوير والاستثمار والتسويق العقاري والمقاولات';
@@ -582,11 +582,11 @@ function vReceipt() {
   const recs = [...S.recs].sort((a, b) => (b.RecNo || 0) - (a.RecNo || 0));
   const f = (k, lbl, inner) => `<label class="fl rcf"><span>${lbl}</span>${inner}</label>`;
   const inp = (k, extra = '') => `<input ${dis} value="${esc(r[k])}" oninput="S.rc.${k}=this.value${k === 'amt' || k === 'cur' ? ';App.rcWords()' : ''}" ${extra}>`;
-  return `<div class="grid-acc"><div class="form">
+  return `<div class="grid-acc rcpage"><div class="form">
    <div class="ftitle rch"><span>سند قبض جديد</span><span class="rcno">رقم السند / القيد: <b>${nextQn()}</b></span></div>
    ${add ? `<div class="rcgrid">
     ${f('date', 'التاريخ', `<input type="date" value="${esc(r.date)}" onchange="S.rc.date=this.value">`)}
-    ${f('from', 'استلمنا من السيد', inp('from', 'id="rcFrom"'))}
+    ${f('from', 'استلمنا من السيد', `<select id="rcFrom" onchange="App.rcFrom(this.value)">${optList(custList(), r.from)}</select>`)}
     ${f('amt', 'المبلغ', `<input type="number" inputmode="decimal" min="0" step="any" class="big" value="${esc(r.amt)}" oninput="S.rc.amt=this.value;App.rcWords()">`)}
     ${f('w', 'المبلغ بالحروف', `<div class="words" id="rcWords">${esc(tafqeet(r.amt, r.cur))}</div>`)}
     ${f('forWhat', 'وذلك مقابل', inp('forWhat'))}
@@ -598,7 +598,7 @@ function vReceipt() {
      <div class="rcar"><b class="crl">الحساب الدائن</b><select onchange="S.rc.cMain=this.value;render()">${optList(d.mains, r.cMain)}</select><select onchange="App.rcCSub(this.value)">${optList(subsFor(r.cMain), r.cSub)}</select></div></div>
    </div>
    <div class="fbtns col"><a class="abtn p" onclick="App.recSave(1)">🖨️ حفظ وطباعة</a><a class="abtn g" onclick="App.recSave(0)">💾 حفظ بس</a><a class="abtn" href="#inst">الأقساط</a><a class="abtn" href="#home">إغلاق</a></div>
-   <div class="hint">الحفظ بيعمل قيد في اليومية بنفس رقم السند: مدين الحساب المدين، ودائن الحساب الدائن. لو اخترت الحساب الدائن الفرعي و«استلمنا من» فاضية، بتتملى باسمه.</div>`
+   <div class="hint">الحفظ بيعمل قيد في اليومية بنفس رقم السند: مدين الحساب المدين، ودائن الحساب الدائن. «استلمنا من السيد» بتختاره من أسماء الحسابات المتسجلة (العملاء الأول). ولما تختاره، الحساب الدائن الفرعي بيتملى بنفس الاسم لو كان فاضي، وتقدر تغيّره.</div>`
     : '<div class="hint">صلاحيتك للعرض بس، تقدر تطبع السندات القديمة من الجدول.</div>'}
    <div class="fbtns col"><label class="fl grow"><span>إعادة طباعة سند قديم</span><select id="rcOld"><option value=""></option>${recs.filter(x => !isVoid(x)).map(x => `<option value="${x.id}">${x.RecNo} — ${fmtDate(x.RecDate)} — ${esc(x.FromName)} — ${fmt(x.Amount)}</option>`).join('')}</select></label><a class="abtn" onclick="App.recReprint()">🖨️ طباعة</a></div>
   </div>
@@ -933,11 +933,13 @@ const App = {
   },
   // سند قبض حر (frmReceipt)
   rcWords() { const w = $('#rcWords'); if (w) w.textContent = tafqeet(S.rc.amt, S.rc.cur); },
+  rcFrom(v) { S.rc.from = v; if (v && !S.rc.cSub) { S.rc.cSub = v; render(); } },
   rcCSub(v) { S.rc.cSub = v; if (!S.rc.from.trim()) { S.rc.from = v; const f = $('#rcFrom'); if (f) f.value = v; } },
   async recSave(prt) {
     const r = S.rc, d = D(); const from = (r.from || '').trim(), forWhat = (r.forWhat || '').trim(), amt = r2(r.amt);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(r.date || '')) return toast('اكتب التاريخ صح.', 'bad');
-    if (!from || !forWhat) return toast('لازم تكتب «استلمنا من السيد» و«وذلك مقابل».', 'bad');
+    if (!from || !forWhat) return toast('لازم تختار «استلمنا من السيد» وتكتب «وذلك مقابل».', 'bad');
+    if (!d.subs.includes(from)) return toast('«استلمنا من السيد» لازم يتختار من القايمة. لو الاسم مش موجود، ضيفه الأول من شاشة «الحسابات».', 'bad', 7000);
     if (!(amt > 0)) return toast('اكتب المبلغ (أكبر من صفر).', 'bad');
     if (!r.dMain || !r.dSub || !r.cMain || !r.cSub) return toast('لازم تختار الحساب المدين والحساب الدائن (الرئيسي والفرعي).', 'bad');
     if (!d.mains.includes(r.dMain) || !d.mains.includes(r.cMain) || !d.subs.includes(r.dSub) || !d.subs.includes(r.cSub)) return toast('الحسابات لازم تتختار من القائمة.', 'bad');
