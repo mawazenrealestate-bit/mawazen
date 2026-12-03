@@ -1,6 +1,6 @@
 // ================== MAWAZEN — برنامج الحسابات (نسخة الويب من برنامج الأكسس) ==================
 'use strict';
-const APP_VERSION = '2026.12.03-1';
+const APP_VERSION = '2026.12.03-2';
 const ADMIN_USERNAME = 'khaled';
 const EMAIL_DOMAIN = 'mowazen-accounts.app';
 const CO_NAME = 'شركة موازن للتطوير والاستثمار والتسويق العقاري والمقاولات';
@@ -66,6 +66,11 @@ async function makeFirebaseDB(cfg) {
     listen: (c, cb, err, o) => { let q = col(c); if (o && o.orderBy) q = F.query(q, F.orderBy(o.orderBy, 'desc'), F.limit(o.limit || 500)); return F.onSnapshot(q, s => cb(arr(s)), err); },
     listenDoc: (c, id, cb, err) => F.onSnapshot(d(c, id), s => cb(s.exists() ? { id: s.id, ...s.data() } : null), err),
     batch: async ops => { for (let i = 0; i < ops.length; i += 400) { const b = F.writeBatch(db); ops.slice(i, i + 400).forEach(o => { if (o.op === 'set') b.set(d(o.c, o.id), clean(o.data), o.merge ? { merge: true } : {}); else b.update(d(o.c, o.id), clean(o.data)); }); await b.commit(); } },
+    txn: fn => F.runTransaction(db, t => fn({
+      get: async (c, id) => { const s = await t.get(d(c, id)); return s.exists() ? { id: s.id, ...s.data() } : null; },
+      set: (c, id, data) => t.set(d(c, id), clean(data)),
+      update: (c, id, data) => t.update(d(c, id), clean(data))
+    })),
     createEntry: (data, fallbackNext) => F.runTransaction(db, async t => {
       const cr = d('counters', 'entries'); const cs = await t.get(cr);
       const n = cs.exists() ? (cs.data().next || fallbackNext) : fallbackNext;
@@ -101,6 +106,7 @@ function makeLocalDB() {
     listen: (c, cb, err, o) => { const f = () => { let a = Object.entries(co(c)).map(([id, v]) => clean({ id, ...v })); if (o && o.orderBy) a = a.sort((x, y) => (y[o.orderBy] || 0) - (x[o.orderBy] || 0)).slice(0, o.limit || 500); cb(a); }; (L[c] = L[c] || []).push(f); setTimeout(f, 0); return () => { L[c] = L[c].filter(x => x !== f); }; },
     listenDoc: (c, id, cb) => { const k = c + '/' + id; const f = () => { const v = co(c)[id]; cb(v ? clean({ id, ...v }) : null); }; (D[k] = D[k] || []).push(f); setTimeout(f, 0); return () => { D[k] = D[k].filter(x => x !== f); }; },
     batch: async ops => { ops.forEach(o => { co(o.c)[o.id] = o.op === 'set' && !o.merge ? clean(o.data) : { ...(co(o.c)[o.id] || {}), ...clean(o.data) }; }); save(); [...new Set(ops.map(o => o.c))].forEach(emit); },
+    txn: async fn => { const r = await fn({ get: async (c, id) => { const v = co(c)[id]; return v ? clean({ id, ...v }) : null; }, set: (c, id, data) => { co(c)[id] = clean(data); }, update: (c, id, data) => { co(c)[id] = { ...co(c)[id], ...clean(data) }; } }); save(); ['entries', 'receipts', 'instPayments', 'installments', 'counters'].forEach(emit); return r; },
     createEntry: async (data, fb) => { const cr = co('counters'); const n = (cr.entries && cr.entries.next) || fb; cr.entries = { next: n + 1 }; const id = rid(); co('entries')[id] = clean({ ...data, qn: n }); save(); emit('entries'); return { id, qn: n }; }
   };
   // تجهيز نسخة المعاينة ببيانات الأكسس (للتجربة على الجهاز فقط)
@@ -129,7 +135,7 @@ function seedFromData(data) {
 
 // ================== State ==================
 let DB = null;
-const S = { auth: null, me: null, entries: [], accounts: [], users: [], logs: [], meta: {}, subs: {}, view: 'home', arg: null, authTab: 'login', ready: { entries: false, accounts: false }, draft: null, f: {} };
+const S = { auth: null, me: null, entries: [], accounts: [], users: [], logs: [], meta: {}, inst: [], pays: [], recs: [], subs: {}, view: 'home', arg: null, authTab: 'login', ready: { entries: false, accounts: false, inst: false }, draft: null, f: {} };
 const isAdmin = () => S.me && S.me.role === 'admin' && S.me.active;
 const canRead = () => S.me && S.me.active && ['admin', 'accountant', 'viewer'].includes(S.me.role);
 const canAdd = () => S.me && S.me.active && ['admin', 'accountant'].includes(S.me.role);
@@ -183,7 +189,7 @@ async function checkVersion() {
 }
 function unsubAll() { Object.values(S.subs).forEach(u => { try { u(); } catch (e) { } }); S.subs = {}; }
 async function onAuth(u) {
-  unsubAll(); S.auth = u; S.me = null; S.entries = []; S.accounts = []; cacheKey = '';
+  unsubAll(); S.auth = u; S.me = null; S.entries = []; S.accounts = []; S.inst = []; S.pays = []; S.recs = []; S.ready.inst = false; S.alerted = false; cacheKey = '';
   if (!u) { renderAuth(); return; }
   $('#app').innerHTML = `<div class="auth"><div class="card" style="text-align:center"><img src="${LOGO}" style="width:80px"><p>جاري التحميل…</p></div></div>`;
   try {
@@ -206,12 +212,15 @@ async function createProfile(u, extra) {
   return me;
 }
 function subscribe() {
-  ['entries', 'accounts', 'users', 'logs', 'meta'].forEach(k => { if (S.subs[k]) { S.subs[k](); delete S.subs[k]; } });
+  ['entries', 'accounts', 'users', 'logs', 'meta', 'inst', 'pays', 'recs'].forEach(k => { if (S.subs[k]) { S.subs[k](); delete S.subs[k]; } });
   if (!canRead()) return;
   const err = e => toast(authErr(e), 'bad');
   S.subs.entries = DB.listen('entries', a => { S.entries = a; S.ready.entries = true; refresh(); }, err);
   S.subs.accounts = DB.listen('accounts', a => { S.accounts = a.filter(x => !x.hidden); S.ready.accounts = true; refresh(); }, err);
   S.subs.meta = DB.listenDoc('meta', 'backup', d => { S.meta.backup = d; }, () => { });
+  S.subs.inst = DB.listen('installments', a => { S.inst = a; S.ready.inst = true; refresh(); setTimeout(instAlert, 600); }, err);
+  S.subs.pays = DB.listen('instPayments', a => { S.pays = a; refresh(); }, err);
+  S.subs.recs = DB.listen('receipts', a => { S.recs = a; refresh(); }, err);
   if (isAdmin()) {
     S.subs.users = DB.listen('users', a => { S.users = a; refresh(); }, err);
     S.subs.logs = DB.listen('logs', a => { S.logs = a; if (S.view === 'log') refresh(); }, err, { orderBy: 'at', limit: 400 });
@@ -250,7 +259,7 @@ function renderAuth() {
 // ================== Routing / layout (نفس ترتيب وأسماء برنامج الأكسس) ==================
 function route() { const h = (location.hash || '#home').slice(1).split('/'); S.view = h[0] || 'home'; S.arg = h.slice(1).join('/') || null; if (S.view === 'entry') S.draft = null; if (S.view === 'accounts') S.accCur = S.arg || null; render(); window.scrollTo(0, 0); }
 let rT = null; function refresh() { clearTimeout(rT); rT = setTimeout(() => { if (S.view === 'entry' && S.draft && S.draft.dirty) return renderTotalsOnly(); if (S.view === 'accounts' && S.accDirty) return; render(); }, 60); }
-const TITLES = { home: 'الشاشة الرئيسية', entry: 'تسجيل قيد', journal: 'اليومية', search: 'بحث', accounts: 'الحسابات', statement: 'كشف حساب', detail: 'كشف حساب تفصيلى', trial: 'ميزان مراجعة', backup: 'نسخة احتياطية', users: 'المستخدمين', log: 'سجل العمليات', me: 'حسابي' };
+const TITLES = { home: 'الشاشة الرئيسية', entry: 'تسجيل قيد', journal: 'اليومية', search: 'بحث', accounts: 'الحسابات', statement: 'كشف حساب', detail: 'كشف حساب تفصيلى', trial: 'ميزان مراجعة', backup: 'نسخة احتياطية', users: 'المستخدمين', log: 'سجل العمليات', me: 'حسابي', inst: 'الأقساط وكشف حساب العملاء', receipt: 'سند قبض' };
 function closeDrawer() { }
 function openDrawer() { location.hash = 'home'; }
 function shell(body) {
@@ -268,9 +277,9 @@ function render() {
   if (!S.auth) return renderAuth();
   if (!S.me) return;
   if (S.me.role === 'pending' || !S.me.active) { $('#app').innerHTML = `<div class="auth"><div class="orb a"></div><div class="orb b"></div><div class="card" style="text-align:center"><img src="${LOGO}" style="width:90px"><h2>أهلاً ${esc(S.me.name)}</h2><p style="line-height:1.9">حسابك اتعمل باسم المستخدم <b class="ltr">${esc(S.me.username)}</b>.<br>${S.me.active ? 'مستني المدير يوافق ويحدد صلاحيتك. أول ما يوافق هتلاقي البرنامج اتفتح لوحده.' : 'الحساب ده موقوف. كلّم مدير البرنامج.'}</p><button class="btn w" onclick="App.logout()">خروج</button></div></div>`; return; }
-  const V = { home: vHome, entry: vEntry, journal: vJournal, search: vSearch, accounts: vAccounts, statement: () => vStatement(false), detail: () => vStatement(true), trial: vTrial, backup: vBackup, users: vUsers, log: vLog, me: vMe }[S.view] || vHome;
+  const V = { home: vHome, entry: vEntry, journal: vJournal, search: vSearch, accounts: vAccounts, statement: () => vStatement(false), detail: () => vStatement(true), trial: vTrial, backup: vBackup, users: vUsers, log: vLog, me: vMe, inst: vInst, receipt: vReceipt }[S.view] || vHome;
   if ((['backup', 'users', 'log'].includes(S.view) && !isAdmin())) { location.hash = 'home'; return; }
-  const loading = !(S.ready.entries && S.ready.accounts) && !['me', 'users', 'log'].includes(S.view);
+  const loading = (!(S.ready.entries && S.ready.accounts) && !['me', 'users', 'log'].includes(S.view)) || (['inst', 'receipt'].includes(S.view) && !S.ready.inst);
   $('#app').innerHTML = shell(loading ? '<div class="empty"><div class="big">⏳</div>جاري تحميل البيانات…</div>' : V());
   if (S.view === 'entry' && !loading) renderTotalsOnly();
 }
@@ -280,8 +289,9 @@ function vHome() {
   const dateStr = new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const tm = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
   const pend = isAdmin() ? S.users.filter(u => u.role === 'pending' && u.active).length : 0;
+  const dueN = dueList().length; setTimeout(instAlert, 300);
   const side = [
-    { n: 'الأقساط', soon: 'المرحلة الجاية' }, { n: 'سند قبض', soon: 'المرحلة الجاية' },
+    { n: `الأقساط${dueN ? ` <span class="badge">${dueN}</span>` : ''}`, k: 'inst' }, { n: 'سند قبض', k: 'receipt' },
     { n: 'نسخة احتياطية', k: 'backup', admin: true }, { n: 'التقارير', soon: 'المرحلة الجاية' }, { n: 'قطع الشراكة', soon: 'المرحلة الرابعة' }
   ].filter(b => !b.admin || isAdmin());
   const bottom = [{ n: 'اليومية', k: 'journal', i: '📒' }, { n: 'الحسابات', k: 'accounts', i: '🗂️' }, { n: 'كشف حساب', k: 'statement', i: '📄' }, { n: 'بحث', k: 'search', i: '🔎' }, canAdd() ? { n: 'التسجيل اليومي', k: 'entry', i: '✍️', main: true } : null].filter(Boolean);
@@ -468,7 +478,7 @@ function vUsers() {
    ${list.map(u => { const self = S.auth && u.id === S.auth.uid; return `<tr><td class="nw"><b>${esc(u.name)}</b>${self ? ' <span class="pill">أنت</span>' : ''}</td><td class="ltr nw">${esc(u.username)}</td><td><select style="width:auto" ${self ? 'disabled' : ''} onchange="App.setRole('${u.id}',this.value)">${Object.entries(ROLES).map(([k, n]) => `<option value="${k}" ${u.role === k ? 'selected' : ''}>${n}</option>`).join('')}</select></td><td>${self ? '<span class="pill em">شغال</span>' : `<a class="btn sm ${u.active ? 'w' : 'd'}" onclick="App.toggleActive('${u.id}')">${u.active ? 'شغال — إيقاف' : 'موقوف — تشغيل'}</a>`}</td><td class="nw mut">${u.lastLogin ? fmtDT(u.lastLogin) : ''}</td></tr>`; }).join('')}
    </tbody></table></div>`;
 }
-const ACT = { login: 'دخول', register: 'حساب جديد', entry_add: 'قيد جديد', entry_edit: 'تعديل قيد', entry_void: 'إلغاء قيد', entry_restore: 'رجوع قيد', acc_add: 'حساب جديد', acc_edit: 'تعديل حساب', user: 'صلاحيات', backup: 'نسخة احتياطية', import: 'استيراد' };
+const ACT = { login: 'دخول', register: 'حساب جديد', entry_add: 'قيد جديد', entry_edit: 'تعديل قيد', entry_void: 'إلغاء قيد', entry_restore: 'رجوع قيد', acc_add: 'حساب جديد', acc_edit: 'تعديل حساب', user: 'صلاحيات', backup: 'نسخة احتياطية', import: 'استيراد', inst_pay: 'دفعة قسط', receipt_add: 'سند قبض', receipt_void: 'إلغاء سند', pay_void: 'إلغاء دفعة', plan_add: 'خطة أقساط', inst_edit: 'تعديل قسط' };
 function vLog() {
   return `<div class="tw"><table class="t"><thead><tr><th>الوقت</th><th>المستخدم</th><th>العملية</th><th>التفاصيل</th></tr></thead><tbody>
   ${[...S.logs].sort((a, b) => b.at - a.at).map(l => `<tr><td class="nw">${fmtDT(l.at)}</td><td class="nw">${esc(l.name)}</td><td class="nw"><span class="pill em">${ACT[l.action] || esc(l.action)}</span></td><td class="wrap">${esc(l.details)}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">لسه مفيش</td></tr>'}</tbody></table></div>`;
@@ -476,6 +486,168 @@ function vLog() {
 function vMe() {
   return `<div class="grid2"><div class="card"><h2><span class="dot"></span>حسابي</h2><div class="kv"><span>الاسم</span><b>${esc(S.me.name)}</b><span>اسم المستخدم</span><b class="ltr">${esc(S.me.username)}</b><span>الصلاحية</span><b>${ROLES[S.me.role]}</b><span>النسخة</span><span class="ltr">${APP_VERSION}</span></div><div class="row" style="margin-top:16px"><a class="btn d" onclick="App.logout()">🚪 خروج</a></div></div>
    <div class="card"><h2><span class="dot" style="background:var(--gold)"></span>تغيير كلمة المرور</h2><label class="f"><span>كلمة المرور الجديدة</span><input id="np" type="password"></label><label class="f"><span>اكتبها تاني</span><input id="np2" type="password"></label><a class="btn p" onclick="App.changePass()">حفظ</a></div></div>`;
+}
+
+// ================== المرحلة التانية: الأقساط وسند القبض (نفس شاشات الأكسس) ==================
+const ALERT_DAYS = 7;
+const RC_CO = 'شركة موازن للمقاولات والتسويق العقاري';
+const RC_PHONES = '٠١٠٤٠٥٣٥٣٥٣ - ٠٢٢٨٦٦٦٠٩٥';
+const RC_ADDR = 'الحي ٣ - مجاورة ٢ - قطعة ٧ - مكتب ١ - تقاطع شارع الثالثة مع المشير احمد بدوي - مدينة بدر';
+const RECEIVER = 'خالد عبدالراضي علي عبدالرحيم';
+const CUR = 'جنيه مصري';
+const RMETHODS = ['كاش', 'تحويل بنكي', 'شيك', 'انستاباي', 'فودافون كاش'];
+
+// التفقيط (نفس دالة Tafqeet في الأكسس)
+function tafqeet(v, cur) {
+  let x = r2(v); if (!(x > 0)) return ''; cur = cur || CUR;
+  const ones = ['', 'واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة', 'عشرة', 'أحد عشر', 'اثنا عشر', 'ثلاثة عشر', 'أربعة عشر', 'خمسة عشر', 'ستة عشر', 'سبعة عشر', 'ثمانية عشر', 'تسعة عشر'];
+  const tens = ['', '', 'عشرون', 'ثلاثون', 'أربعون', 'خمسون', 'ستون', 'سبعون', 'ثمانون', 'تسعون'];
+  const hund = ['', 'مائة', 'مائتان', 'ثلاثمائة', 'أربعمائة', 'خمسمائة', 'ستمائة', 'سبعمائة', 'ثمانمائة', 'تسعمائة'];
+  const w3 = n => { const h = Math.floor(n / 100), t = n % 100; let r = hund[h]; if (t > 0) { if (r) r += ' و'; if (t < 20) r += ones[t]; else { if (t % 10) r += ones[t % 10] + ' و'; r += tens[Math.floor(t / 10)]; } } return r; };
+  const grp = (n, one, two, pl) => n === 1 ? one : n === 2 ? two : (n >= 3 && n <= 10) ? w3(n) + ' ' + pl : w3(n) + ' ' + one;
+  const jn = (a, b) => a ? a + ' و' + b : b;
+  let ip = Math.floor(x); const fr = Math.round((x - ip) * 100);
+  const b = Math.floor(ip / 1e9); ip -= b * 1e9; const m = Math.floor(ip / 1e6); ip -= m * 1e6; const th = Math.floor(ip / 1e3); const rst = ip - th * 1e3;
+  let s = ''; if (b) s = grp(b, 'مليار', 'ملياران', 'مليارات'); if (m) s = jn(s, grp(m, 'مليون', 'مليونان', 'ملايين')); if (th) s = jn(s, grp(th, 'ألف', 'ألفان', 'آلاف')); if (rst) s = jn(s, w3(rst));
+  if (!s) s = 'صفر'; s += ' ' + cur; if (fr) s += ' و' + w3(fr) + ' قرش';
+  return s + ' فقط لا غير';
+}
+const daysTo = iso => Math.round((new Date(iso + 'T00:00:00') - new Date(todayISO() + 'T00:00:00')) / 86400000);
+const remOf = i => r2((+i.Amount || 0) - (+i.PaidAmount || 0));
+const entryIdOf = x => x ? (x.entryId || (x.HeadID ? 'e' + x.HeadID : null)) : null;
+const payInst = p => p.instId || ('i' + p.InstID);
+const payRec = p => p.receiptId || (p.ReceiptID ? 'r' + p.ReceiptID : null);
+const isVoid = x => x && x.status === 'void';
+// نفس InstStatus والألوان في الأكسس: الأحمر متأخر، البرتقالي مدفوع جزء، الأصفر خلال 7 أيام، الأخضر مدفوع
+function instState(i) {
+  if (i.Paid) return { t: 'مدفوع', c: 'g' };
+  if (!i.DueDate) return { t: '', c: '' };
+  const n = daysTo(i.DueDate), pa = +i.PaidAmount || 0;
+  const t = n < 0 ? `متأخر ${-n} يوم` : n === 0 ? 'مستحق النهارده' : n <= ALERT_DAYS ? `باقي ${n} يوم` : pa > 0 ? 'مدفوع جزء' : 'لم يحن بعد';
+  return { t, c: n < 0 ? 'r' : pa > 0 ? 'o' : n <= ALERT_DAYS ? 'y' : '' };
+}
+const instSort = (a, b) => (a.DueDate || '').localeCompare(b.DueDate || '') || (a.Customer || '').localeCompare(b.Customer || '', 'ar') || (a.InstNo || 0) - (b.InstNo || 0);
+const dueList = () => S.inst.filter(i => !i.Paid && i.DueDate && daysTo(i.DueDate) <= ALERT_DAYS).sort(instSort);
+const custList = () => { const cs = new Set(S.accounts.filter(a => a.cls === 'عميل' && a.sub).map(a => a.sub)); const subs = D().subs; return [...subs.filter(s => cs.has(s)), ...subs.filter(s => !cs.has(s))]; };
+const subsFor = main => { const d = D(); if (!main) return d.subs; const used = new Set(d.lines.filter(l => l.main === main).map(l => l.sub)); return [...d.subs.filter(s => used.has(s)), ...d.subs.filter(s => !used.has(s))]; };
+const optList = (list, v, blank = true) => (blank ? '<option value=""></option>' : '') + list.map(x => `<option ${x === v ? 'selected' : ''}>${esc(x)}</option>`).join('') + (v && !list.includes(v) ? `<option selected>${esc(v)}</option>` : '');
+function addMonths(iso, k) { const [y, m, d] = iso.split('-').map(Number); const last = new Date(y, m - 1 + k + 1, 0).getDate(); const dt = new Date(y, m - 1 + k, Math.min(d, last)); return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0'); }
+const nextQn = () => D().maxQ + 1;
+
+// ---------- شاشة الأقساط وكشف حساب العملاء ----------
+function vInst() {
+  const cust = F('iCust', ''), unpaid = F('iUnpaid', false), ad = isAdmin(), add = canAdd();
+  const custs = [...new Set(S.inst.map(i => i.Customer))].sort((a, b) => a.localeCompare(b, 'ar'));
+  const rows = S.inst.filter(i => (!cust || i.Customer === cust) && (!unpaid || !i.Paid)).sort(instSort);
+  const tot = r2(rows.reduce((s, i) => s + (+i.Amount || 0), 0)), paid = r2(rows.reduce((s, i) => s + (+i.PaidAmount || 0), 0));
+  const nx = rows.filter(i => !i.Paid && i.DueDate).map(i => i.DueDate).sort()[0];
+  const qnLink = i => { const eid = entryIdOf(i); const e = eid && S.entries.find(x => x.id === eid); return e ? `<a class="qn" href="#entry/${e.id}">${e.qn}</a>` : (i.qn || ''); };
+  const card = i => { const st = instState(i), pa = +i.PaidAmount || 0; return `<div class="icard st-${st.c}">
+     <div class="ich"><b>${cust ? 'القسط ' + i.InstNo : esc(i.Customer)}</b><span class="stp">${st.t}</span></div>
+     <div class="mut sm">${cust ? '' : 'القسط ' + i.InstNo + ' · '}${esc(i.Unit || '')} - ${esc(i.MainAcc || '')}</div>
+     <div class="icg"><span>الاستحقاق<b>${fmtDate(i.DueDate)}</b></span><span>المبلغ<b class="num">${fmt(i.Amount)}</b></span><span>المدفوع<b class="num">${pa ? `<a class="paidlnk" onclick="App.payList('${i.id}')">${fmt(pa)}</a>` : '—'}</b></span><span>الباقي<b class="num">${fmt(remOf(i))}</b></span>${pa ? `<span>آخر دفعة<b>${fmtDate(i.PaidDate)}</b></span><span>رقم القيد<b>${qnLink(i)}</b></span>` : ''}</div>
+     ${i.Notes ? `<div class="icn">📝 ${esc(i.Notes)}</div>` : ''}
+     ${add ? `<div class="ica">${i.Paid ? '' : `<a class="abtn p" onclick="App.payOpen('${i.id}')">تسجيل دفعة</a>`}<a class="abtn" onclick="App.instEdit('${i.id}')">✏️ ${ad ? 'تعديل' : 'ملاحظة'}</a></div>` : ''}</div>`; };
+  return `<div class="form insthead noprint"><div class="ftitle">الأقساط وكشف حساب العملاء</div>
+    <div class="fbtns">
+     <label class="fl"><span>العميل</span><select onchange="App.setF('iCust',this.value)"><option value="">كل العملاء</option>${custs.map(c => `<option ${c === cust ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
+     <label class="chip ${unpaid ? 'on' : ''}" onclick="App.setF('iUnpaid',${!unpaid})">${unpaid ? '☑' : '☐'} غير المدفوع بس</label>
+     ${ad ? '<a class="abtn g" onclick="App.planOpen()">خطة أقساط جديدة</a>' : ''}
+     <a class="abtn" onclick="App.setF('iCust','');App.setF('iUnpaid',false)">عرض الكل</a>
+     <a class="abtn p" href="#receipt">سند قبض</a>
+     <a class="abtn" onclick="window.print()">🖨️ طباعة</a>
+    </div></div>
+   ${cust ? `<div class="sthead"><b>كشف حساب العميل: ${esc(cust)}</b><span>${[...new Set(rows.map(i => i.Unit + ' - ' + i.MainAcc))].map(esc).join(' · ')}</span></div>` : ''}
+   <div class="itots"><div><span>الإجمالي (${rows.length} قسط)</span><b class="num">${fmt(tot)}</b></div><div class="g"><span>المدفوع</span><b class="num">${fmt(paid)}</b></div><div class="r"><span>الباقي</span><b class="num">${fmt(r2(tot - paid))}</b></div><div><span>القسط الجاي</span><b>${nx ? fmtDate(nx) : '—'}</b></div></div>
+   <div class="tw instwrap"><table class="t inst"><thead><tr>${cust ? '' : '<th>العميل</th>'}<th>الوحدة</th><th>القسط</th><th>الاستحقاق</th><th class="n">المبلغ</th><th class="n">المدفوع</th><th class="n">الباقي</th><th>الحالة</th><th>آخر دفعة</th><th>رقم القيد</th><th>ملاحظات</th>${add ? '<th class="noprint"></th>' : ''}</tr></thead><tbody>
+   ${rows.map(i => { const st = instState(i), pa = +i.PaidAmount || 0; return `<tr class="st-${st.c}">
+     ${cust ? '' : `<td class="nw"><b>${esc(i.Customer)}</b></td>`}<td class="unit">${esc(i.Unit || '')}<div class="mut sm">${esc(i.MainAcc || '')}</div></td><td class="c">${i.InstNo || ''}</td>
+     <td class="nw">${fmtDate(i.DueDate)}</td><td class="n num">${fmt(i.Amount)}</td>
+     <td class="n num">${pa ? `<a class="paidlnk" onclick="App.payList('${i.id}')" title="الدفعات">${fmt(pa)}</a>` : ''}</td>
+     <td class="n num"><b>${fmt0(remOf(i))}</b></td><td class="nw"><span class="stp">${st.t}</span></td>
+     <td class="nw">${i.PaidDate && pa ? fmtDate(i.PaidDate) : ''}</td><td class="c">${pa ? qnLink(i) : ''}</td>
+     <td class="notes">${esc(i.Notes || '')}</td>
+     ${add ? `<td class="noprint nw">${i.Paid ? '' : `<a class="abtn sm p" onclick="App.payOpen('${i.id}')">تسجيل دفعة</a> `}<a class="abtn sm" onclick="App.instEdit('${i.id}')" title="${ad ? 'تعديل التاريخ والمبلغ والملاحظة' : 'ملاحظة'}">✏️</a></td>` : ''}</tr>`; }).join('') || `<tr><td colspan="12" class="empty">مفيش أقساط</td></tr>`}
+   <tr class="tot"><td colspan="${cust ? 3 : 4}">الإجمالي (${rows.length} قسط)</td><td class="n num">${fmt(tot)}</td><td class="n num">${fmt(paid)}</td><td class="n num">${fmt(r2(tot - paid))}</td><td colspan="${add ? 5 : 4}">القسط الجاي: <b>${nx ? fmtDate(nx) : '—'}</b></td></tr></tbody></table></div>
+   <div class="instcards">${rows.map(card).join('') || '<div class="empty">مفيش أقساط</div>'}</div>
+   <div class="instlegend noprint"><span class="lg r">متأخر</span><span class="lg o">مدفوع جزء</span><span class="lg y">ميعاده خلال ${ALERT_DAYS} أيام</span><span class="lg g">مدفوع</span>
+    <span class="mut">اختار العميل من فوق علشان تشوف كشف حسابه. دوس على المدفوع علشان تشوف الدفعات وتطبع سنداتها.${add ? ' زرار ✏️ لكتابة ملاحظة' + (ad ? ' أو تعديل التاريخ والمبلغ للأقساط اللي لسه ما اتدفعتش.' : '.') : ''}</span></div>`;
+}
+
+// ---------- سند قبض ----------
+function vReceipt() {
+  const add = canAdd();
+  if (!S.rc) S.rc = { date: todayISO(), from: '', amt: '', forWhat: '', method: 'كاش', cur: CUR, recv: RECEIVER, dMain: '', dSub: WALLET, cMain: '', cSub: '' };
+  const r = S.rc, d = D(), dis = add ? '' : 'disabled';
+  const recs = [...S.recs].sort((a, b) => (b.RecNo || 0) - (a.RecNo || 0));
+  const f = (k, lbl, inner) => `<label class="fl rcf"><span>${lbl}</span>${inner}</label>`;
+  const inp = (k, extra = '') => `<input ${dis} value="${esc(r[k])}" oninput="S.rc.${k}=this.value${k === 'amt' || k === 'cur' ? ';App.rcWords()' : ''}" ${extra}>`;
+  return `<div class="grid-acc"><div class="form">
+   <div class="ftitle rch"><span>سند قبض جديد</span><span class="rcno">رقم السند / القيد: <b>${nextQn()}</b></span></div>
+   ${add ? `<div class="rcgrid">
+    ${f('date', 'التاريخ', `<input type="date" value="${esc(r.date)}" onchange="S.rc.date=this.value">`)}
+    ${f('from', 'استلمنا من السيد', inp('from', 'id="rcFrom"'))}
+    ${f('amt', 'المبلغ', `<input type="number" inputmode="decimal" min="0" step="any" class="big" value="${esc(r.amt)}" oninput="S.rc.amt=this.value;App.rcWords()">`)}
+    ${f('w', 'المبلغ بالحروف', `<div class="words" id="rcWords">${esc(tafqeet(r.amt, r.cur))}</div>`)}
+    ${f('forWhat', 'وذلك مقابل', inp('forWhat'))}
+    ${f('method', 'طريقة الدفع', `<select onchange="S.rc.method=this.value">${optList(RMETHODS, r.method, false)}</select>`)}
+    ${f('cur', 'العملة', inp('cur'))}
+    ${f('recv', 'اسم المستلم', inp('recv'))}
+    <div class="rcacc"><div class="rcah"><span></span><span>الحساب الرئيسي</span><span>الحساب الفرعي</span></div>
+     <div class="rcar"><b class="drl">الحساب المدين</b><select onchange="S.rc.dMain=this.value;render()">${optList(d.mains, r.dMain)}</select><select onchange="S.rc.dSub=this.value">${optList(subsFor(r.dMain), r.dSub)}</select></div>
+     <div class="rcar"><b class="crl">الحساب الدائن</b><select onchange="S.rc.cMain=this.value;render()">${optList(d.mains, r.cMain)}</select><select onchange="App.rcCSub(this.value)">${optList(subsFor(r.cMain), r.cSub)}</select></div></div>
+   </div>
+   <div class="fbtns col"><a class="abtn p" onclick="App.recSave(1)">🖨️ حفظ وطباعة</a><a class="abtn g" onclick="App.recSave(0)">💾 حفظ بس</a><a class="abtn" href="#inst">الأقساط</a><a class="abtn" href="#home">إغلاق</a></div>
+   <div class="hint">الحفظ بيعمل قيد في اليومية بنفس رقم السند: مدين الحساب المدين، ودائن الحساب الدائن. لو اخترت الحساب الدائن الفرعي و«استلمنا من» فاضية، بتتملى باسمه.</div>`
+    : '<div class="hint">صلاحيتك للعرض بس، تقدر تطبع السندات القديمة من الجدول.</div>'}
+   <div class="fbtns col"><label class="fl grow"><span>إعادة طباعة سند قديم</span><select id="rcOld"><option value=""></option>${recs.filter(x => !isVoid(x)).map(x => `<option value="${x.id}">${x.RecNo} — ${fmtDate(x.RecDate)} — ${esc(x.FromName)} — ${fmt(x.Amount)}</option>`).join('')}</select></label><a class="abtn" onclick="App.recReprint()">🖨️ طباعة</a></div>
+  </div>
+  <div class="card acclist"><h2><span class="dot"></span>سندات القبض</h2><div class="tw" style="max-height:560px"><table class="t"><thead><tr><th>رقم</th><th>التاريخ</th><th>استلمنا من</th><th class="n">المبلغ</th><th>مقابل</th><th></th></tr></thead><tbody>
+   ${recs.map(x => `<tr class="${isVoid(x) ? 'void' : ''}"><td><b>${x.RecNo}</b></td><td class="nw">${fmtDate(x.RecDate)}</td><td class="nw">${esc(x.FromName)}</td><td class="n num">${fmt(x.Amount)}</td><td class="wrap">${esc(x.ForWhat)}${isVoid(x) ? ' <span class="pill rd">ملغي</span>' : ''}</td><td class="nw">${isVoid(x) ? '' : `<a class="abtn sm" onclick="App.printReceipt('${x.id}')">🖨️</a>${isAdmin() ? ` <a class="abtn sm d" onclick="App.recVoid('${x.id}')" title="إلغاء السند">🚫</a>` : ''}`}</td></tr>`).join('') || '<tr><td colspan="6" class="empty">لسه مفيش سندات</td></tr>'}
+   </tbody></table></div></div></div>`;
+}
+
+// ---------- طباعة السند (نفس تصميم rptReceipt في الأكسس) ----------
+function receiptHTML(x) {
+  const logo = new URL(LOGO, location.href);
+  return `<html dir="rtl"><head><meta charset="utf-8"><title>سند قبض ${x.RecNo}</title><style>
+  @page{size:A4;margin:10mm 12mm}*{box-sizing:border-box}body{font-family:Arial,Tahoma;margin:0;color:#000;font-weight:bold}
+  .r{width:100%;max-width:182mm;margin:0 auto}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.top .co{font-size:22px}.top .ph{font-size:17px;direction:ltr}
+  .box{background:#d9e1f2;border:2px solid #000;padding:12px 14px 14px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .h{display:grid;grid-template-columns:auto 1fr auto auto 90px;gap:8px;align-items:center;margin-bottom:12px}.h img{width:78px;justify-self:end}
+  .b{border:1.5px solid #000;padding:8px 10px;font-size:18px;text-align:center;background:transparent}
+  .lab{font-size:17px;text-align:center}
+  .row{display:grid;grid-template-columns:165px 1fr;margin-top:-1.5px}.row .b{font-size:17px;text-align:center}.row .b.v{font-size:17px}
+  .bot{display:grid;grid-template-columns:1fr 1.25fr;gap:14px;margin-top:14px;align-items:start}.mini{display:grid;grid-template-columns:110px 1fr;margin-top:-1.5px}
+  .sig{display:grid;grid-template-columns:125px 1fr;gap:6px;align-items:center;font-size:16px;margin-bottom:12px}.sig .line{border-bottom:1.5px dotted #000;min-height:26px;padding:2px 4px}
+  .addr{text-align:center;font-size:12.5px;margin-top:8px}.void{color:#b00;text-align:center;font-size:22px;border:3px solid #b00;padding:4px;margin-bottom:6px}
+  @media print{.np{display:none}}</style></head><body><div class="r">
+  ${isVoid(x) ? '<div class="void">ملغي</div>' : ''}
+  <div class="top"><div class="co">${RC_CO}</div><div class="ph">${RC_PHONES}</div></div>
+  <div class="box">
+   <div class="h"><div class="lab">المبلغ</div><div class="b" style="direction:ltr">EGP ${fmt(x.Amount)}</div><div class="b">سند قبض رقم</div><div class="b" style="min-width:80px">${x.RecNo}</div><img src="${logo}"></div>
+   <div class="row"><div class="b">استلمنا من السيد</div><div class="b v">${esc(x.FromName)}</div></div>
+   <div class="row"><div class="b">مبلغ وقدره</div><div class="b v" style="font-size:15px">${esc(x.AmountWords || tafqeet(x.Amount, x.CurrencyName))}</div></div>
+   <div class="row"><div class="b">وذلك مقابل</div><div class="b v">${esc(x.ForWhat)}</div></div>
+   <div class="row"><div class="b">التاريخ</div><div class="b v">${fmtDate(x.RecDate)}</div></div>
+   <div class="bot"><div><div class="mini"><div class="b" style="font-size:16px">العملة</div><div class="b" style="font-size:16px">${esc(x.CurrencyName || CUR)}</div></div><div class="mini"><div class="b" style="font-size:15px">طريقة الدفع</div><div class="b" style="font-size:16px">${esc(x.PayMethod || '')}</div></div></div>
+    <div><div class="sig"><span>اسم المستلم /</span><span>${esc(x.Receiver || '')}</span></div><div class="sig"><span>التوقيـــع /</span><span class="line"></span></div><div class="sig"><span>الرقم القومي /</span><span class="line" style="border:1.5px solid #000"></span></div></div></div>
+  </div>
+  <div class="addr">${RC_ADDR}</div>
+  <div class="np" style="text-align:center;margin-top:18px"><button onclick="print()" style="font-size:16px;padding:8px 22px">🖨️ طباعة</button></div>
+  </div><script>onload=()=>{setTimeout(()=>print(),400)}<\/script></body></html>`;
+}
+
+// ---------- تنبيه الأقساط أول ما البرنامج يفتح ----------
+function instAlert() {
+  if (S.alerted || !S.ready.inst || !canRead() || S.view !== 'home') return;
+  S.alerted = true; if (SS.getItem('mwa_alert_' + todayISO())) return;
+  const list = dueList(); if (!list.length) return; SS.setItem('mwa_alert_' + todayISO(), '1');
+  modal(`<h2>⚠️ تنبيه: أقساط مستحقة</h2><p class="mut">الأقساط المتأخرة أو اللي ميعادها خلال ${ALERT_DAYS} أيام</p>
+   <div class="tw" style="max-height:50vh"><table class="t inst"><thead><tr><th>العميل</th><th>الوحدة</th><th>القسط</th><th>الاستحقاق</th><th class="n">الباقي منه</th><th>الحالة</th></tr></thead><tbody>
+   ${list.map(i => { const st = instState(i); return `<tr class="st-${st.c}"><td class="nw"><b>${esc(i.Customer)}</b></td><td class="unit">${esc(i.Unit || '')}</td><td class="c">${i.InstNo}</td><td class="nw">${fmtDate(i.DueDate)}</td><td class="n num">${fmt(remOf(i))}</td><td class="nw">${st.t}</td></tr>`; }).join('')}</tbody></table></div>
+   <div class="row" style="justify-content:flex-end;margin-top:14px"><a class="btn w" onclick="closeModal()">إغلاق</a><a class="btn p" onclick="closeModal();location.hash='inst'">فتح شاشة الأقساط</a></div>`);
+  const m = $('#modal .modal'); if (m) m.style.maxWidth = '960px';
 }
 
 // ================== Actions ==================
@@ -588,8 +760,8 @@ const App = {
     } catch (e) { toast(authErr(e), 'bad'); }
   },
   async accDel(id) { const a = S.accounts.find(x => x.id === id); if (!await confirmD(`تحذف الحساب <b>${esc(a.main || a.sub)}</b>؟ مفيش عليه أي حركات.`, 'حذف', true)) return; try { await DB.update('accounts', id, { hidden: true, updatedAt: Date.now() }); log('acc_edit', `حذف: ${a.main || a.sub}`, id); S.accCur = null; toast('اتحذف الحساب', 'ok'); } catch (e) { toast(authErr(e), 'bad'); } },
-  async voidEntry(id) { const e = S.entries.find(x => x.id === id); if (!await confirmD(`تلغي القيد رقم <b>${e.qn}</b>؟<br>القيد مش هيتمسح، هيتعلّم «ملغي» ومش هيتحسب في الأرصدة، وتقدر ترجّعه بعدين.`, 'إلغاء القيد', true)) return; try { await DB.update('entries', id, { status: 'void', voidAt: Date.now(), voidBy: S.auth.uid, updatedAt: Date.now() }); log('entry_void', `قيد ${e.qn} — ${e.memo}`, id); toast('اتلغى القيد ' + e.qn, 'ok'); } catch (x) { toast(authErr(x), 'bad'); } },
-  async restoreEntry(id) { const e = S.entries.find(x => x.id === id); try { await DB.update('entries', id, { status: 'active', updatedAt: Date.now() }); log('entry_restore', `قيد ${e.qn}`, id); toast('رجع القيد ' + e.qn, 'ok'); } catch (x) { toast(authErr(x), 'bad'); } },
+  async voidEntry(id) { const lp = S.pays.find(p => entryIdOf(p) === id && !isVoid(p)); if (lp) return App.payVoid(lp.id); const lr = S.recs.find(r => entryIdOf(r) === id && !isVoid(r)); if (lr) return App.recVoid(lr.id); const e = S.entries.find(x => x.id === id); if (!await confirmD(`تلغي القيد رقم <b>${e.qn}</b>؟<br>القيد مش هيتمسح، هيتعلّم «ملغي» ومش هيتحسب في الأرصدة، وتقدر ترجّعه بعدين.`, 'إلغاء القيد', true)) return; try { await DB.update('entries', id, { status: 'void', voidAt: Date.now(), voidBy: S.auth.uid, updatedAt: Date.now() }); log('entry_void', `قيد ${e.qn} — ${e.memo}`, id); toast('اتلغى القيد ' + e.qn, 'ok'); } catch (x) { toast(authErr(x), 'bad'); } },
+  async restoreEntry(id) { if (S.pays.some(p => entryIdOf(p) === id) || S.recs.some(r => entryIdOf(r) === id)) return toast('القيد ده مربوط بسند قبض ملغي. سجّل الدفعة أو السند من جديد بدل ما ترجّعه.', 'bad', 7000); const e = S.entries.find(x => x.id === id); try { await DB.update('entries', id, { status: 'active', updatedAt: Date.now() }); log('entry_restore', `قيد ${e.qn}`, id); toast('رجع القيد ' + e.qn, 'ok'); } catch (x) { toast(authErr(x), 'bad'); } },
   printEntry(id) {
     const e = S.entries.find(x => x.id === id); if (!e) return; const ta = r2((e.lines || []).reduce((s, l) => s + (+l.dr || 0), 0));
     const w = window.open('', '_blank'); if (!w) return toast('المتصفح منع فتح نافذة الطباعة', 'bad');
@@ -626,16 +798,188 @@ const App = {
   // ---- users ----
   async setRole(uid, role) { const u = S.users.find(x => x.id === uid); if (role === 'admin' && !await confirmD(`تخلّي ${esc(u.name)} مدير؟ المدير يقدر يعدّل ويلغي القيود ويغيّر صلاحيات الكل.`)) return render(); try { await DB.update('users', uid, { role }); log('user', `${u.name}: ${ROLES[u.role]} ← ${ROLES[role]}`); toast(`✅ ${esc(u.name)} بقى ${ROLES[role]}`, 'ok'); } catch (e) { toast(authErr(e), 'bad'); } },
   async toggleActive(uid) { const u = S.users.find(x => x.id === uid); try { await DB.update('users', uid, { active: !u.active }); log('user', `${u.name}: ${u.active ? 'إيقاف' : 'تشغيل'}`); } catch (e) { toast(authErr(e), 'bad'); } },
+  // ---- الأقساط وسند القبض ----
+  instEdit(id) {
+    const i = S.inst.find(x => x.id === id); if (!i) return; const ad = isAdmin() && !i.Paid;
+    modal(`<div class="ftitle" style="margin:-26px -26px 16px;border-radius:22px 22px 0 0">${ad ? 'تعديل القسط' : 'ملاحظة على القسط'}</div><p class="mut">${esc(i.Customer)} - القسط رقم ${i.InstNo} - ${esc(i.Unit || '')} - ${esc(i.MainAcc)}</p><div class="pyform">
+     ${ad ? `<div class="pyr"><span>تاريخ الاستحقاق</span><input id="ieD" type="date" value="${esc(i.DueDate || '')}"></div><div class="pyr"><span>مبلغ القسط</span><input id="ieA" type="number" min="0" step="any" value="${+i.Amount || 0}"></div>${+i.PaidAmount ? `<div class="pyr"><span>المدفوع منه</span><div class="ro num">${fmt(i.PaidAmount)}</div></div>` : ''}` : ''}
+     <div class="pyr"><span>ملاحظات</span><textarea id="ieN" rows="3" maxlength="255">${esc(i.Notes || '')}</textarea></div>
+    </div><div class="row" style="justify-content:flex-end;margin-top:16px"><a class="btn w" onclick="closeModal()">إغلاق</a><a class="btn p" onclick="App.instEditSave('${id}')">حفظ</a></div>`);
+  },
+  async instEditSave(id) {
+    const i = S.inst.find(x => x.id === id); if (!i) return; const upd = {}; const ch = [];
+    const n = ($('#ieN').value || '').trim().slice(0, 255); if (n !== (i.Notes || '')) { upd.Notes = n; ch.push('الملاحظة'); }
+    if ($('#ieD')) {
+      const dd = $('#ieD').value, a = r2($('#ieA').value), pa = +i.PaidAmount || 0;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dd)) return toast('اكتب التاريخ صح', 'bad');
+      if (!(a > 0)) return toast('المبلغ لازم يكون أكبر من صفر', 'bad');
+      if (a < pa) return toast(`المبلغ مينفعش يقل عن المدفوع (${fmt(pa)})`, 'bad');
+      if (dd !== i.DueDate) { upd.DueDate = dd; ch.push('الاستحقاق ' + fmtDate(i.DueDate) + ' ← ' + fmtDate(dd)); }
+      if (a !== r2(i.Amount)) { upd.Amount = a; if (a === r2(pa)) upd.Paid = true; ch.push('المبلغ ' + fmt(i.Amount) + ' ← ' + fmt(a)); }
+    }
+    if (!ch.length) return closeModal();
+    upd.updatedAt = Date.now();
+    try { await DB.update('installments', id, upd); closeModal(); log('inst_edit', `${i.Customer} — القسط ${i.InstNo}: ${ch.join('، ')}`, id); toast('✅ اتحفظ', 'ok', 2000); } catch (e) { toast(authErr(e), 'bad'); }
+  },
+  // تسجيل دفعة قسط (frmInstPay)
+  payOpen(id) {
+    const i = S.inst.find(x => x.id === id); if (!i) return; if (i.Paid) return toast('القسط ده مدفوع بالكامل.', 'bad');
+    const rem = remOf(i);
+    const row = (l, v) => `<div class="pyr"><span>${l}</span>${v}</div>`;
+    modal(`<div class="ftitle" style="margin:-26px -26px 16px;border-radius:22px 22px 0 0">تسجيل دفعة قسط</div><div class="pyform">
+     ${row('العميل / القسط', `<div class="ro">${esc(i.Customer)} - القسط رقم ${i.InstNo} - ${esc(i.Unit || '')} - ${esc(i.MainAcc)}</div>`)}
+     ${row('تاريخ الاستحقاق', `<div class="ro">${fmtDate(i.DueDate)}</div>`)}
+     ${row('مبلغ القسط', `<div class="ro num">${fmt(i.Amount)}</div>`)}
+     ${row('المدفوع قبل كده', `<div class="ro num">${fmt(+i.PaidAmount || 0)}</div>`)}
+     ${row('الباقي من القسط', `<div class="ro num"><b>${fmt(rem)}</b></div>`)}
+     ${row('المبلغ المدفوع دلوقتي', `<input id="pyAmt" type="number" inputmode="decimal" min="0" step="any" value="${rem}" class="big">`)}
+     ${row('تاريخ الدفع', `<input id="pyDate" type="date" value="${todayISO()}">`)}
+     ${row('الحساب المدين (اتحط فين)', `<select id="pyDeb">${optList(subsFor(i.MainAcc), WALLET, false)}</select>`)}
+     ${row('طريقة الدفع', `<select id="pyMeth">${optList(RMETHODS, 'كاش', false)}</select>`)}
+     ${row('ملاحظة', `<input id="pyNote">`)}
+     ${row('طباعة سند قبض', `<label class="chk"><input id="pyPrt" type="checkbox" checked> اطبع السند بعد التسجيل</label>`)}
+    </div><div class="row" style="justify-content:flex-end;margin-top:16px"><a class="btn w" onclick="closeModal()">إغلاق</a><a class="btn p" id="pyGo" onclick="App.payDo('${id}')">تسجيل الدفعة</a></div>`);
+    const m = $('#modal .modal'); if (m) m.style.maxWidth = '640px';
+  },
+  async payDo(id) {
+    const i = S.inst.find(x => x.id === id); if (!i) return;
+    const amt = r2($('#pyAmt').value), date = $('#pyDate').value, dSub = $('#pyDeb').value || WALLET, method = $('#pyMeth').value, note = ($('#pyNote').value || '').trim(), prt = $('#pyPrt').checked;
+    if (!(amt > 0)) return toast('اكتب المبلغ المدفوع (أكبر من صفر).', 'bad');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return toast('اكتب تاريخ الدفع صح.', 'bad');
+    const rem = remOf(i);
+    if (amt > rem) return toast(`المبلغ (${fmt(amt)}) أكبر من الباقي من القسط (${fmt(rem)}).<br>لو العميل دفع أكتر، سجّل الباقي دفعة لوحدها على القسط اللي بعده.`, 'bad', 8000);
+    const full = amt === rem, prev = +i.PaidAmount || 0;
+    const forWhat = (full && !prev ? 'سداد القسط رقم ' : full ? 'سداد باقي القسط رقم ' : 'دفعة من القسط رقم ') + i.InstNo + ' - ' + (i.Unit || '') + ' - ' + i.MainAcc;
+    const memo = forWhat + ' - ' + i.Customer;
+    if (!await confirmD(`هيتسجل قيد جديد رقم <b>${nextQn()}</b> بتاريخ <b>${fmtDate(date)}</b><br><br>مدين: ${esc(i.MainAcc)} / ${esc(dSub)} <b class="num">${fmt(amt)}</b><br>دائن: ${esc(i.MainAcc)} / ${esc(i.Customer)} <b class="num">${fmt(amt)}</b><br><br>البيان: ${esc(forWhat)}<br>${full ? 'القسط هيبقى <b>مدفوع بالكامل</b>.' : 'الباقي من القسط بعد الدفعة: <b class="num">' + fmt(r2(rem - amt)) + '</b>'}<br><br>موافق؟`, 'تسجيل الدفعة')) return App.payOpen(id);
+    const t0 = toast('⏳ جاري التسجيل…', '', 0);
+    try {
+      const now = Date.now(), by = S.auth.uid, byName = S.me.name;
+      const res = await DB.txn(async t => {
+        const cs = await t.get('counters', 'entries'); const cur = await t.get('installments', id);
+        const remNow = remOf(cur); if (cur.Paid || amt > remNow + 0.001) throw new Error('rem');
+        const qn = (cs && cs.next) || nextQn(); const eid = DB.newId('entries'), rid = DB.newId('receipts'), pid = DB.newId('instPayments');
+        const lines = [{ date, main: cur.MainAcc, sub: dSub, memo, pay: method, dr: amt, cr: 0 }, { date, main: cur.MainAcc, sub: cur.Customer, memo, pay: method, dr: 0, cr: amt }];
+        t.set('counters', 'entries', { next: qn + 1 });
+        t.set('entries', eid, { qn, date, memo, pay: method, lines, status: 'active', kind: 'inst', receiptId: rid, createdAt: now, createdBy: by, createdByName: byName });
+        t.set('receipts', rid, { RecNo: qn, qn, entryId: eid, RecDate: date, FromName: cur.Customer, Amount: amt, AmountWords: tafqeet(amt, CUR), ForWhat: forWhat, CurrencyName: CUR, PayMethod: method, Receiver: RECEIVER, instId: id, DebitMain: cur.MainAcc, DebitSub: dSub, CreditMain: cur.MainAcc, CreditSub: cur.Customer, status: 'active', createdAt: now, createdBy: by });
+        t.set('instPayments', pid, { instId: id, PayDate: date, Amount: amt, entryId: eid, receiptId: rid, Notes: note, qn, status: 'active', createdAt: now, createdBy: by });
+        const newPaid = r2((+cur.PaidAmount || 0) + amt); const upd = { PaidAmount: newPaid, PaidDate: date, entryId: eid, qn, updatedAt: now };
+        if (r2(newPaid) >= r2(cur.Amount)) upd.Paid = true;
+        if (note) upd.Notes = ((cur.Notes ? cur.Notes + ' | ' : '') + note).slice(0, 255);
+        t.update('installments', id, upd);
+        return { qn, rid };
+      });
+      t0.remove(); closeModal(); log('inst_pay', `قيد وسند ${res.qn} — ${forWhat} — ${i.Customer} — ${fmt(amt)}`, res.rid);
+      toast(`✅ اتسجل القيد رقم ${res.qn} واتعمل سند القبض بنفس الرقم.`, 'ok', 6000);
+      if (prt) setTimeout(() => App.printReceipt(res.rid), 400);
+    } catch (e) { t0.remove(); toast(e.message === 'rem' ? 'القسط اتغير من جهاز تاني. افتح الدفعة تاني.' : authErr(e), 'bad', 7000); }
+  },
+  payList(id) {
+    const i = S.inst.find(x => x.id === id); if (!i) return;
+    const ps = S.pays.filter(p => payInst(p) === id).sort((a, b) => (a.PayDate || '').localeCompare(b.PayDate || ''));
+    modal(`<h2>دفعات القسط ${i.InstNo} — ${esc(i.Customer)}</h2><p class="mut">${esc(i.Unit || '')} - ${esc(i.MainAcc)} · مبلغ القسط ${fmt(i.Amount)} · المدفوع ${fmt(+i.PaidAmount || 0)} · الباقي ${fmt(remOf(i))}</p>
+     <div class="tw"><table class="t"><thead><tr><th>التاريخ</th><th class="n">المبلغ</th><th>رقم القيد/السند</th><th>ملاحظة</th><th></th></tr></thead><tbody>
+     ${ps.map(p => { const rid = payRec(p); const rc = rid && S.recs.find(x => x.id === rid); const v = isVoid(p); return `<tr class="${v ? 'void' : ''}"><td class="nw">${fmtDate(p.PayDate)}</td><td class="n num">${fmt(p.Amount)}</td><td>${p.qn || ''}${v ? ' <span class="pill rd">ملغي</span>' : ''}</td><td class="wrap">${esc(p.Notes || '')}</td><td class="nw">${!v && rc ? `<a class="abtn sm" onclick="App.printReceipt('${rc.id}')">🖨️ السند</a>` : ''}${!v && !rc ? '<span class="mut sm">من غير سند</span>' : ''}${!v && isAdmin() ? ` <a class="abtn sm d" onclick="App.payVoid('${p.id}')">🚫 إلغاء الدفعة</a>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="5" class="empty">مفيش دفعات متسجلة</td></tr>'}
+     </tbody></table></div><div class="row" style="justify-content:flex-end;margin-top:14px"><a class="btn w" onclick="closeModal()">إغلاق</a></div>`);
+    const m = $('#modal .modal'); if (m) m.style.maxWidth = '760px';
+  },
+  // إلغاء دفعة: بيلغي القيد والسند ويرجّع القسط زي ما كان (المدير بس)
+  async payVoid(pid) {
+    const p = S.pays.find(x => x.id === pid); if (!p || isVoid(p)) return; const iid = payInst(p), i = S.inst.find(x => x.id === iid); const eid = entryIdOf(p), rid = payRec(p);
+    const e = eid && S.entries.find(x => x.id === eid);
+    if (!await confirmD(`تلغي دفعة <b class="num">${fmt(p.Amount)}</b> بتاريخ ${fmtDate(p.PayDate)} من القسط ${i ? i.InstNo : ''} — ${esc(i ? i.Customer : '')}؟<br><br>• القيد رقم ${p.qn || (e && e.qn) || ''} هيتعلّم «ملغي» ومش هيتحسب في الأرصدة.<br>• ${rid ? 'سند القبض هيتعلّم «ملغي».' : 'الدفعة دي مالهاش سند.'}<br>• المبلغ هيرجع باقي على القسط.<br><br>مفيش حاجة بتتمسح نهائي.`, 'إلغاء الدفعة', true)) return;
+    try {
+      const now = Date.now(), by = S.auth.uid;
+      await DB.txn(async t => {
+        const cur = await t.get('installments', iid); const pp = await t.get('instPayments', pid); if (!pp || isVoid(pp)) throw new Error('done');
+        const others = S.pays.filter(x => payInst(x) === iid && x.id !== pid && !isVoid(x)).map(x => x.PayDate).sort();
+        const newPaid = r2(Math.max(0, (+cur.PaidAmount || 0) - (+pp.Amount || 0)));
+        t.update('instPayments', pid, { status: 'void', voidAt: now, voidBy: by });
+        if (rid) t.update('receipts', rid, { status: 'void', voidAt: now, voidBy: by });
+        if (eid && e) t.update('entries', eid, { status: 'void', voidAt: now, voidBy: by, updatedAt: now });
+        t.update('installments', iid, { PaidAmount: newPaid, Paid: false, PaidDate: others.length ? others[others.length - 1] : null, updatedAt: now });
+      });
+      closeModal(); log('pay_void', `قيد ${p.qn || ''} — ${i ? i.Customer + ' القسط ' + i.InstNo : ''} — ${fmt(p.Amount)}`, pid); toast('✅ اتلغت الدفعة ورجع المبلغ على القسط', 'ok');
+    } catch (x) { toast(x.message === 'done' ? 'الدفعة دي اتلغت قبل كده' : authErr(x), 'bad'); }
+  },
+  // خطة أقساط جديدة (frmInstPlan)
+  planOpen() {
+    const d = D();
+    modal(`<div class="ftitle" style="margin:-26px -26px 16px;border-radius:22px 22px 0 0">خطة أقساط جديدة</div><div class="pyform">
+     <div class="pyr"><span>العميل</span><select id="plC">${optList(custList(), '')}</select></div>
+     <div class="pyr"><span>القطعة (الحساب الرئيسي)</span><select id="plM">${optList(d.mains, '')}</select></div>
+     <div class="pyr"><span>الوحدة</span><input id="plU" placeholder="مثال: دوبلكس 3"></div>
+     <div class="pyr"><span>عدد الأقساط</span><input id="plN" type="number" min="1" step="1"></div>
+     <div class="pyr"><span>مبلغ القسط</span><input id="plA" type="number" min="0" step="any"></div>
+     <div class="pyr"><span>مبلغ آخر قسط (لو مختلف)</span><input id="plL" type="number" min="0" step="any"></div>
+     <div class="pyr"><span>تاريخ أول قسط</span><input id="plF" type="date"></div>
+     <div class="pyr"><span>كل كام شهر</span><input id="plE" type="number" min="1" step="1"></div>
+    </div><div class="row" style="justify-content:flex-end;margin-top:16px"><a class="btn w" onclick="closeModal()">إغلاق</a><a class="btn p" onclick="App.planSave()">عمل الخطة</a></div>`);
+  },
+  async planSave() {
+    const cust = $('#plC').value, main = $('#plM').value, unit = $('#plU').value.trim(), n = parseInt($('#plN').value, 10), amt = r2($('#plA').value), lastRaw = $('#plL').value, d0 = $('#plF').value, m = parseInt($('#plE').value, 10);
+    if (!cust || !main || !n || !amt || !d0 || !m) return toast('لازم تكمل الخانات: العميل والقطعة وعدد الأقساط ومبلغ القسط وتاريخ أول قسط وكل كام شهر.', 'bad', 6000);
+    if (n < 1 || amt <= 0 || m < 1) return toast('عدد الأقساط ومبلغ القسط وعدد الشهور لازم يكونوا أكبر من صفر.', 'bad');
+    const last = lastRaw ? r2(lastRaw) : amt; if (!(last > 0)) return toast('مبلغ آخر قسط لازم يكون أكبر من صفر.', 'bad');
+    if (S.inst.some(i => i.Customer === cust && (i.Unit || '') === unit)) return toast('فيه خطة أقساط متسجلة قبل كده للعميل ده على نفس الوحدة.', 'bad');
+    const lastDate = addMonths(d0, (n - 1) * m);
+    if (!await confirmD(`هيتعمل <b>${n}</b> قسط للعميل: <b>${esc(cust)}</b><br>أول قسط: ${fmtDate(d0)} &nbsp; آخر قسط: ${fmtDate(lastDate)}<br>الإجمالي: <b class="num">${fmt((n - 1) * amt + last)}</b><br><br>موافق؟`, 'عمل الخطة')) return;
+    try {
+      const now = Date.now(), ops = [];
+      for (let k = 1; k <= n; k++) ops.push({ op: 'set', c: 'installments', id: DB.newId('installments'), data: { Customer: cust, MainAcc: main, Unit: unit, InstNo: k, DueDate: addMonths(d0, (k - 1) * m), Amount: k === n ? last : amt, Paid: false, PaidAmount: 0, PaidDate: null, Notes: '', createdAt: now, createdBy: S.auth.uid } });
+      await DB.batch(ops); closeModal(); log('plan_add', `${cust} — ${unit} — ${main}: ${n} قسط بإجمالي ${fmt((n - 1) * amt + last)}`); toast('✅ اتعملت خطة الأقساط.', 'ok'); S.f.iCust = cust; render();
+    } catch (e) { toast(authErr(e), 'bad'); }
+  },
+  // سند قبض حر (frmReceipt)
+  rcWords() { const w = $('#rcWords'); if (w) w.textContent = tafqeet(S.rc.amt, S.rc.cur); },
+  rcCSub(v) { S.rc.cSub = v; if (!S.rc.from.trim()) { S.rc.from = v; const f = $('#rcFrom'); if (f) f.value = v; } },
+  async recSave(prt) {
+    const r = S.rc, d = D(); const from = (r.from || '').trim(), forWhat = (r.forWhat || '').trim(), amt = r2(r.amt);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(r.date || '')) return toast('اكتب التاريخ صح.', 'bad');
+    if (!from || !forWhat) return toast('لازم تكتب «استلمنا من السيد» و«وذلك مقابل».', 'bad');
+    if (!(amt > 0)) return toast('اكتب المبلغ (أكبر من صفر).', 'bad');
+    if (!r.dMain || !r.dSub || !r.cMain || !r.cSub) return toast('لازم تختار الحساب المدين والحساب الدائن (الرئيسي والفرعي).', 'bad');
+    if (!d.mains.includes(r.dMain) || !d.mains.includes(r.cMain) || !d.subs.includes(r.dSub) || !d.subs.includes(r.cSub)) return toast('الحسابات لازم تتختار من القائمة.', 'bad');
+    if (r.dMain === r.cMain && r.dSub === r.cSub) return toast('الحساب المدين والدائن مينفعش يبقوا نفس الحساب.', 'bad');
+    if (!await confirmD(`هيتحفظ سند قبض وقيد رقم <b>${nextQn()}</b> بتاريخ <b>${fmtDate(r.date)}</b><br><br>من: ${esc(from)}<br>المبلغ: <b class="num">${fmt(amt)}</b><br>مقابل: ${esc(forWhat)}<br><br>مدين: ${esc(r.dMain)} / ${esc(r.dSub)}<br>دائن: ${esc(r.cMain)} / ${esc(r.cSub)}<br><br>موافق؟`, 'حفظ السند')) return;
+    const t0 = toast('⏳ جاري الحفظ…', '', 0);
+    try {
+      const now = Date.now(), by = S.auth.uid, memo = 'سند قبض - ' + forWhat + ' - ' + from, cur = (r.cur || CUR).trim(), recv = (r.recv || '').trim();
+      const res = await DB.txn(async t => {
+        const cs = await t.get('counters', 'entries'); const qn = (cs && cs.next) || nextQn(); const eid = DB.newId('entries'), rid = DB.newId('receipts');
+        t.set('counters', 'entries', { next: qn + 1 });
+        t.set('entries', eid, { qn, date: r.date, memo, pay: r.method, lines: [{ date: r.date, main: r.dMain, sub: r.dSub, memo, pay: r.method, dr: amt, cr: 0 }, { date: r.date, main: r.cMain, sub: r.cSub, memo, pay: r.method, dr: 0, cr: amt }], status: 'active', kind: 'receipt', receiptId: rid, createdAt: now, createdBy: by, createdByName: S.me.name });
+        t.set('receipts', rid, { RecNo: qn, qn, entryId: eid, RecDate: r.date, FromName: from, Amount: amt, AmountWords: tafqeet(amt, cur), ForWhat: forWhat, CurrencyName: cur, PayMethod: r.method, Receiver: recv, DebitMain: r.dMain, DebitSub: r.dSub, CreditMain: r.cMain, CreditSub: r.cSub, status: 'active', createdAt: now, createdBy: by });
+        return { qn, rid };
+      });
+      t0.remove(); log('receipt_add', `سند ${res.qn} — ${from} — ${fmt(amt)} — ${forWhat}`, res.rid);
+      Object.assign(S.rc, { from: '', amt: '', forWhat: '', cMain: '', cSub: '' }); render();
+      toast(`✅ اتحفظ سند القبض رقم ${res.qn} واتسجل القيد في اليومية بنفس الرقم.`, 'ok', 6000);
+      if (prt) setTimeout(() => App.printReceipt(res.rid), 400);
+    } catch (e) { t0.remove(); toast(authErr(e), 'bad'); }
+  },
+  recReprint() { const v = $('#rcOld') && $('#rcOld').value; if (!v) return toast('اختار السند من القايمة الأول.', 'bad'); App.printReceipt(v); },
+  printReceipt(rid) { const x = S.recs.find(r => r.id === rid); if (!x) return toast('السند مش موجود', 'bad'); const w = window.open('', '_blank'); if (!w) return toast('المتصفح منع فتح نافذة الطباعة. اسمح بالنوافذ المنبثقة للموقع.', 'bad', 7000); w.document.write(receiptHTML(x)); w.document.close(); },
+  async recVoid(rid) {
+    const x = S.recs.find(r => r.id === rid); if (!x || isVoid(x)) return;
+    const p = S.pays.find(pp => payRec(pp) === rid && !isVoid(pp)); if (p) return App.payVoid(p.id);
+    const eid = entryIdOf(x), e = eid && S.entries.find(q => q.id === eid);
+    if (!await confirmD(`تلغي سند القبض رقم <b>${x.RecNo}</b> (${esc(x.FromName)} — <b class="num">${fmt(x.Amount)}</b>)؟<br><br>السند والقيد رقم ${e ? e.qn : x.RecNo} هيتعلّموا «ملغي» ومش هيتحسبوا في الأرصدة. مفيش حاجة بتتمسح نهائي.`, 'إلغاء السند', true)) return;
+    try { const now = Date.now(), by = S.auth.uid; await DB.txn(async t => { t.update('receipts', rid, { status: 'void', voidAt: now, voidBy: by }); if (e) t.update('entries', eid, { status: 'void', voidAt: now, voidBy: by, updatedAt: now }); }); log('receipt_void', `سند ${x.RecNo} — ${x.FromName} — ${fmt(x.Amount)}`, rid); toast('✅ اتلغى السند والقيد', 'ok'); } catch (z) { toast(authErr(z), 'bad'); }
+  },
   // ---- backup / import ----
   async backupNow() {
     const d = D(); const stamp = fmtDate(Date.now()).replace(/\//g, '-');
-    const all = { app: 'mowazen-accounts', version: APP_VERSION, at: Date.now(), entries: S.entries, accounts: S.accounts };
+    const all = { app: 'mowazen-accounts', version: APP_VERSION, at: Date.now(), entries: S.entries, accounts: S.accounts, installments: S.inst, instPayments: S.pays, receipts: S.recs };
     download(`نسخة موازن الحسابات ${stamp}.json`, JSON.stringify(all), 'application/json');
     if (window.XLSX) {
       const wb = XLSX.utils.book_new();
       const rows = []; [...S.entries].sort((a, b) => (a.date || '').localeCompare(b.date || '') || a.qn - b.qn).forEach(e => (e.lines || []).forEach(l => rows.push({ 'رقم القيد': e.qn, 'التاريخ': fmtDate(l.date || e.date), 'الحساب الرئيسي': l.main, 'الحساب الفرعي': l.sub, 'البيان': l.memo || e.memo, 'طريقة الدفع': l.pay || e.pay, 'مدين': l.dr || 0, 'دائن': l.cr || 0, 'الحالة': e.status === 'void' ? 'ملغي' : '' })));
       const ws = XLSX.utils.json_to_sheet(rows); ws['!cols'] = [{ wch: 9 }, { wch: 12 }, { wch: 24 }, { wch: 28 }, { wch: 60 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 8 }]; XLSX.utils.book_append_sheet(wb, ws, 'القيود');
       const ws2 = XLSX.utils.json_to_sheet(S.accounts.map(a => ({ 'الكود': a.code, 'الحساب الرئيسي': a.main || '', 'الحساب الفرعي': a.sub || '', 'التصنيف': a.cls || '', 'المنطقة': a.area || '' }))); ws2['!cols'] = [{ wch: 8 }, { wch: 28 }, { wch: 30 }, { wch: 14 }, { wch: 20 }]; XLSX.utils.book_append_sheet(wb, ws2, 'الحسابات');
+      const ws3 = XLSX.utils.json_to_sheet([...S.inst].sort(instSort).map(i => ({ 'العميل': i.Customer, 'القطعة': i.MainAcc, 'الوحدة': i.Unit || '', 'القسط': i.InstNo, 'الاستحقاق': fmtDate(i.DueDate), 'المبلغ': +i.Amount || 0, 'المدفوع': +i.PaidAmount || 0, 'الباقي': remOf(i), 'الحالة': instState(i).t, 'آخر دفعة': i.PaidDate ? fmtDate(i.PaidDate) : '', 'ملاحظات': i.Notes || '' }))); ws3['!cols'] = [{ wch: 30 }, { wch: 20 }, { wch: 36 }, { wch: 7 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 16 }, { wch: 12 }, { wch: 60 }]; XLSX.utils.book_append_sheet(wb, ws3, 'الأقساط');
+      const ws4 = XLSX.utils.json_to_sheet([...S.recs].sort((a, b) => (a.RecNo || 0) - (b.RecNo || 0)).map(x => ({ 'رقم السند': x.RecNo, 'التاريخ': fmtDate(x.RecDate), 'استلمنا من': x.FromName, 'المبلغ': +x.Amount || 0, 'وذلك مقابل': x.ForWhat, 'طريقة الدفع': x.PayMethod || '', 'المدين': (x.DebitMain || '') + ' / ' + (x.DebitSub || ''), 'الدائن': (x.CreditMain || '') + ' / ' + (x.CreditSub || ''), 'الحالة': isVoid(x) ? 'ملغي' : '' }))); ws4['!cols'] = [{ wch: 9 }, { wch: 12 }, { wch: 30 }, { wch: 12 }, { wch: 50 }, { wch: 13 }, { wch: 40 }, { wch: 46 }, { wch: 8 }]; XLSX.utils.book_append_sheet(wb, ws4, 'سندات القبض');
       wb.Workbook = { Views: [{ RTL: true }] };
       XLSX.writeFile(wb, `نسخة موازن الحسابات ${stamp}.xlsx`);
     }

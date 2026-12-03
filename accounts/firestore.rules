@@ -49,10 +49,31 @@ service cloud.firestore {
       allow update: if isAdmin();
       allow delete: if false;
     }
-    // الأقساط والدفعات والسندات والالتزامات (منقولة من الأكسس، شاشاتها في المرحلة الجاية)
-    match /installments/{id} { allow read: if canRead(); allow create, update: if isAdmin(); allow delete: if false; }
-    match /instPayments/{id} { allow read: if canRead(); allow create, update: if isAdmin(); allow delete: if false; }
-    match /receipts/{id} { allow read: if canRead(); allow create, update: if isAdmin(); allow delete: if false; }
+    // الأقساط: المدير يعمل الخطط ويعدّل. المحاسب يسجل دفعة بس (يزوّد المدفوع، ما يقللوش، وما يعدّيش مبلغ القسط)
+    match /installments/{id} {
+      allow read: if canRead();
+      allow create: if isAdmin();
+      allow update: if isAdmin()
+        || (canAdd()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['PaidAmount', 'PaidDate', 'Paid', 'entryId', 'qn', 'Notes', 'updatedAt'])
+            && request.resource.data.get('PaidAmount', 0) >= resource.data.get('PaidAmount', 0)
+            && request.resource.data.get('PaidAmount', 0) <= resource.data.Amount
+            && (request.resource.data.get('Paid', false) != true || request.resource.data.get('PaidAmount', 0) == resource.data.Amount));
+      allow delete: if false;
+    }
+    // دفعات الأقساط وسندات القبض: المحاسب يضيف بس، والإلغاء للمدير (علامة مش مسح)
+    match /instPayments/{id} {
+      allow read: if canRead();
+      allow create: if canAdd() && request.resource.data.createdBy == request.auth.uid && request.resource.data.status == 'active';
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+    match /receipts/{id} {
+      allow read: if canRead();
+      allow create: if canAdd() && request.resource.data.createdBy == request.auth.uid && request.resource.data.status == 'active';
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
     match /obligations/{id} { allow read: if canRead(); allow create, update: if isAdmin(); allow delete: if false; }
     match /meta/{id} {
       allow read: if canRead();
