@@ -1,0 +1,69 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function meDoc() { return get(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function hasProfile() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function active() { return hasProfile() && meDoc().data.active == true; }
+    function role() { return meDoc().data.role; }
+    function isAdmin() { return active() && role() == 'admin'; }
+    function canRead() { return active() && role() in ['admin', 'accountant', 'viewer']; }
+    function canAdd() { return active() && role() in ['admin', 'accountant']; }
+
+    // المستخدمين: الحساب الجديد بيبدأ «في انتظار الموافقة» ومايشوفش أي أرقام. حساب khaled بس هو اللي يتعمل مدير.
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.active == true
+        && request.resource.data.username + '@mowazen-accounts.app' == request.auth.token.email
+        && (request.resource.data.role == 'pending'
+            || (request.resource.data.role == 'admin' && request.auth.token.email == 'khaled@mowazen-accounts.app'));
+      allow update: if isAdmin()
+        || (signedIn() && request.auth.uid == uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLogin']));
+      allow delete: if false;
+    }
+
+    // القيود: مفيش مسح نهائي أبدًا. المحاسب يضيف بس، والمدير يعدّل أو يلغي (الإلغاء علامة مش مسح).
+    match /entries/{id} {
+      allow read: if canRead();
+      allow create: if canAdd() && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.lines is list && request.resource.data.lines.size() >= 2
+        && request.resource.data.status == 'active';
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+    // نسخة القيد قبل أي تعديل
+    match /entries_hist/{id} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && request.resource.data.by == request.auth.uid;
+      allow update, delete: if false;
+    }
+    match /counters/{id} {
+      allow read: if canRead();
+      allow create, update: if canAdd();
+      allow delete: if false;
+    }
+    match /accounts/{id} {
+      allow read: if canRead();
+      allow create: if canAdd();
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+    // الأقساط والدفعات والسندات والالتزامات (منقولة من الأكسس، شاشاتها في المرحلة الجاية)
+    match /installments/{id} { allow read: if canRead(); allow create, update: if isAdmin(); allow delete: if false; }
+    match /instPayments/{id} { allow read: if canRead(); allow create, update: if isAdmin(); allow delete: if false; }
+    match /receipts/{id} { allow read: if canRead(); allow create, update: if isAdmin(); allow delete: if false; }
+    match /obligations/{id} { allow read: if canRead(); allow create, update: if isAdmin(); allow delete: if false; }
+    match /meta/{id} {
+      allow read: if canRead();
+      allow create, update: if isAdmin();
+      allow delete: if false;
+    }
+    // سجل العمليات: أي مستخدم شغال يكتب فيه، والمدير بس يقراه، ومحدش يعدّله أو يمسحه
+    match /logs/{id} {
+      allow create: if active() && request.resource.data.uid == request.auth.uid;
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+  }
+}

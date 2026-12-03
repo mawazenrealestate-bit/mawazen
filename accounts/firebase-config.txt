@@ -1,0 +1,2 @@
+// الصق هنا كود الربط بتاع Firebase (firebaseConfig)
+
