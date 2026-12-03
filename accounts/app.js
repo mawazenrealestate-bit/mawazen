@@ -1,6 +1,6 @@
 // ================== MAWAZEN — برنامج الحسابات (نسخة الويب من برنامج الأكسس) ==================
 'use strict';
-const APP_VERSION = '2026.12.04-1';
+const APP_VERSION = '2026.12.04-2';
 const ADMIN_USERNAME = 'khaled';
 const EMAIL_DOMAIN = 'mowazen-accounts.app';
 const CO_NAME = 'شركة موازن للتطوير والاستثمار والتسويق العقاري والمقاولات';
@@ -135,7 +135,7 @@ function seedFromData(data) {
 
 // ================== State ==================
 let DB = null;
-const S = { auth: null, me: null, entries: [], accounts: [], users: [], logs: [], meta: {}, inst: [], pays: [], recs: [], subs: {}, view: 'home', arg: null, authTab: 'login', ready: { entries: false, accounts: false, inst: false }, draft: null, f: {} };
+const S = { auth: null, me: null, entries: [], accounts: [], users: [], logs: [], meta: {}, inst: [], pays: [], recs: [], obl: [], subs: {}, view: 'home', arg: null, authTab: 'login', ready: { entries: false, accounts: false, inst: false, obl: false }, draft: null, f: {} };
 const isAdmin = () => S.me && S.me.role === 'admin' && S.me.active;
 const canRead = () => S.me && S.me.active && ['admin', 'accountant', 'viewer'].includes(S.me.role);
 const canAdd = () => S.me && S.me.active && ['admin', 'accountant'].includes(S.me.role);
@@ -185,11 +185,11 @@ async function boot() {
 let versionToast = null;
 async function checkVersion() {
   if (!DB || DB.kind !== 'firebase') return;
-  try { const v = (await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json()).v; if (v && v !== APP_VERSION && !versionToast) versionToast = toast('🆕 <b>فيه تحديث جديد للبرنامج</b><br><a class="btn sm g" style="margin-top:8px" onclick="location.reload()">تحديث الآن</a>', 'ok', 0); } catch (e) { }
+  try { const v = (await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json()).v; if (v && v !== APP_VERSION && !versionToast) versionToast = toast('🆕 <b>فيه تحديث جديد للبرنامج</b><br><a class="btn sm g" style="margin-top:8px" onclick="hardReload()">تحديث الآن</a>', 'ok', 0); } catch (e) { }
 }
 function unsubAll() { Object.values(S.subs).forEach(u => { try { u(); } catch (e) { } }); S.subs = {}; }
 async function onAuth(u) {
-  unsubAll(); S.auth = u; S.me = null; S.entries = []; S.accounts = []; S.inst = []; S.pays = []; S.recs = []; S.ready.inst = false; S.alerted = false; cacheKey = '';
+  unsubAll(); S.auth = u; S.me = null; S.entries = []; S.accounts = []; S.inst = []; S.pays = []; S.recs = []; S.obl = []; S.ready.inst = false; S.ready.obl = false; S.alerted = false; cacheKey = '';
   if (!u) { renderAuth(); return; }
   $('#app').innerHTML = `<div class="auth"><div class="card" style="text-align:center"><img src="${LOGO}" style="width:80px"><p>جاري التحميل…</p></div></div>`;
   try {
@@ -212,7 +212,7 @@ async function createProfile(u, extra) {
   return me;
 }
 function subscribe() {
-  ['entries', 'accounts', 'users', 'logs', 'meta', 'inst', 'pays', 'recs'].forEach(k => { if (S.subs[k]) { S.subs[k](); delete S.subs[k]; } });
+  ['entries', 'accounts', 'users', 'logs', 'meta', 'inst', 'pays', 'recs', 'obl'].forEach(k => { if (S.subs[k]) { S.subs[k](); delete S.subs[k]; } });
   if (!canRead()) return;
   const err = e => toast(authErr(e), 'bad');
   S.subs.entries = DB.listen('entries', a => { S.entries = a; S.ready.entries = true; refresh(); }, err);
@@ -221,6 +221,7 @@ function subscribe() {
   S.subs.inst = DB.listen('installments', a => { S.inst = a; S.ready.inst = true; refresh(); setTimeout(instAlert, 600); }, err);
   S.subs.pays = DB.listen('instPayments', a => { S.pays = a; refresh(); }, err);
   S.subs.recs = DB.listen('receipts', a => { S.recs = a; refresh(); }, err);
+  S.subs.obl = DB.listen('obligations', a => { S.obl = a; S.ready.obl = true; refresh(); }, err);
   if (isAdmin()) {
     S.subs.users = DB.listen('users', a => { S.users = a; refresh(); }, err);
     S.subs.logs = DB.listen('logs', a => { S.logs = a; if (S.view === 'log') refresh(); }, err, { orderBy: 'at', limit: 400 });
@@ -259,7 +260,7 @@ function renderAuth() {
 // ================== Routing / layout (نفس ترتيب وأسماء برنامج الأكسس) ==================
 function route() { const h = (location.hash || '#home').slice(1).split('/'); S.view = h[0] || 'home'; S.arg = h.slice(1).join('/') || null; if (S.view === 'entry') S.draft = null; if (S.view === 'accounts') S.accCur = S.arg || null; render(); window.scrollTo(0, 0); }
 let rT = null; function refresh() { clearTimeout(rT); rT = setTimeout(() => { if (S.view === 'entry' && S.draft && S.draft.dirty) return renderTotalsOnly(); if (S.view === 'accounts' && S.accDirty) return; render(); }, 60); }
-const TITLES = { home: 'الشاشة الرئيسية', entry: 'تسجيل قيد', journal: 'اليومية', search: 'بحث', accounts: 'الحسابات', statement: 'كشف حساب', detail: 'كشف حساب تفصيلى', trial: 'ميزان مراجعة', backup: 'نسخة احتياطية', users: 'المستخدمين', log: 'سجل العمليات', me: 'حسابي', inst: 'الأقساط وكشف حساب العملاء', receipt: 'سند قبض' };
+const TITLES = { home: 'الشاشة الرئيسية', entry: 'تسجيل قيد', journal: 'اليومية', search: 'بحث', accounts: 'الحسابات', statement: 'كشف حساب', detail: 'كشف حساب تفصيلى', trial: 'ميزان مراجعة', backup: 'نسخة احتياطية', users: 'المستخدمين', log: 'سجل العمليات', me: 'حسابي', inst: 'الأقساط وكشف حساب العملاء', receipt: 'سند قبض', reports: 'التقارير', rpt: 'تقرير', oblig: 'الالتزامات اللي علينا', classify: 'تصنيف الحسابات الفرعية' };
 function closeDrawer() { }
 function openDrawer() { location.hash = 'home'; }
 function shell(body) {
@@ -277,9 +278,9 @@ function render() {
   if (!S.auth) return renderAuth();
   if (!S.me) return;
   if (S.me.role === 'pending' || !S.me.active) { $('#app').innerHTML = `<div class="auth"><div class="orb a"></div><div class="orb b"></div><div class="card" style="text-align:center"><img src="${LOGO}" style="width:90px"><h2>أهلاً ${esc(S.me.name)}</h2><p style="line-height:1.9">حسابك اتعمل باسم المستخدم <b class="ltr">${esc(S.me.username)}</b>.<br>${S.me.active ? 'مستني المدير يوافق ويحدد صلاحيتك. أول ما يوافق هتلاقي البرنامج اتفتح لوحده.' : 'الحساب ده موقوف. كلّم مدير البرنامج.'}</p><button class="btn w" onclick="App.logout()">خروج</button></div></div>`; return; }
-  const V = { home: vHome, entry: vEntry, journal: vJournal, search: vSearch, accounts: vAccounts, statement: () => vStatement(false), detail: () => vStatement(true), trial: vTrial, backup: vBackup, users: vUsers, log: vLog, me: vMe, inst: vInst, receipt: vReceipt }[S.view] || vHome;
+  const V = { home: vHome, entry: vEntry, journal: vJournal, search: vSearch, accounts: vAccounts, statement: () => vStatement(false), detail: () => vStatement(true), trial: vTrial, backup: vBackup, users: vUsers, log: vLog, me: vMe, inst: vInst, receipt: vReceipt, reports: vReports, rpt: vRpt, oblig: vOblig, classify: vClassify }[S.view] || vHome;
   if ((['backup', 'users', 'log'].includes(S.view) && !isAdmin())) { location.hash = 'home'; return; }
-  const loading = (!(S.ready.entries && S.ready.accounts) && !['me', 'users', 'log'].includes(S.view)) || (['inst', 'receipt'].includes(S.view) && !S.ready.inst);
+  const loading = (!(S.ready.entries && S.ready.accounts) && !['me', 'users', 'log'].includes(S.view)) || (['inst', 'receipt', 'rpt', 'oblig', 'reports'].includes(S.view) && !(S.ready.inst && S.ready.obl));
   $('#app').innerHTML = shell(loading ? '<div class="empty"><div class="big">⏳</div>جاري تحميل البيانات…</div>' : V());
   if (S.view === 'entry' && !loading) renderTotalsOnly();
 }
@@ -292,7 +293,7 @@ function vHome() {
   const dueN = dueList().length; setTimeout(instAlert, 300);
   const side = [
     { n: `الأقساط${dueN ? ` <span class="badge">${dueN}</span>` : ''}`, k: 'inst' }, { n: 'سند قبض', k: 'receipt' },
-    { n: 'نسخة احتياطية', k: 'backup', admin: true }, { n: 'التقارير', soon: 'المرحلة الجاية' }, { n: 'قطع الشراكة', soon: 'المرحلة الرابعة' }
+    { n: 'نسخة احتياطية', k: 'backup', admin: true }, { n: 'التقارير', k: 'reports' }, { n: 'قطع الشراكة', soon: 'المرحلة الرابعة' }
   ].filter(b => !b.admin || isAdmin());
   const bottom = [{ n: 'اليومية', k: 'journal', i: '📒' }, { n: 'الحسابات', k: 'accounts', i: '🗂️' }, { n: 'كشف حساب', k: 'statement', i: '📄' }, { n: 'بحث', k: 'search', i: '🔎' }, canAdd() ? { n: 'التسجيل اليومي', k: 'entry', i: '✍️', main: true } : null].filter(Boolean);
   return `<div class="splash">
@@ -478,7 +479,7 @@ function vUsers() {
    ${list.map(u => { const self = S.auth && u.id === S.auth.uid; return `<tr><td class="nw"><b>${esc(u.name)}</b>${self ? ' <span class="pill">أنت</span>' : ''}</td><td class="ltr nw">${esc(u.username)}</td><td><select style="width:auto" ${self ? 'disabled' : ''} onchange="App.setRole('${u.id}',this.value)">${Object.entries(ROLES).map(([k, n]) => `<option value="${k}" ${u.role === k ? 'selected' : ''}>${n}</option>`).join('')}</select></td><td>${self ? '<span class="pill em">شغال</span>' : `<a class="btn sm ${u.active ? 'w' : 'd'}" onclick="App.toggleActive('${u.id}')">${u.active ? 'شغال — إيقاف' : 'موقوف — تشغيل'}</a>`}</td><td class="nw mut">${u.lastLogin ? fmtDT(u.lastLogin) : ''}</td></tr>`; }).join('')}
    </tbody></table></div>`;
 }
-const ACT = { login: 'دخول', register: 'حساب جديد', entry_add: 'قيد جديد', entry_edit: 'تعديل قيد', entry_void: 'إلغاء قيد', entry_restore: 'رجوع قيد', acc_add: 'حساب جديد', acc_edit: 'تعديل حساب', user: 'صلاحيات', backup: 'نسخة احتياطية', import: 'استيراد', inst_pay: 'دفعة قسط', receipt_add: 'سند قبض', receipt_void: 'إلغاء سند', pay_void: 'إلغاء دفعة', plan_add: 'خطة أقساط', inst_edit: 'تعديل قسط' };
+const ACT = { login: 'دخول', register: 'حساب جديد', entry_add: 'قيد جديد', entry_edit: 'تعديل قيد', entry_void: 'إلغاء قيد', entry_restore: 'رجوع قيد', acc_add: 'حساب جديد', acc_edit: 'تعديل حساب', user: 'صلاحيات', backup: 'نسخة احتياطية', import: 'استيراد', inst_pay: 'دفعة قسط', receipt_add: 'سند قبض', receipt_void: 'إلغاء سند', pay_void: 'إلغاء دفعة', plan_add: 'خطة أقساط', inst_edit: 'تعديل قسط', obl_add: 'التزام جديد', obl_done: 'التزام اتدفع', obl_edit: 'تعديل التزام', obl_void: 'إلغاء التزام', acc_cls: 'تصنيف حساب' };
 function vLog() {
   return `<div class="tw"><table class="t"><thead><tr><th>الوقت</th><th>المستخدم</th><th>العملية</th><th>التفاصيل</th></tr></thead><tbody>
   ${[...S.logs].sort((a, b) => b.at - a.at).map(l => `<tr><td class="nw">${fmtDT(l.at)}</td><td class="nw">${esc(l.name)}</td><td class="nw"><span class="pill em">${ACT[l.action] || esc(l.action)}</span></td><td class="wrap">${esc(l.details)}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">لسه مفيش</td></tr>'}</tbody></table></div>`;
@@ -650,6 +651,164 @@ function instAlert() {
   const m = $('#modal .modal'); if (m) m.style.maxWidth = '960px';
 }
 
+// ================== المرحلة التالتة: التقارير والالتزامات والتصنيف (نفس modReports في الأكسس) ==================
+const RCLS = ['عميل', 'مورد', 'شريك', 'مساهمين', 'ممول', 'وسيط', 'نقدية', 'تكلفة', 'إيراد'];
+const nf = v => fmt(r2(v)), nf0 = v => (+v ? fmt(r2(v)) : '');
+const addDays = k => { const d = new Date(todayISO() + 'T00:00:00'); d.setDate(d.getDate() + k); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const subsOfCls = c => S.accounts.filter(a => a.sub && !a.main && !a.hidden && (c ? a.cls === c : !a.cls)).map(a => a.sub).sort((a, b) => a.localeCompare(b, 'ar'));
+const linesSorted = ls => [...ls].sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.e.qn || 0) - (b.e.qn || 0) || a.i - b.i);
+const oblActive = () => S.obl.filter(o => !isVoid(o));
+const RPT = {
+  // 1) كشف حساب عميل بالأقساط (FillCust)
+  cust() {
+    const c = F('rCust', ''); if (!c) return { err: 'اختار العميل الأول.' };
+    const ls = linesSorted(D().lines.filter(l => l.sub === c));
+    const price = r2(ls.reduce((s, l) => s + l.dr, 0)), paid = r2(ls.reduce((s, l) => s + l.cr, 0));
+    const ins = S.inst.filter(i => i.Customer === c).sort((a, b) => (a.DueDate || '').localeCompare(b.DueDate || '') || a.InstNo - b.InstNo);
+    const unit = ins[0] ? ins[0].Unit || '' : '', plot = ins[0] ? ins[0].MainAcc : (ls[0] ? ls[0].main : '');
+    const R = []; let tA = 0, tP = 0, tR = 0, late = 0, nextD = null; const t = todayISO();
+    if (ins.length) {
+      R.push({ k: 1, c: ['جدول الأقساط'] }, { k: 6, c: ['القسط', 'الاستحقاق', 'مبلغ القسط', 'المدفوع', 'تاريخ الدفع', 'الباقي', 'الحالة'] });
+      ins.forEach(i => {
+        const pa = +i.PaidAmount || 0, rem = r2((+i.Amount || 0) - pa); let st, k = 0;
+        if (i.Paid || rem <= 0) st = 'مدفوع'; else if (i.DueDate < t) { st = 'متأخر'; k = 4; late += rem; } else if (pa > 0) st = 'مدفوع جزء منه'; else st = 'لسه';
+        if (!i.Paid && rem > 0 && !nextD) nextD = i.DueDate;
+        R.push({ k, c: [i.InstNo, fmtDate(i.DueDate), nf(i.Amount), nf0(pa), pa ? fmtDate(i.PaidDate) : '', nf0(rem > 0 ? rem : 0), st] });
+        tA += +i.Amount || 0; tP += pa; tR += rem > 0 ? rem : 0;
+      });
+      R.push({ k: 2, c: ['الإجمالي', '', nf(tA), nf(tP), '', nf(tR), ''] });
+    }
+    R.push({ k: 1, c: ['الفلوس المسجلة في الحسابات'] }, { k: 6, c: ['رقم القيد', 'التاريخ', 'مدين (عليه)', 'دائن (دفع)', 'البيان'] });
+    ls.forEach(l => R.push({ k: 0, c: [l.e.qn, fmtDate(l.date), nf0(l.dr), nf0(l.cr), l.memo], q: l.e.id }));
+    R.push({ k: 2, c: ['الإجمالي', '', nf(price), nf(paid), 'الباقي عليه: ' + nf(price - paid)] });
+    return { title: 'كشف حساب عميل: ' + c, sub: [(unit ? 'الوحدة: ' + unit + ' - ' : '') + (plot || ''), `سعر الوحدة: ${nf(price)}     المدفوع: ${nf(paid)}     الباقي: ${nf(price - paid)}${late > 0 ? '     متأخر: ' + nf(late) : ''}${nextD ? '     القسط الجاي: ' + fmtDate(nextD) : ''}`], rows: R };
+  },
+  // 2) ربح كل قطعة (FillPlot)
+  plot() {
+    const d1 = F('rFrom', ''), d2 = F('rTo', '');
+    const ls = D().lines.filter(l => (!d1 || l.date >= d1) && (!d2 || l.date <= d2));
+    const net = (p, s) => r2(ls.filter(l => l.main === p && l.sub === s).reduce((a, l) => a + l.dr - l.cr, 0));
+    const plots = S.accounts.filter(a => a.main && !a.sub && !a.hidden && a.cls === 'أصول' && a.main !== WALLET).sort((a, b) => (+a.code || 0) - (+b.code || 0)).map(a => a.main);
+    const R = [{ k: 6, c: ['القطعة', 'الشراء', 'المصروفات', 'المدفوعات', 'إجمالي التكلفة', 'المبيعات', 'الصافي', 'النتيجة'] }]; const T = [0, 0, 0, 0, 0, 0];
+    plots.forEach(p => {
+      const buy = net(p, 'شراء'), ex = net(p, 'مصروفات'), pay = net(p, 'مدفوعات'), sales = -net(p, 'مبيعات'), cost = r2(buy + ex + pay), res = r2(sales - cost);
+      R.push({ k: res < 0 ? 4 : 0, c: [p, nf(buy), nf(ex), nf(pay), nf(cost), nf(sales), nf(res), sales === 0 ? 'لسه ما اتباعتش' : res >= 0 ? 'ربح' : 'لسه فيها تكلفة'] });
+      [buy, ex, pay, cost, sales, res].forEach((v, i) => T[i] += v);
+    });
+    R.push({ k: 2, c: ['الإجمالي', ...T.map(nf), ''] });
+    const per = !d1 && !d2 ? 'كل الفترات' : `الفترة: من ${d1 ? fmtDate(d1) : 'البداية'} إلى ${d2 ? fmtDate(d2) : 'النهارده'}`;
+    return { title: 'تقرير ربح كل قطعة', sub: [per, 'الصافي = المبيعات - (الشراء + المصروفات + المدفوعات). القطعة اللي لسه ما اتباعش منها كل حاجة بتطلع بالسالب لحد ما تتباع.'], rows: R };
+  },
+  // 3) كشف حساب الشركاء (AddPartner)
+  part() {
+    const p = F('rPartner', ''); const list = p ? [p] : subsOfCls('شريك'); const R = [];
+    list.forEach(nm => {
+      let bal = 0, tin = 0, tout = 0;
+      R.push({ k: 1, c: [nm] }, { k: 6, c: ['التاريخ', 'رقم القيد', 'الحساب الرئيسي', 'البيان', 'دفع', 'استلم', 'الرصيد'] });
+      linesSorted(D().lines.filter(l => l.sub === nm)).forEach(l => { bal = r2(bal + l.cr - l.dr); tin += l.cr; tout += l.dr; R.push({ k: 0, c: [fmtDate(l.date), l.e.qn, l.main, l.memo, nf0(l.cr), nf0(l.dr), nf(bal)], q: l.e.id }); });
+      R.push({ k: 2, c: ['الإجمالي', '', '', bal >= 0 ? 'ليه عند الشركة' : 'عليه للشركة', nf(tin), nf(tout), nf(bal)] });
+    });
+    return { title: 'كشف حساب الشركاء', sub: [p ? 'الشريك: ' + p : 'كل الشركاء', '«دفع» = فلوس الشريك اللي دخلت الشغل. «استلم» = اللي رجعله أو اتخصم منه. الرصيد الموجب = ليه عند الشركة.'], rows: R };
+  },
+  // 4) السيولة (FillLiq)
+  liq() {
+    const wal = r2(D().lines.filter(l => l.sub === WALLET).reduce((a, l) => a + l.dr - l.cr, 0));
+    const A = [-1e9, 0, 31, 61, 91], B = [0, 31, 61, 91, 1e9], CAP = ['متأخر (ميعاده عدى)', 'خلال 30 يوم', 'من 31 لـ 60 يوم', 'من 61 لـ 90 يوم', 'بعد 90 يوم'];
+    const inRange = (dd, i) => (A[i] < -1e8 || dd >= addDays(A[i])) && (B[i] > 1e8 || dd < addDays(B[i]));
+    const insU = S.inst.filter(i => !i.Paid && remOf(i) > 0 && i.DueDate), obU = oblActive().filter(o => !o.Done && o.DueDate);
+    const R = [{ k: 1, c: ['الفلوس الموجودة دلوقتي'] }, { k: 6, c: ['البند', 'العدد', 'المبلغ'] }, { k: 0, c: ['رصيد محفظة الشركة', '', nf(wal)] }];
+    const iv = [], ov = []; let ti = 0, tob = 0;
+    R.push({ k: 1, c: ['أقساط هتدخل من العملاء'] }, { k: 6, c: ['الفترة', 'عدد الأقساط', 'المبلغ'] });
+    for (let i = 0; i < 5; i++) { const xs = insU.filter(x => inRange(x.DueDate, i)); iv[i] = r2(xs.reduce((a, x) => a + remOf(x), 0)); ti += iv[i]; R.push({ k: i === 0 && iv[i] > 0 ? 4 : 0, c: [CAP[i], xs.length, nf(iv[i])] }); }
+    R.push({ k: 2, c: ['إجمالي الأقساط الباقية', '', nf(ti)] }, { k: 1, c: ['التزامات علينا'] }, { k: 6, c: ['الفترة', 'العدد', 'المبلغ'] });
+    for (let i = 0; i < 5; i++) { const xs = obU.filter(x => inRange(x.DueDate, i)); ov[i] = r2(xs.reduce((a, x) => a + (+x.Amount || 0), 0)); tob += ov[i]; R.push({ k: i === 0 && ov[i] > 0 ? 4 : 0, c: [CAP[i], xs.length, nf(ov[i])] }); }
+    R.push({ k: 2, c: ['إجمالي الالتزامات', '', nf(tob)] }, { k: 1, c: ['الصافي المتوقع (المحفظة + الأقساط - الالتزامات)'] }, { k: 6, c: ['الميعاد', 'التاريخ', 'المبلغ'] });
+    let nd = wal + iv[0] + iv[1] - ov[0] - ov[1]; R.push({ k: nd < 0 ? 4 : 0, c: ['بعد 30 يوم', fmtDate(addDays(30)), nf(nd)] });
+    nd += iv[2] - ov[2]; R.push({ k: nd < 0 ? 4 : 0, c: ['بعد 60 يوم', fmtDate(addDays(60)), nf(nd)] });
+    nd += iv[3] - ov[3]; R.push({ k: nd < 0 ? 4 : 0, c: ['بعد 90 يوم', fmtDate(addDays(90)), nf(nd)] });
+    R.push({ k: 2, c: ['لما كل الأقساط والالتزامات تخلص', '', nf(wal + ti - tob)] });
+    R.push({ k: 1, c: ['التفاصيل: المتأخر واللي ميعاده خلال 90 يوم'] }, { k: 6, c: ['البيان', 'الميعاد', 'المبلغ', 'النوع'] });
+    const lim = addDays(91), t = todayISO();
+    insU.filter(x => x.DueDate < lim).sort(instSort).forEach(x => R.push({ k: x.DueDate < t ? 4 : 0, c: [x.Customer + ' - القسط ' + x.InstNo, fmtDate(x.DueDate), nf(remOf(x)), 'داخل (قسط)'] }));
+    obU.filter(x => x.DueDate < lim).sort((a, b) => a.DueDate.localeCompare(b.DueDate)).forEach(x => R.push({ k: x.DueDate < t ? 4 : 0, c: [x.Title + (x.Party ? ' - ' + x.Party : ''), fmtDate(x.DueDate), nf(x.Amount), 'خارج (التزام)'] }));
+    return { title: 'السيولة: الفلوس الموجودة واللي داخلة واللي خارجة', sub: ['محسوبة لحد النهارده ' + fmtDate(todayISO()) + '. الأقساط من جدول الأقساط، والالتزامات من شاشة «الالتزامات».'], rows: R };
+  },
+  // 5) أرصدة الحسابات حسب التصنيف (FillClass)
+  cls() {
+    const R = []; const ls = D().lines;
+    [...RCLS, ''].forEach(c => {
+      const subs = subsOfCls(c); if (!subs.length) return;
+      R.push({ k: 1, c: [c || 'من غير تصنيف'] }, { k: 6, c: ['الحساب', 'مدين', 'دائن', 'الرصيد', 'الحالة'] }); let td = 0, tc = 0;
+      subs.forEach(s => { const x = ls.filter(l => l.sub === s); const dr = r2(x.reduce((a, l) => a + l.dr, 0)), cr = r2(x.reduce((a, l) => a + l.cr, 0)), b = r2(dr - cr); R.push({ k: 0, c: [s, nf(dr), nf(cr), nf(b), b > 0 ? 'مدين (لينا)' : b < 0 ? 'دائن (علينا)' : 'مقفول'] }); td += dr; tc += cr; });
+      R.push({ k: 2, c: ['الإجمالي', nf(td), nf(tc), nf(td - tc), ''] });
+    });
+    return { title: 'أرصدة الحسابات حسب التصنيف', sub: ['لكل حساب فرعي: إجمالي المدين والدائن والرصيد. الرصيد الموجب = مدين (لينا)، والسالب = دائن (علينا).'], rows: R };
+  }
+};
+const isNumCell = v => typeof v === 'number' || /^-?[\d,]+(\.\d+)?$/.test(String(v));
+// بيقسم الصفوف لجداول (عنوان القسم = جدول جديد) ويشيل الأعمدة الفاضية
+function rptTables(rows) {
+  const tabs = []; let cur = null; const nw = (title) => { cur = { title, head: null, rows: [] }; tabs.push(cur); };
+  rows.forEach(r => { if (r.k === 1) nw(r.c[0]); else if (r.k === 6) { if (!cur || cur.head || cur.rows.length) nw(''); cur.head = r.c; } else { if (!cur) nw(''); cur.rows.push(r); } });
+  return tabs.filter(t => t.head || t.rows.length);
+}
+function rptTableHTML(t) {
+  const n = Math.max(t.head ? t.head.length : 0, ...t.rows.map(r => r.c.length));
+  const memoCol = t.head ? t.head.findIndex(h => h === 'البيان') : -1;
+  const cell = (v, i, tag) => { const s = v === null || v === undefined ? '' : String(v); const num = tag === 'td' && isNumCell(s) && s !== ''; return `<${tag} class="${num ? 'n num' : ''}${i === memoCol ? ' memo' : ''}">${esc(s)}</${tag}>`; };
+  return `${t.title ? `<h3 class="rsec">${esc(t.title)}</h3>` : ''}<div class="tw ${n <= 4 ? 'narrow' : ''}"><table class="t rpt">${t.head ? `<thead><tr>${t.head.map((h, i) => cell(h, i, 'th')).join('')}</tr></thead>` : ''}<tbody>
+   ${t.rows.map(r => { const cs = [...r.c]; while (cs.length < n) cs.push(''); return `<tr class="${r.k === 2 ? 'tot' : r.k === 4 ? 'red' : ''}${r.q ? ' clk' : ''}" ${r.q ? `onclick="location.hash='entry/${r.q}'" title="فتح القيد"` : ''}>${r.k === 2 && cs[0] === 'الإجمالي' && cs.slice(1).every(x => x === '') ? `<td colspan="${n}">${esc(cs[0])}</td>` : cs.map((v, i) => cell(v, i, 'td')).join('')}</tr>`; }).join('')}</tbody></table></div>`;
+}
+function vReports() {
+  const custs = subsOfCls('عميل'), parts = subsOfCls('شريك');
+  const card = (no, title, body, btn, extra = '') => `<div class="rcard"><div class="rch2"><span class="rno">${no}</span><b>${title}</b></div><div class="rcb">${body}</div><div class="rcbtn">${extra}<a class="abtn p" onclick="${btn}">عرض</a></div></div>`;
+  return `<div class="form"><div class="ftitle">التقارير</div><div class="rgrid">
+   ${card(1, 'كشف حساب عميل بالأقساط', `<label class="fl"><span>العميل</span><select onchange="S.f.rCust=this.value">${optList(custs, F('rCust', ''))}</select></label>`, "App.rptGo('cust')")}
+   ${card(2, 'ربح كل قطعة', `<div class="row2"><label class="fl"><span>من</span><input type="date" value="${F('rFrom', '')}" onchange="S.f.rFrom=this.value"></label><label class="fl"><span>إلى</span><input type="date" value="${F('rTo', '')}" onchange="S.f.rTo=this.value"></label></div><div class="mut sm">سيبهم فاضيين = كل الفترات</div>`, "App.rptGo('plot')")}
+   ${card(3, 'كشف حساب الشركاء', `<label class="fl"><span>الشريك</span><select onchange="S.f.rPartner=this.value"><option value="">كل الشركاء</option>${parts.map(p => `<option ${p === F('rPartner', '') ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></label>`, "App.rptGo('part')")}
+   ${card(4, 'السيولة', '<div class="mut">رصيد المحفظة، والأقساط اللي داخلة، والالتزامات اللي علينا، والصافي المتوقع بعد 30 و60 و90 يوم.</div>', "App.rptGo('liq')", '<a class="abtn" href="#oblig">الالتزامات اللي علينا</a>')}
+   ${card(5, 'أرصدة الحسابات حسب التصنيف', '<div class="mut">لكل حساب فرعي: المدين والدائن والرصيد، مجمّعين حسب التصنيف.</div>', "App.rptGo('cls')", '<a class="abtn" href="#classify">تصنيف الحسابات</a>')}
+  </div><div class="hint">كل تقرير بيتفتح في صفحة، وفيه زرار طباعة (تقدر تختار منه «حفظ PDF») وزرار Excel. ودوس على أي حركة في الكشف علشان تفتح قيدها.</div></div>`;
+}
+function vRpt() {
+  const fn = RPT[S.arg]; if (!fn) return '<div class="empty">التقرير مش موجود</div>';
+  const r = fn(); if (r.err) { setTimeout(() => { toast(r.err, 'bad'); location.hash = 'reports'; }, 0); return ''; }
+  S.lastRpt = r;
+  return `<div class="rptpage"><div class="fbtns noprint rptbar"><a class="abtn" href="#reports">→ التقارير</a><a class="abtn p" onclick="window.print()">🖨️ طباعة / حفظ PDF</a><a class="abtn g" onclick="App.rptXls()">⬇️ Excel</a></div>
+   <div class="rpthead"><img src="${LOGO}"><div><div class="rco">${esc(CO_NAME)}</div><h1>${esc(r.title)}</h1>${r.sub.map(s => `<div class="rsub">${esc(s)}</div>`).join('')}<div class="rsub mut">طُبع ${fmtDate(Date.now())}</div></div></div>
+   ${rptTables(r.rows).map(rptTableHTML).join('')}</div>`;
+}
+// ---------- الالتزامات ----------
+function oblState(o) { if (o.Done) return { t: 'اتدفع', c: 'g' }; if (!o.DueDate) return { t: '', c: '' }; const n = daysTo(o.DueDate); return n < 0 ? { t: `متأخر ${-n} يوم`, c: 'r' } : n <= 30 ? { t: `باقي ${n} يوم`, c: 'y' } : { t: `باقي ${n} يوم`, c: '' }; }
+function vOblig() {
+  const add = canAdd(), ad = isAdmin();
+  const rows = oblActive().sort((a, b) => (a.Done ? 1 : 0) - (b.Done ? 1 : 0) || (a.DueDate || '').localeCompare(b.DueDate || ''));
+  const open = rows.filter(o => !o.Done), tot = r2(open.reduce((s, o) => s + (+o.Amount || 0), 0));
+  return `<div class="form noprint"><div class="ftitle">الالتزامات اللي علينا (فلوس لازم ندفعها)</div>
+   ${add ? `<div class="oblform"><label class="fl"><span>البيان</span><input id="obT"></label><label class="fl"><span>لمين</span><input id="obP" list="obPl"><datalist id="obPl">${D().subs.map(s => `<option value="${esc(s)}">`).join('')}</datalist></label>
+    <label class="fl"><span>المبلغ</span><input id="obA" type="number" min="0" step="any"></label><label class="fl"><span>آخر ميعاد</span><input id="obD" type="date"></label><label class="fl wide"><span>ملاحظات</span><input id="obN"></label>
+    <a class="abtn p" onclick="App.oblAdd()">➕ إضافة التزام</a></div>` : ''}
+   <div class="hint">اكتب أي فلوس لازم الشركة تدفعها وميعادها، وعلّم «اتدفع» لما تتدفع. تقرير السيولة بيحسب منها.</div></div>
+  <div class="itots"><div><span>الالتزامات اللي لسه (${open.length})</span><b class="num">${fmt(tot)}</b></div><div class="r"><span>المتأخر</span><b class="num">${fmt(r2(open.filter(o => o.DueDate && daysTo(o.DueDate) < 0).reduce((s, o) => s + (+o.Amount || 0), 0)))}</b></div><div><span>خلال 30 يوم</span><b class="num">${fmt(r2(open.filter(o => o.DueDate && daysTo(o.DueDate) >= 0 && daysTo(o.DueDate) <= 30).reduce((s, o) => s + (+o.Amount || 0), 0)))}</b></div><div class="g"><span>اتدفع</span><b class="num">${rows.length - open.length}</b></div></div>
+  <div class="tw"><table class="t inst"><thead><tr><th>البيان</th><th>لمين</th><th class="n">المبلغ</th><th>آخر ميعاد</th><th>الحالة</th><th>ملاحظات</th>${add ? '<th class="noprint"></th>' : ''}</tr></thead><tbody>
+  ${rows.map(o => { const st = oblState(o); return `<tr class="st-${st.c}"><td class="unit"><b>${esc(o.Title || '')}</b></td><td class="nw">${esc(o.Party || '')}</td><td class="n num">${fmt(o.Amount)}</td><td class="nw">${fmtDate(o.DueDate)}</td><td class="nw"><span class="stp">${st.t}</span>${o.Done && o.doneAt ? `<div class="mut sm">${fmtDate(o.doneAt)}</div>` : ''}</td><td class="notes">${esc(o.Notes || '')}</td>
+   ${add ? `<td class="noprint nw">${o.Done ? (ad ? `<a class="abtn sm" onclick="App.oblDone('${o.id}',false)">↩️ لسه</a>` : '') : `<a class="abtn sm p" onclick="App.oblDone('${o.id}',true)">✓ اتدفع</a>`}${ad ? ` <a class="abtn sm" onclick="App.oblEdit('${o.id}')">✏️</a> <a class="abtn sm d" onclick="App.oblVoid('${o.id}')" title="إلغاء">🚫</a>` : ''}</td>` : ''}</tr>`; }).join('') || '<tr><td colspan="7" class="empty">مفيش التزامات</td></tr>'}
+  </tbody></table></div>
+  <div class="fbtns noprint" style="margin-top:12px"><a class="abtn" href="#reports">→ التقارير</a><a class="abtn g" onclick="App.rptGo('liq')">عرض السيولة</a><a class="abtn" onclick="window.print()">🖨️ طباعة</a></div>`;
+}
+// ---------- تصنيف الحسابات الفرعية ----------
+function vClassify() {
+  const ad = isAdmin();
+  const list = S.accounts.filter(a => a.sub && !a.main && !a.hidden).sort((a, b) => (RCLS.indexOf(a.cls) + 1 || 99) - (RCLS.indexOf(b.cls) + 1 || 99) || a.sub.localeCompare(b.sub, 'ar'));
+  return `<div class="form"><div class="ftitle">تصنيف الحسابات الفرعية</div>
+   <div class="tw narrow" style="margin:14px"><table class="t clstab"><thead><tr><th>الحساب</th><th>التصنيف</th></tr></thead><tbody>
+   ${list.map(a => `<tr><td class="nw"><b>${esc(a.sub)}</b></td><td>${ad ? `<select onchange="App.setCls('${a.id}',this.value)">${optList(RCLS, a.cls || '')}</select>` : clsPill(a.cls)}</td></tr>`).join('')}
+   </tbody></table></div>
+   <div class="hint">${ad ? 'غيّر التصنيف من القايمة، وبيتحفظ على طول. تقرير «أرصدة الحسابات حسب التصنيف» بيقرا منه.' : 'تغيير التصنيف للمدير بس.'}</div>
+   <div class="fbtns"><a class="abtn" href="#reports">→ التقارير</a><a class="abtn g" onclick="App.rptGo('cls')">عرض الأرصدة</a></div></div>`;
+}
+
+async function hardReload() { try { await Promise.all(['./', 'index.html', 'app.js', 'manifest.webmanifest'].map(u => fetch(u, { cache: 'reload' }))); } catch (e) { } location.reload(); }
 // ================== Actions ==================
 const App = {
   async login() {
@@ -970,10 +1129,53 @@ const App = {
     if (!await confirmD(`تلغي سند القبض رقم <b>${x.RecNo}</b> (${esc(x.FromName)} — <b class="num">${fmt(x.Amount)}</b>)؟<br><br>السند والقيد رقم ${e ? e.qn : x.RecNo} هيتعلّموا «ملغي» ومش هيتحسبوا في الأرصدة. مفيش حاجة بتتمسح نهائي.`, 'إلغاء السند', true)) return;
     try { const now = Date.now(), by = S.auth.uid; await DB.txn(async t => { t.update('receipts', rid, { status: 'void', voidAt: now, voidBy: by }); if (e) t.update('entries', eid, { status: 'void', voidAt: now, voidBy: by, updatedAt: now }); }); log('receipt_void', `سند ${x.RecNo} — ${x.FromName} — ${fmt(x.Amount)}`, rid); toast('✅ اتلغى السند والقيد', 'ok'); } catch (z) { toast(authErr(z), 'bad'); }
   },
+  // ---- التقارير والالتزامات والتصنيف ----
+  rptGo(k) { if (k === 'cust' && !F('rCust', '')) return toast('اختار العميل الأول.', 'bad'); if (k === 'plot') { const a = F('rFrom', ''), b = F('rTo', ''); if (a && b && a > b) return toast('تاريخ «من» لازم يكون قبل «إلى».', 'bad'); } location.hash = 'rpt/' + k; },
+  rptXls() {
+    const r = S.lastRpt; if (!r) return; if (typeof XLSX === 'undefined') return toast('مكتبة Excel لسه ما اتحملتش، جرّب تاني بعد ثانية.', 'bad');
+    const aoa = [[CO_NAME], [r.title], ...r.sub.map(s => [s]), ['طُبع ' + fmtDate(Date.now())], []];
+    rptTables(r.rows).forEach(t => { if (t.title) aoa.push([t.title]); if (t.head) aoa.push(t.head); t.rows.forEach(x => aoa.push(x.c.map(v => { const s = String(v ?? ''); return s !== '' && /^-?[\d,]+(\.\d+)?$/.test(s) ? +s.replace(/,/g, '') : s; }))); aoa.push([]); });
+    const ws = XLSX.utils.aoa_to_sheet(aoa); const n = Math.max(...aoa.map(r => r.length));
+    ws['!cols'] = Array.from({ length: n }, (_, i) => ({ wch: Math.min(70, Math.max(10, ...aoa.slice(5).map(r => String(r[i] ?? '').length + 2))) }));
+    const wb = XLSX.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] }; XLSX.utils.book_append_sheet(wb, ws, 'التقرير');
+    XLSX.writeFile(wb, r.title.replace(/[\\/:*?"<>|]/g, '-').slice(0, 60) + ' ' + todayISO() + '.xlsx');
+  },
+  async oblAdd() {
+    const T = $('#obT').value.trim(), P = $('#obP').value.trim(), A = r2($('#obA').value), Dd = $('#obD').value, N = $('#obN').value.trim();
+    if (!T) return toast('اكتب البيان (الالتزام ده إيه).', 'bad'); if (!(A > 0)) return toast('اكتب المبلغ (أكبر من صفر).', 'bad'); if (!/^\d{4}-\d{2}-\d{2}$/.test(Dd)) return toast('اكتب آخر ميعاد.', 'bad');
+    try { await DB.set('obligations', DB.newId('obligations'), { Title: T, Party: P, Amount: A, DueDate: Dd, Done: false, Notes: N, status: 'active', createdAt: Date.now(), createdBy: S.auth.uid }); log('obl_add', `${T}${P ? ' - ' + P : ''} — ${fmt(A)} — ${fmtDate(Dd)}`); toast('✅ اتضاف الالتزام', 'ok'); render(); } catch (e) { toast(authErr(e), 'bad'); }
+  },
+  async oblDone(id, v) {
+    const o = S.obl.find(x => x.id === id); if (!o) return;
+    if (!await confirmD(v ? `تعلّم الالتزام «${esc(o.Title)}» (<b class="num">${fmt(o.Amount)}</b>) إنه <b>اتدفع</b>؟<br><span class="mut">ده مجرد علامة، مش بيعمل قيد. سجّل الدفع نفسه في «التسجيل اليومي».</span>` : `ترجّع الالتزام «${esc(o.Title)}» إنه لسه ما اتدفعش؟`, v ? 'اتدفع' : 'رجّعه')) return;
+    try { await DB.update('obligations', id, v ? { Done: true, doneAt: todayISO(), doneBy: S.auth.uid, updatedAt: Date.now() } : { Done: false, doneAt: null, doneBy: null, updatedAt: Date.now() }); log('obl_done', `${o.Title} — ${fmt(o.Amount)}: ${v ? 'اتدفع' : 'رجع لسه'}`, id); toast('✅ اتحفظ', 'ok'); } catch (e) { toast(authErr(e), 'bad'); }
+  },
+  oblEdit(id) {
+    const o = S.obl.find(x => x.id === id); if (!o) return;
+    modal(`<div class="ftitle" style="margin:-26px -26px 16px;border-radius:22px 22px 0 0">تعديل الالتزام</div><div class="pyform">
+     <div class="pyr"><span>البيان</span><input id="oeT" value="${esc(o.Title || '')}"></div><div class="pyr"><span>لمين</span><input id="oeP" value="${esc(o.Party || '')}"></div>
+     <div class="pyr"><span>المبلغ</span><input id="oeA" type="number" min="0" step="any" value="${+o.Amount || 0}"></div><div class="pyr"><span>آخر ميعاد</span><input id="oeD" type="date" value="${esc(o.DueDate || '')}"></div>
+     <div class="pyr"><span>ملاحظات</span><textarea id="oeN" rows="3">${esc(o.Notes || '')}</textarea></div></div>
+     <div class="row" style="justify-content:flex-end;margin-top:16px"><a class="btn w" onclick="closeModal()">إغلاق</a><a class="btn p" onclick="App.oblEditSave('${id}')">حفظ</a></div>`);
+  },
+  async oblEditSave(id) {
+    const o = S.obl.find(x => x.id === id); const T = $('#oeT').value.trim(), P = $('#oeP').value.trim(), A = r2($('#oeA').value), Dd = $('#oeD').value, N = $('#oeN').value.trim();
+    if (!T || !(A > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(Dd)) return toast('البيان والمبلغ وآخر ميعاد لازم يتكتبوا صح.', 'bad');
+    try { await DB.update('obligations', id, { Title: T, Party: P, Amount: A, DueDate: Dd, Notes: N, updatedAt: Date.now() }); closeModal(); log('obl_edit', `${o.Title} — ${fmt(o.Amount)} ${fmtDate(o.DueDate)} ← ${T} — ${fmt(A)} ${fmtDate(Dd)}`, id); toast('✅ اتحفظ', 'ok'); } catch (e) { toast(authErr(e), 'bad'); }
+  },
+  async oblVoid(id) {
+    const o = S.obl.find(x => x.id === id); if (!o) return;
+    if (!await confirmD(`تلغي الالتزام «${esc(o.Title)}» (<b class="num">${fmt(o.Amount)}</b>)؟<br>مش هيظهر تاني ولا هيتحسب في السيولة. مفيش حاجة بتتمسح نهائي.`, 'إلغاء الالتزام', true)) return;
+    try { await DB.update('obligations', id, { status: 'void', voidAt: Date.now(), voidBy: S.auth.uid, updatedAt: Date.now() }); log('obl_void', `${o.Title} — ${fmt(o.Amount)}`, id); toast('✅ اتلغى', 'ok'); } catch (e) { toast(authErr(e), 'bad'); }
+  },
+  async setCls(id, v) {
+    const a = S.accounts.find(x => x.id === id); if (!a) return;
+    try { await DB.update('accounts', id, { cls: v, updatedAt: Date.now() }); log('acc_cls', `${a.sub}: ${a.cls || 'من غير'} ← ${v || 'من غير'}`, id); toast('✅ اتحفظ التصنيف', 'ok', 1500); } catch (e) { toast(authErr(e), 'bad'); render(); }
+  },
   // ---- backup / import ----
   async backupNow() {
     const d = D(); const stamp = fmtDate(Date.now()).replace(/\//g, '-');
-    const all = { app: 'mowazen-accounts', version: APP_VERSION, at: Date.now(), entries: S.entries, accounts: S.accounts, installments: S.inst, instPayments: S.pays, receipts: S.recs };
+    const all = { app: 'mowazen-accounts', version: APP_VERSION, at: Date.now(), entries: S.entries, accounts: S.accounts, installments: S.inst, instPayments: S.pays, receipts: S.recs, obligations: S.obl };
     download(`نسخة موازن الحسابات ${stamp}.json`, JSON.stringify(all), 'application/json');
     if (window.XLSX) {
       const wb = XLSX.utils.book_new();
@@ -982,6 +1184,7 @@ const App = {
       const ws2 = XLSX.utils.json_to_sheet(S.accounts.map(a => ({ 'الكود': a.code, 'الحساب الرئيسي': a.main || '', 'الحساب الفرعي': a.sub || '', 'التصنيف': a.cls || '', 'المنطقة': a.area || '' }))); ws2['!cols'] = [{ wch: 8 }, { wch: 28 }, { wch: 30 }, { wch: 14 }, { wch: 20 }]; XLSX.utils.book_append_sheet(wb, ws2, 'الحسابات');
       const ws3 = XLSX.utils.json_to_sheet([...S.inst].sort(instSort).map(i => ({ 'العميل': i.Customer, 'القطعة': i.MainAcc, 'الوحدة': i.Unit || '', 'القسط': i.InstNo, 'الاستحقاق': fmtDate(i.DueDate), 'المبلغ': +i.Amount || 0, 'المدفوع': +i.PaidAmount || 0, 'الباقي': remOf(i), 'الحالة': instState(i).t, 'آخر دفعة': i.PaidDate ? fmtDate(i.PaidDate) : '', 'ملاحظات': i.Notes || '' }))); ws3['!cols'] = [{ wch: 30 }, { wch: 20 }, { wch: 36 }, { wch: 7 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 16 }, { wch: 12 }, { wch: 60 }]; XLSX.utils.book_append_sheet(wb, ws3, 'الأقساط');
       const ws4 = XLSX.utils.json_to_sheet([...S.recs].sort((a, b) => (a.RecNo || 0) - (b.RecNo || 0)).map(x => ({ 'رقم السند': x.RecNo, 'التاريخ': fmtDate(x.RecDate), 'استلمنا من': x.FromName, 'المبلغ': +x.Amount || 0, 'وذلك مقابل': x.ForWhat, 'طريقة الدفع': x.PayMethod || '', 'المدين': (x.DebitMain || '') + ' / ' + (x.DebitSub || ''), 'الدائن': (x.CreditMain || '') + ' / ' + (x.CreditSub || ''), 'الحالة': isVoid(x) ? 'ملغي' : '' }))); ws4['!cols'] = [{ wch: 9 }, { wch: 12 }, { wch: 30 }, { wch: 12 }, { wch: 50 }, { wch: 13 }, { wch: 40 }, { wch: 46 }, { wch: 8 }]; XLSX.utils.book_append_sheet(wb, ws4, 'سندات القبض');
+      const ws5 = XLSX.utils.json_to_sheet(oblActive().map(o => ({ 'البيان': o.Title, 'لمين': o.Party || '', 'المبلغ': +o.Amount || 0, 'آخر ميعاد': fmtDate(o.DueDate), 'اتدفع': o.Done ? 'نعم' : 'لا', 'ملاحظات': o.Notes || '' }))); ws5['!cols'] = [{ wch: 40 }, { wch: 22 }, { wch: 13 }, { wch: 12 }, { wch: 7 }, { wch: 50 }]; XLSX.utils.book_append_sheet(wb, ws5, 'الالتزامات');
       wb.Workbook = { Views: [{ RTL: true }] };
       XLSX.writeFile(wb, `نسخة موازن الحسابات ${stamp}.xlsx`);
     }

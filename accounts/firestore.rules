@@ -74,7 +74,14 @@ service cloud.firestore {
       allow update: if isAdmin();
       allow delete: if false;
     }
-    match /obligations/{id} { allow read: if canRead(); allow create, update: if isAdmin(); allow delete: if false; }
+    // الالتزامات: المحاسب يضيف ويعلّم «اتدفع» بس، والتعديل والإلغاء (علامة مش مسح) للمدير
+    match /obligations/{id} {
+      allow read: if canRead();
+      allow create: if canAdd() && request.resource.data.createdBy == request.auth.uid && request.resource.data.status == 'active' && request.resource.data.Done == false;
+      allow update: if isAdmin()
+        || (canAdd() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['Done', 'doneAt', 'doneBy', 'updatedAt']) && request.resource.data.Done == true);
+      allow delete: if false;
+    }
     match /meta/{id} {
       allow read: if canRead();
       allow create, update: if isAdmin();
