@@ -82,6 +82,12 @@ service cloud.firestore {
         || (canAdd() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['Done', 'doneAt', 'doneBy', 'updatedAt']) && request.resource.data.Done == true);
       allow delete: if false;
     }
+    // قطع الشراكة: للمدير بس (قراية وكتابة)، ومفيش مسح
+    match /plotsdb/{id} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin();
+      allow delete: if false;
+    }
     match /meta/{id} {
       allow read: if canRead();
       allow create, update: if isAdmin();
