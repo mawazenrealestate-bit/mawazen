@@ -7,6 +7,7 @@ service cloud.firestore {
     function hasProfile() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
     function active() { return hasProfile() && meDoc().data.active == true; }
     function isAdmin() { return active() && meDoc().data.role == 'admin'; }
+    function role() { return meDoc().data.role; }
     function can(p) { return active() && (meDoc().data.role == 'admin' || meDoc().data.get('perms', {}).get(p, false) == true); }
 
     function viewerPerms(d) {
@@ -52,11 +53,17 @@ service cloud.firestore {
     }
 
     // الوحدات
+    // الناشر بيشوف ويعدّل وحداته هو بس، وأي إضافة أو تعديل منه بيرجع «مستني موافقة المدير»
     match /units/{id} {
-      allow read: if active();
-      allow create: if can('add') && request.resource.data.createdBy == request.auth.uid;
-      allow update: if can('edit');
-      allow delete: if can('delete');
+      allow read: if active() && (role() != 'publisher' || resource.data.createdBy == request.auth.uid);
+      allow create: if can('add') && request.resource.data.createdBy == request.auth.uid
+        && (role() != 'publisher' || request.resource.data.approved == false);
+      allow update: if (can('edit') && role() != 'publisher')
+        || (active() && role() == 'publisher' && resource.data.createdBy == request.auth.uid
+            && request.resource.data.createdBy == request.auth.uid
+            && request.resource.data.approved == false
+            && request.resource.data.get('hidePub', false) == resource.data.get('hidePub', false));
+      allow delete: if can('delete') && role() != 'publisher';
     }
     // بيانات الملاك والأطراف (منفصلة عشان المشاهد ما يشوفهاش)
     match /units_contacts/{id} {
@@ -82,11 +89,13 @@ service cloud.firestore {
       allow delete: if can('edit') || can('delete') || (can('add') && resource.data.createdBy == request.auth.uid);
     }
     // صفحة العملاء العامة: أي حد يقرا، والمدير بس اللي ينشر أو يشيل
+    // صفحة العملاء: أي حد يقرا. الوحدات «المتاحة» بتتنشر تلقائي من المدير والموظفين (مش الناشر)
     match /public_units/{id} {
       allow read: if true;
-      allow create: if isAdmin();
-      allow update: if isAdmin() || can('edit');
-      allow delete: if isAdmin() || can('delete');
+      allow create, update: if (isAdmin() || (active() && role() == 'employee' && (can('add') || can('edit'))))
+        && request.resource.data.keys().hasOnly(['code','section','type','op','status','city','district','sub','street','floor','rooms','baths','kitchens','receptions','activities','area','price','desc','links','thumb','photoCount','createdAt','updatedAt','mediaIds','srcAt']);
+      allow delete: if isAdmin() || (active() && role() == 'employee' && (can('edit') || can('delete')))
+        || (active() && get(/databases/$(database)/documents/units/$(id)).data.createdBy == request.auth.uid);
     }
     // عداد الأكواد
     match /counters/{sec} {
@@ -102,7 +111,7 @@ service cloud.firestore {
     // القوائم (المدن والأحياء والأنواع)
     match /lists/{id} {
       allow read: if active();
-      allow write: if can('add') || isAdmin();
+      allow write: if isAdmin() || (can('add') && role() != 'publisher');
     }
     // سجل العمليات: يتكتب بس، والمدير بس اللي يقراه، ومحدش يقدر يعدّله أو يمسحه
     match /logs/{id} {
