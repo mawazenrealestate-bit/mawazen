@@ -333,7 +333,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 </script>
 <script>
 // ================== برنامج وحدات موازن العقارية ==================
-const APP_VERSION = '2026.12.05-1918';
+const APP_VERSION = '2026.12.05-1956';
 const ADMIN_USERNAME = 'khaled';            // حساب المدير: khaled hadawy
 const EMAIL_DOMAIN = 'mowazen-units.app';   // بريد داخلي مخفي: username@mowazen-units.app
 const COMPANY = { name: 'شركة موازن للتطوير والاستثمار والتسويق العقاري والمقاولات', en: 'MAWAZEN', phones: ['01040535353', '01040624442'], fb: 'https://www.facebook.com/profile.php?id=61572497766727' };
@@ -374,6 +374,14 @@ const LBL = {
 };
 const ACTIONS = { login: 'دخول', logout: 'خروج', register: 'حساب جديد', add: 'إضافة وحدة', edit: 'تعديل وحدة', status: 'تغيير حالة', delete: 'حذف وحدة', appt_add: 'إضافة موعد', appt_done: 'موعد تم', appt_del: 'حذف موعد', user: 'صلاحيات مستخدم', config: 'تعديل القوائم', password: 'تغيير كلمة المرور', support: 'طلب مساعدة' };
 
+// إشعارات موبايل المدير عن طريق تطبيق ntfy (مجاني). المدير يشترك في الاسم ده من التطبيق
+const NTFY_TOPIC = 'mawazen-0c7777b9af15';
+function pushAdmin(title, msg, path) {
+  try {
+    if (!DB || DB.kind !== 'firebase') return;
+    fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify({ topic: NTFY_TOPIC, title: String(title).slice(0, 150), message: String(msg || 'افتح البرنامج للتفاصيل').slice(0, 400), click: location.origin + location.pathname + (path || '#home'), tags: ['house'], priority: 4 }) }).catch(() => { });
+  } catch (e) { }
+}
 const NEW_DISTRICTS = ['الشمالية القديمة', 'الشمالية الجديدة', 'التوسعات', 'الامتداد', 'شمال شرق', 'شمال غرب'];
 function defaultConfig() {
   const ord = ['الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة', 'التاسعة', 'العاشرة'];
@@ -576,7 +584,7 @@ function showConn(t) { const c = $('#conn'); if (!c) return; c.innerHTML = t ? `
 const reported = {};
 function reportError(where, e) {
   const code = (e && (e.code || e.message)) || String(e); const k = where + code; if (reported[k] || !DB || !S.auth) return; reported[k] = 1;
-  DB.add('support', { kind: 'error', name: S.me?.name || '', phone: S.me?.phone || '', username: S.me?.username || unameOf(S.auth.email), message: `${where}: ${code}`, device: device(), version: APP_VERSION, at: Date.now(), status: 'new', uid: S.auth.uid }).catch(() => { });
+  DB.add('support', { kind: 'error', name: S.me?.name || '', phone: S.me?.phone || '', username: S.me?.username || unameOf(S.auth.email), message: `${where}: ${code}`, device: device(), version: APP_VERSION, at: Date.now(), status: 'new', uid: S.auth.uid }).then(() => pushAdmin('⚠️ مشكلة في البرنامج عند ' + (S.me?.name || ''), `${where}: ${code}`, '#settings')).catch(() => { });
 }
 
 async function onAuth(u) {
@@ -678,6 +686,7 @@ async function reconcile() {
 function heartbeat() { if (S.auth && S.me && !document.hidden) DB.update('users', S.auth.uid, { lastSeen: Date.now() }).catch(() => { }); }
 async function log(action, target, details, changes) {
   try { await DB.add('logs', { at: Date.now(), uid: S.auth.uid, name: S.me?.name || unameOf(S.auth.email), action, target: target || '', details: details || '', changes: changes || [], device: device() }); } catch (e) { console.warn('log', e); }
+  if (!isAdmin() && !['login', 'logout', 'support'].includes(action)) pushAdmin(`🔔 ${ACTIONS[action] || action} — ${S.me?.name || ''}${S.me && ROLES[S.me.role] ? ' (' + ROLES[S.me.role] + ')' : ''}`, [target, details].filter(Boolean).join(' — '), action === 'register' ? '#settings' : '#home');
 }
 
 // ================== Router & render ==================
@@ -1224,6 +1233,12 @@ function viewAccount() {
    <p>${S.me.recoveryEmail ? `الإيميل المسجّل: <b class="ltr">${esc(S.me.recoveryEmail)}</b> — لو نسيت كلمة المرور، دوس «نسيت كلمة المرور؟» في شاشة الدخول ويوصلك رابط على الإيميل ده.` : 'ضيف إيميلك الحقيقي (جيميل مثلاً) عشان لو نسيت كلمة المرور تقدر تغيّرها بنفسك.'}</p>
    <div class="inl"><input type="text" id="rec_email" dir="ltr" placeholder="name@gmail.com" value="${esc(S.me.recoveryEmail || '')}"><button class="btn g" onclick="App.setRecovery()">حفظ</button></div>
    <div class="mut">هيوصلك إيميل تأكيد (بص في الـ Spam لو ما لقيتوش). لازم تفتحه وتدوس الرابط عشان يتفعّل.</div></div>
+  ${isAdmin() ? `<div class="card"><h3>🔔 إشعارات الموبايل (للمدير)</h3>
+   <p>هيوصلك إشعار على الموبايل بأي جديد يعمله أي حد غيرك: حساب جديد، وحدة جديدة أو تعديل، وحدة ناشر مستنية موافقتك، موعد، طلب مساعدة، أو مشكلة عند موظف — حتى لو البرنامج مقفول.</p>
+   <ol><li>نزّل تطبيق <b>ntfy</b> المجاني (<a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">أندرويد</a> · <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">آيفون</a>).</li>
+   <li>افتحه ودوس <b>+</b> واكتب اسم الاشتراك ده بالظبط: <b class="ltr" style="font-size:17px">${NTFY_TOPIC}</b> <a class="btn sm" onclick="navigator.clipboard&&navigator.clipboard.writeText('${NTFY_TOPIC}').then(()=>toast('✅ اتنسخ','ok'))">نسخ</a></li>
+   <li>دوس <b>Subscribe</b>، وبعدين جرّب الزرار ده:</li></ol>
+   <a class="btn g" onclick="App.testPush()">📲 ابعت إشعار تجربة</a> <span class="mut">ما تبعتش الاسم ده لحد — اللي معاه يقدر يشوف الإشعارات.</span></div>` : ''}
   <div class="card"><h3>🛟 مساعدة</h3><p>عندك مشكلة في البرنامج؟ ابعتها للمدير وهتوصله فوراً.</p><a class="btn" onclick="App.helpForm()">ابعت مشكلة للمدير</a></div>
   <div class="card"><h3>معلومات الاتصال</h3><div class="kv"><div><span>الاتصال بالسيرفر</span><span>${S.connOk ? '🟢 متصل' : '🔴 مش متصل'}</span></div><div><span>آخر تحديث للبيانات</span><span>${S.lastSync ? fmtDT(S.lastSync) : '—'}</span></div><div><span>عدد الوحدات اللي ظاهرة</span><span>${S.units.length}</span></div><div><span>نسخة البرنامج</span><span class="ltr">${APP_VERSION}</span></div><div><span>الجهاز</span><span>${esc(device())}</span></div></div></div>
   ${'Notification' in window && can('appts') ? `<div class="card"><h3>الإشعارات</h3><p>${Notification.permission === 'granted' ? '✅ الإشعارات شغالة على الجهاز ده' : 'فعّل الإشعارات عشان يظهرلك التذكير حتى لو البرنامج في الخلفية.'}</p>${Notification.permission !== 'granted' ? '<a class="btn" onclick="App.enableNotif()">🔔 تفعيل</a>' : ''}</div>` : ''}`;
@@ -1319,9 +1334,10 @@ const App = {
     $('#h_btn').disabled = true;
     const d = { kind: S.me ? 'help' : 'login', name: name.slice(0, 150), phone: phone.slice(0, 40), username: username.slice(0, 60), message: (msg || 'مش قادر أدخل البرنامج').slice(0, 1500), device: device(), version: APP_VERSION, at: Date.now(), status: 'new' };
     if (S.auth) d.uid = S.auth.uid;
-    try { await DB.add('support', d); App.closeModal(); toast('✅ طلبك وصل للمدير، وهيكلمك قريب', 'ok', '', 7000); } catch (x) { e.textContent = authErr(x); $('#h_btn').disabled = false; }
+    try { await DB.add('support', d); pushAdmin(d.kind === 'login' ? '🔐 حد مش عارف يدخل البرنامج' : '🛟 طلب مساعدة', `${d.name}${d.username ? ' (' + d.username + ')' : ''}: ${d.message}`, '#settings'); App.closeModal(); toast('✅ طلبك وصل للمدير، وهيكلمك قريب', 'ok', '', 7000); } catch (x) { e.textContent = authErr(x); $('#h_btn').disabled = false; }
   },
   openSupport() { S.settingsTab = 'support'; go('settings'); },
+  testPush() { if (DB.kind !== 'firebase') return toast('الإشعارات بتشتغل في النسخة الحقيقية بس', 'bad'); pushAdmin('✅ إشعار تجربة — موازن العقارية', 'لو الرسالة دي وصلتك، الإشعارات شغالة على موبايلك', '#home'); toast('اتبعت — لو مشترك في ntfy هيوصلك خلال ثواني', 'ok'); },
   async resolveSupport(id) {
     const note = await dlg({ title: 'تم حل المشكلة', text: 'اكتب الحل باختصار (اختياري):', input: true, allowEmpty: true, ok: 'حفظ' });
     if (note === null) return;
