@@ -1,13 +1,13 @@
 {
- "name": "MAWAZEN موازن العقارية",
+ "name": "موازن العقارية",
  "short_name": "موازن العقارية",
- "description": "شركة موازن للتطوير والاستثمار والتسويق العقاري والمقاولات — إدارة التسويق والمبيعات",
+ "description": "موازن - براند العقار في مصر",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "dir": "rtl",
  "lang": "ar",
- "background_color": "#14284b",
+ "background_color": "#0a5f73",
  "theme_color": "#14284b",
  "icons": [
   {

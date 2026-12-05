@@ -73,10 +73,20 @@ service cloud.firestore {
       allow delete: if can('delete');
     }
     // صور الوحدات المرفوعة من الجهاز (كل صورة مستند لوحدها، أقل من 1 ميجا)
+    // صور الوحدات المنشورة للعملاء بتتقري بالـ id من غير دخول
     match /units_media/{id} {
-      allow read: if active();
+      allow get: if active() || exists(/databases/$(database)/documents/public_units/$(resource.data.unitId));
+      allow list: if active();
       allow create: if (can('add') || can('edit')) && request.resource.data.data is string && request.resource.data.data.size() < 1000000;
+      allow update: if (can('add') || can('edit')) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['order']);
       allow delete: if can('edit') || can('delete') || (can('add') && resource.data.createdBy == request.auth.uid);
+    }
+    // صفحة العملاء العامة: أي حد يقرا، والمدير بس اللي ينشر أو يشيل
+    match /public_units/{id} {
+      allow read: if true;
+      allow create: if isAdmin();
+      allow update: if isAdmin() || can('edit');
+      allow delete: if isAdmin() || can('delete');
     }
     // عداد الأكواد
     match /counters/{sec} {
