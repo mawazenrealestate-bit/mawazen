@@ -1,6 +1,6 @@
 // ================== MAWAZEN — برنامج الحسابات (نسخة الويب من برنامج الأكسس) ==================
 'use strict';
-const APP_VERSION = '2026.12.04-4';
+const APP_VERSION = '2026.12.08-1';
 const ADMIN_USERNAME = 'khaled';
 const EMAIL_DOMAIN = 'mowazen-accounts.app';
 const CO_NAME = 'شركة موازن للتطوير والاستثمار والتسويق العقاري والمقاولات';
@@ -135,7 +135,7 @@ function seedFromData(data) {
 
 // ================== State ==================
 let DB = null;
-const S = { auth: null, me: null, entries: [], accounts: [], users: [], logs: [], meta: {}, inst: [], pays: [], recs: [], obl: [], pl: {}, subs: {}, view: 'home', arg: null, authTab: 'login', ready: { entries: false, accounts: false, inst: false, obl: false }, draft: null, f: {} };
+const S = { auth: null, me: null, entries: [], accounts: [], users: [], logs: [], meta: {}, inst: [], pays: [], recs: [], obl: [], pl: {}, of: { tx: [], emp: [], docs: [], pay: [], ph: [] }, subs: {}, view: 'home', arg: null, authTab: 'login', ready: { entries: false, accounts: false, inst: false, obl: false, of: false }, draft: null, f: {} };
 const isAdmin = () => S.me && S.me.role === 'admin' && S.me.active;
 const canRead = () => S.me && S.me.active && ['admin', 'accountant', 'viewer'].includes(S.me.role);
 const canAdd = () => S.me && S.me.active && ['admin', 'accountant'].includes(S.me.role);
@@ -189,7 +189,7 @@ async function checkVersion() {
 }
 function unsubAll() { Object.values(S.subs).forEach(u => { try { u(); } catch (e) { } }); S.subs = {}; }
 async function onAuth(u) {
-  unsubAll(); S.auth = u; S.me = null; S.entries = []; S.accounts = []; S.inst = []; S.pays = []; S.recs = []; S.obl = []; S.pl = {}; S.ready.inst = false; S.ready.obl = false; S.alerted = false; cacheKey = '';
+  unsubAll(); S.auth = u; S.me = null; S.entries = []; S.accounts = []; S.inst = []; S.pays = []; S.recs = []; S.obl = []; S.pl = {}; S.of = { tx: [], emp: [], docs: [], pay: [], ph: [] }; S.ready.of = false; S.ready.inst = false; S.ready.obl = false; S.alerted = false; cacheKey = '';
   if (!u) { renderAuth(); return; }
   $('#app').innerHTML = `<div class="auth"><div class="card" style="text-align:center"><img src="${LOGO}" style="width:80px"><p>جاري التحميل…</p></div></div>`;
   try {
@@ -212,7 +212,7 @@ async function createProfile(u, extra) {
   return me;
 }
 function subscribe() {
-  ['entries', 'accounts', 'users', 'logs', 'meta', 'inst', 'pays', 'recs', 'obl', 'pl'].forEach(k => { if (S.subs[k]) { S.subs[k](); delete S.subs[k]; } });
+  ['entries', 'accounts', 'users', 'logs', 'meta', 'inst', 'pays', 'recs', 'obl', 'pl', 'oftx', 'ofemp', 'ofdocs', 'ofpay', 'ofph'].forEach(k => { if (S.subs[k]) { S.subs[k](); delete S.subs[k]; } });
   if (!canRead()) return;
   const err = e => toast(authErr(e), 'bad');
   S.subs.entries = DB.listen('entries', a => { S.entries = a; S.ready.entries = true; refresh(); }, err);
@@ -222,6 +222,14 @@ function subscribe() {
   S.subs.pays = DB.listen('instPayments', a => { S.pays = a; refresh(); }, err);
   S.subs.recs = DB.listen('receipts', a => { S.recs = a; refresh(); }, err);
   S.subs.obl = DB.listen('obligations', a => { S.obl = a; S.ready.obl = true; refresh(); }, err);
+  if (isAdmin()) { // حساب المكتب — للمدير بس
+    const got = new Set(); const ok = k => { got.add(k); if (got.size >= 5 && !S.ready.of) { S.ready.of = true; } refresh(); };
+    S.subs.oftx = DB.listen('office_tx', a => { S.of.tx = a; ok('tx'); }, err);
+    S.subs.ofemp = DB.listen('office_emp', a => { S.of.emp = a; ok('emp'); }, err);
+    S.subs.ofdocs = DB.listen('office_docs', a => { S.of.docs = a; ok('docs'); }, err);
+    S.subs.ofpay = DB.listen('office_pay', a => { S.of.pay = a; ok('pay'); }, err);
+    S.subs.ofph = DB.listen('office_ph', a => { S.of.ph = a; ok('ph'); }, err);
+  }
   if (isAdmin()) S.subs.pl = DB.listen('plotsdb', a => { const o = {}; a.forEach(x => o[x.id] = x); S.pl = o; refresh(); }, err);
   if (isAdmin()) {
     S.subs.users = DB.listen('users', a => { S.users = a; refresh(); }, err);
@@ -261,7 +269,7 @@ function renderAuth() {
 // ================== Routing / layout (نفس ترتيب وأسماء برنامج الأكسس) ==================
 function route() { const h = (location.hash || '#home').slice(1).split('/'); S.view = h[0] || 'home'; S.arg = h.slice(1).join('/') || null; if (S.view === 'entry') S.draft = null; if (S.view === 'accounts') S.accCur = S.arg || null; render(); window.scrollTo(0, 0); }
 let rT = null; function refresh() { clearTimeout(rT); rT = setTimeout(() => { if (S.view === 'entry' && S.draft && S.draft.dirty) return renderTotalsOnly(); if (S.view === 'accounts' && S.accDirty) return; render(); }, 60); }
-const TITLES = { home: 'الشاشة الرئيسية', entry: 'تسجيل قيد', journal: 'اليومية', search: 'بحث', accounts: 'الحسابات', statement: 'كشف حساب', detail: 'كشف حساب تفصيلى', trial: 'ميزان مراجعة', backup: 'نسخة احتياطية', users: 'المستخدمين', log: 'سجل العمليات', me: 'حسابي', inst: 'الأقساط وكشف حساب العملاء', receipt: 'سند قبض', reports: 'التقارير', rpt: 'تقرير', oblig: 'الالتزامات اللي علينا', classify: 'تصنيف الحسابات الفرعية', plots: 'قطع الشراكة', plot: 'قطعة', plotp: 'كشف حساب شريك — قطع الشراكة' };
+const TITLES = { home: 'الشاشة الرئيسية', entry: 'تسجيل قيد', journal: 'اليومية', search: 'بحث', accounts: 'الحسابات', statement: 'كشف حساب', detail: 'كشف حساب تفصيلى', trial: 'ميزان مراجعة', backup: 'نسخة احتياطية', users: 'المستخدمين', log: 'سجل العمليات', me: 'حسابي', inst: 'الأقساط وكشف حساب العملاء', receipt: 'سند قبض', reports: 'التقارير', rpt: 'تقرير', oblig: 'الالتزامات اللي علينا', classify: 'تصنيف الحسابات الفرعية', plots: 'قطع الشراكة', plot: 'قطعة', plotp: 'كشف حساب شريك — قطع الشراكة', office: 'خزنة المكتب', ofemp: 'الموظفين', ofpay: 'المرتبات', ofph: 'دليل التليفون', ofrpt: 'كشف خزنة المكتب', ofsearch: 'بحث — حساب المكتب' };
 function closeDrawer() { }
 function openDrawer() { location.hash = 'home'; }
 function shell(body) {
@@ -279,9 +287,9 @@ function render() {
   if (!S.auth) return renderAuth();
   if (!S.me) return;
   if (S.me.role === 'pending' || !S.me.active) { $('#app').innerHTML = `<div class="auth"><div class="orb a"></div><div class="orb b"></div><div class="card" style="text-align:center"><img src="${LOGO}" style="width:90px"><h2>أهلاً ${esc(S.me.name)}</h2><p style="line-height:1.9">حسابك اتعمل باسم المستخدم <b class="ltr">${esc(S.me.username)}</b>.<br>${S.me.active ? 'مستني المدير يوافق ويحدد صلاحيتك. أول ما يوافق هتلاقي البرنامج اتفتح لوحده.' : 'الحساب ده موقوف. كلّم مدير البرنامج.'}</p><button class="btn w" onclick="App.logout()">خروج</button></div></div>`; return; }
-  const V = { home: vHome, entry: vEntry, journal: vJournal, search: vSearch, accounts: vAccounts, statement: () => vStatement(false), detail: () => vStatement(true), trial: vTrial, backup: vBackup, users: vUsers, log: vLog, me: vMe, inst: vInst, receipt: vReceipt, reports: vReports, rpt: vRpt, oblig: vOblig, classify: vClassify, plots: vPlots, plot: vPlot, plotp: vPlotPartner }[S.view] || vHome;
-  if ((['backup', 'users', 'log'].includes(S.view) && !isAdmin())) { location.hash = 'home'; return; }
-  const loading = (!(S.ready.entries && S.ready.accounts) && !['me', 'users', 'log'].includes(S.view)) || (['inst', 'receipt', 'rpt', 'oblig', 'reports'].includes(S.view) && !(S.ready.inst && S.ready.obl));
+  const V = { home: vHome, entry: vEntry, journal: vJournal, search: vSearch, accounts: vAccounts, statement: () => vStatement(false), detail: () => vStatement(true), trial: vTrial, backup: vBackup, users: vUsers, log: vLog, me: vMe, inst: vInst, receipt: vReceipt, reports: vReports, rpt: vRpt, oblig: vOblig, classify: vClassify, plots: vPlots, plot: vPlot, plotp: vPlotPartner, office: vOffice, ofemp: vOfEmp, ofpay: vOfPay, ofph: vOfPh, ofrpt: vOfRpt, ofsearch: vOfSearch }[S.view] || vHome;
+  if ((['backup', 'users', 'log', 'office', 'ofemp', 'ofpay', 'ofph', 'ofrpt', 'ofsearch'].includes(S.view) && !isAdmin())) { location.hash = 'home'; return; }
+  const loading = (!(S.ready.entries && S.ready.accounts) && !['me', 'users', 'log', 'office', 'ofemp', 'ofpay', 'ofph', 'ofrpt', 'ofsearch'].includes(S.view)) || (['inst', 'receipt', 'rpt', 'oblig', 'reports'].includes(S.view) && !(S.ready.inst && S.ready.obl));
   $('#app').innerHTML = shell(loading ? '<div class="empty"><div class="big">⏳</div>جاري تحميل البيانات…</div>' : V());
   if (S.view === 'entry' && !loading) renderTotalsOnly();
 }
@@ -294,7 +302,7 @@ function vHome() {
   const dueN = dueList().length; setTimeout(instAlert, 300);
   const side = [
     { n: `الأقساط${dueN ? ` <span class="badge">${dueN}</span>` : ''}`, k: 'inst' }, { n: 'سند قبض', k: 'receipt' },
-    { n: 'نسخة احتياطية', k: 'backup', admin: true }, { n: 'التقارير', k: 'reports' }, { n: 'قطع الشراكة', k: 'plots', admin: true }
+    { n: 'نسخة احتياطية', k: 'backup', admin: true }, { n: 'التقارير', k: 'reports' }, { n: 'قطع الشراكة', k: 'plots', admin: true }, { n: '💰 خزنة المكتب والموظفين', k: 'office', admin: true }
   ].filter(b => !b.admin || isAdmin());
   const bottom = [{ n: 'اليومية', k: 'journal', i: '📒' }, { n: 'الحسابات', k: 'accounts', i: '🗂️' }, { n: 'كشف حساب', k: 'statement', i: '📄' }, { n: 'بحث', k: 'search', i: '🔎' }, canAdd() ? { n: 'التسجيل اليومي', k: 'entry', i: '✍️', main: true } : null].filter(Boolean);
   return `<div class="splash">
@@ -325,7 +333,7 @@ function vEntry() {
     <div class="fcol">
      <label class="fl big"><span>رقم القيد</span><input value="${dr.id ? dr.qn : dr.nextHint}" disabled class="qnin"></label>
      <label class="fl"><span>التاريخ</span><input type="date" value="${esc(dr.date)}" ${dis} onchange="App.dset('date',this.value)"></label>
-     <label class="fl"><span>طريقة الدفع</span><input list="payL" value="${esc(dr.pay)}" ${dis} oninput="App.dset('pay',this.value)"><datalist id="payL">${PAYS.map(p => `<option>${p}</option>`).join('')}</datalist></label>
+     <label class="fl"><span>طريقة الدفع</span><select ${dis} onchange="App.dset('pay',this.value)"><option value=""></option>${OF_PAYS.map(p => `<option ${p === dr.pay ? 'selected' : ''}>${p}</option>`).join('')}${dr.pay && !OF_PAYS.includes(dr.pay) ? `<option selected>${esc(dr.pay)}</option>` : ''}</select></label>
     </div>
     <label class="fl memo"><span>بيان</span><textarea ${dis} oninput="App.dset('memo',this.value)" placeholder="بيان القيد">${esc(dr.memo)}</textarea></label>
     <div class="tots" id="totbar"></div>
@@ -481,7 +489,7 @@ function vUsers() {
    ${list.map(u => { const self = S.auth && u.id === S.auth.uid; return `<tr><td class="nw"><b>${esc(u.name)}</b>${self ? ' <span class="pill">أنت</span>' : ''}</td><td class="ltr nw">${esc(u.username)}</td><td><select style="width:auto" ${self ? 'disabled' : ''} onchange="App.setRole('${u.id}',this.value)">${Object.entries(ROLES).map(([k, n]) => `<option value="${k}" ${u.role === k ? 'selected' : ''}>${n}</option>`).join('')}</select></td><td>${self ? '<span class="pill em">شغال</span>' : `<a class="btn sm ${u.active ? 'w' : 'd'}" onclick="App.toggleActive('${u.id}')">${u.active ? 'شغال — إيقاف' : 'موقوف — تشغيل'}</a>`}</td><td class="nw mut">${u.lastLogin ? fmtDT(u.lastLogin) : ''}</td></tr>`; }).join('')}
    </tbody></table></div>`;
 }
-const ACT = { login: 'دخول', register: 'حساب جديد', entry_add: 'قيد جديد', entry_edit: 'تعديل قيد', entry_void: 'إلغاء قيد', entry_restore: 'رجوع قيد', acc_add: 'حساب جديد', acc_edit: 'تعديل حساب', user: 'صلاحيات', backup: 'نسخة احتياطية', import: 'استيراد', inst_pay: 'دفعة قسط', receipt_add: 'سند قبض', receipt_void: 'إلغاء سند', pay_void: 'إلغاء دفعة', plan_add: 'خطة أقساط', inst_edit: 'تعديل قسط', obl_add: 'التزام جديد', obl_done: 'التزام اتدفع', obl_edit: 'تعديل التزام', obl_void: 'إلغاء التزام', acc_cls: 'تصنيف حساب', pl_import: 'نقل قطع الشراكة' };
+const ACT = { of_tx_add: 'خزنة المكتب: حركة جديدة', of_tx_edit: 'خزنة المكتب: تعديل', of_tx_void: 'خزنة المكتب: إلغاء', of_emp: 'موظفين', of_doc: 'مستند موظف', of_pay: 'صرف مرتب', of_import: 'نقل بيانات الإكسل', login: 'دخول', register: 'حساب جديد', entry_add: 'قيد جديد', entry_edit: 'تعديل قيد', entry_void: 'إلغاء قيد', entry_restore: 'رجوع قيد', acc_add: 'حساب جديد', acc_edit: 'تعديل حساب', user: 'صلاحيات', backup: 'نسخة احتياطية', import: 'استيراد', inst_pay: 'دفعة قسط', receipt_add: 'سند قبض', receipt_void: 'إلغاء سند', pay_void: 'إلغاء دفعة', plan_add: 'خطة أقساط', inst_edit: 'تعديل قسط', obl_add: 'التزام جديد', obl_done: 'التزام اتدفع', obl_edit: 'تعديل التزام', obl_void: 'إلغاء التزام', acc_cls: 'تصنيف حساب', pl_import: 'نقل قطع الشراكة' };
 function vLog() {
   return `<div class="tw"><table class="t"><thead><tr><th>الوقت</th><th>المستخدم</th><th>العملية</th><th>التفاصيل</th></tr></thead><tbody>
   ${[...S.logs].sort((a, b) => b.at - a.at).map(l => `<tr><td class="nw">${fmtDT(l.at)}</td><td class="nw">${esc(l.name)}</td><td class="nw"><span class="pill em">${ACT[l.action] || esc(l.action)}</span></td><td class="wrap">${esc(l.details)}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">لسه مفيش</td></tr>'}</tbody></table></div>`;
@@ -924,6 +932,192 @@ function vPlotPartner() {
 }
 
 async function hardReload() { try { await Promise.all(['./', 'index.html', 'app.js', 'manifest.webmanifest'].map(u => fetch(u, { cache: 'reload' }))); } catch (e) { } location.reload(); }
+// ================== المرحلة الخامسة: حساب المكتب (للمدير بس) — خزنة المكتب، الموظفين، المرتبات، دليل التليفون ==================
+// منفصل تمامًا عن القيود والحسابات والقطع: مجموعات Firestore خاصة بيه (office_*) ومحدش يشوفها غير المدير.
+const OF_IN = ['عمولة', 'إيراد'];
+const OF_OUT = ['مصروف', 'مرتب', 'سلفة'];
+const OF_PAYS = ['كاش', 'تحويل بنكي', 'انستاباي', 'فودافون كاش', 'شيك'];
+const OF_PHCATS = ['عميل', 'مالك', 'شريك', 'مقاول', 'مورد', 'موظف', 'سمسار', 'جهة حكومية', 'أخرى'];
+const OF_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+const ofYm = iso => (iso || '').slice(0, 7);
+const ofYmName = ym => { if (!ym) return ''; const [y, m] = ym.split('-'); return OF_MONTHS[+m - 1] + ' ' + y; };
+const ofDaysIn = ym => { const [y, m] = ym.split('-').map(Number); return new Date(y, m, 0).getDate(); };
+const ofAddYm = (ym, k) => { let [y, m] = ym.split('-').map(Number); m += k; while (m > 12) { m -= 12; y++; } while (m < 1) { m += 12; y--; } return y + '-' + String(m).padStart(2, '0'); };
+const ofMoney = v => fmt(Math.round(+v || 0));
+const ofTxA = () => S.of.tx.filter(x => !isVoid(x));
+const ofSafe = x => x.safe !== false; // false = اتدفعت/دخلت برّه خزنة المكتب
+const ofSign = x => (x.kind === 'in' ? 1 : -1) * (+x.amount || 0);
+const ofEmpName = id => { const e = S.of.emp.find(x => x.id === id); return e ? e.name : ''; };
+const ofActiveEmps = () => S.of.emp.filter(e => !isVoid(e)).sort((a, b) => (a.status === 'left') - (b.status === 'left') || (a.hireDate || '').localeCompare(b.hireDate || ''));
+const ofCatPill = x => `<span class="pill ${({ 'عمولة': 'gd', 'إيراد': 'em', 'مصروف': 'rd', 'مرتب': 'vi', 'سلفة': 'am' })[x.cat] || ''}">${esc(x.cat)}</span>`;
+function OFC() {
+  const a = ofTxA(); let bal = 0, tin = 0, tout = 0, outside = 0;
+  a.forEach(x => { if (ofSafe(x)) { bal += ofSign(x); if (x.kind === 'in') tin += +x.amount || 0; else tout += +x.amount || 0; } else outside += +x.amount || 0; });
+  const ym = ofYm(todayISO()); const m = a.filter(x => ofYm(x.date) === ym);
+  return { bal, tin, tout, outside, min: m.filter(x => x.kind === 'in').reduce((s, x) => s + (+x.amount || 0), 0), mout: m.filter(x => x.kind === 'out').reduce((s, x) => s + (+x.amount || 0), 0) };
+}
+// السلف: الرصيد = اللي اتصرف سلفة − اللي اتخصم في مرتبات اتصرفت
+function ofAdvOf(empId) {
+  const advs = ofTxA().filter(x => x.cat === 'سلفة' && x.empId === empId).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  const taken = advs.reduce((s, x) => s + (+x.amount || 0), 0);
+  const back = S.of.pay.filter(p => p.empId === empId && p.paid && !isVoid(p)).reduce((s, p) => s + (+p.adv || 0), 0);
+  return { advs, taken, back, rem: Math.max(0, taken - back) };
+}
+function ofAdvSuggest(empId, ym) {
+  const A = ofAdvOf(empId); if (A.rem <= 0) return 0;
+  const end = ym + '-31'; let per = 0;
+  A.advs.forEach(x => { if ((x.date || '') <= end) per += (+x.amount || 0) / Math.max(1, +x.months || 1); });
+  return Math.round(Math.min(A.rem, per || A.rem));
+}
+// حساب المرتب: أجر اليوم = المرتب ÷ 30 (زي شيت الإكسل)
+function ofPayRow(emp, ym) {
+  const p = S.of.pay.find(x => x.id === ym + '_' + emp.id && !isVoid(x)) || {};
+  const salary = p.salary != null ? +p.salary : (+emp.salary || 0);
+  const absent = +p.absent || 0, add = +p.add || 0, ded = +p.ded || 0;
+  const adv = p.adv != null ? +p.adv : ofAdvSuggest(emp.id, ym);
+  const daily = salary / 30, absAmt = Math.round(absent * daily);
+  const net = Math.round(salary + add - absAmt - ded - adv);
+  return { p, emp, ym, salary, absent, add, ded, adv, daily, absAmt, net, paid: !!p.paid, addNote: p.addNote || '', dedNote: p.dedNote || '' };
+}
+const ofEmpsForMonth = ym => ofActiveEmps().filter(e => (!e.hireDate || e.hireDate <= ym + '-31') && (e.status !== 'left' || !e.leftDate || e.leftDate >= ym + '-01'));
+const ofAvatar = (e, cls = '') => e && e.photo ? `<img class="ofav ${cls}" src="${e.photo}" alt="">` : `<span class="ofav ${cls} ini">${esc(((e && e.name) || '?').trim().slice(0, 1))}</span>`;
+
+function ofTabs(cur) {
+  const t = [['office', '💰', 'الخزنة'], ['ofemp', '👥', 'الموظفين'], ['ofpay', '🧾', 'المرتبات'], ['ofph', '📇', 'دليل التليفون'], ['ofrpt', '📊', 'كشف شهري']];
+  return `<div class="oftabs noprint">${t.map(([k, i, n]) => `<a class="${cur === k ? 'on' : ''}" href="#${k}"><i>${i}</i>${n}</a>`).join('')}
+   <label class="ofsearch"><i>🔎</i><input id="ofQ" placeholder="بحث في الخزنة والموظفين والتليفونات…" value="${esc(F('ofQ', ''))}" onkeydown="if(event.key==='Enter'){App.setF('ofQ',this.value);location.hash='ofsearch'}"></label></div>`;
+}
+function ofEmptyGate() {
+  if (!S.ready.of) return '<div class="empty"><div class="big">⏳</div>جاري تحميل حساب المكتب…</div>';
+  return '';
+}
+
+// ---------- الخزنة ----------
+function vOffice() {
+  const g = ofEmptyGate(); if (g) return ofTabs('office') + g;
+  const c = OFC(); const fk = F('ofK', ''), fm = F('ofM', ''), q = norm(F('ofQ2', ''));
+  let list = ofTxA().filter(x => (!fk || (fk === 'in' ? x.kind === 'in' : fk === 'out' ? x.kind === 'out' : x.cat === fk)) && (!fm || ofYm(x.date) === fm) && (!q || norm([x.memo, x.notes, x.person, ofEmpName(x.empId)].join(' ')).includes(q)));
+  list = list.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
+  const months = [...new Set(ofTxA().map(x => ofYm(x.date)).filter(Boolean))].sort().reverse();
+  const tin = list.filter(x => x.kind === 'in').reduce((s, x) => s + (+x.amount || 0), 0), tout = list.filter(x => x.kind === 'out').reduce((s, x) => s + (+x.amount || 0), 0);
+  const chips = [['', 'الكل'], ['in', 'فلوس داخلة'], ['out', 'فلوس خارجة'], ...OF_IN.map(x => [x, x]), ...OF_OUT.map(x => [x, x])];
+  return ofTabs('office') + `
+  <div class="ofhero">
+   <div class="ofbal"><small>رصيد خزنة المكتب</small><b class="num ${c.bal < 0 ? 'neg' : ''}">${ofMoney(c.bal)}</b><span>جنيه</span></div>
+   <div class="ofkpis">
+    <div><small>دخل الخزنة (كله)</small><b class="num">${ofMoney(c.tin)}</b></div>
+    <div><small>خرج من الخزنة (كله)</small><b class="num">${ofMoney(c.tout)}</b></div>
+    <div><small>داخل الشهر ده</small><b class="num">${ofMoney(c.min)}</b></div>
+    <div><small>خارج الشهر ده</small><b class="num">${ofMoney(c.mout)}</b></div>
+   </div>
+   <div class="ofacts"><a class="ofbig in" onclick="App.ofTx('in')"><i>＋</i><span><b>فلوس داخلة</b><small>عمولة أو إيراد</small></span></a><a class="ofbig out" onclick="App.ofTx('out')"><i>−</i><span><b>فلوس خارجة</b><small>مصروف · مرتب · سلفة</small></span></a></div>
+  </div>
+  <div class="card ofcard">
+   <div class="ofbar"><div class="chips">${chips.map(([k, n]) => `<a class="chip ${fk === k ? 'on' : ''}" onclick="App.setF('ofK','${k}')">${n}</a>`).join('')}</div>
+    <div class="ofbar2"><select onchange="App.setF('ofM',this.value)"><option value="">كل الشهور</option>${months.map(m => `<option value="${m}" ${m === fm ? 'selected' : ''}>${ofYmName(m)}</option>`).join('')}</select>
+    <input placeholder="بحث في البيان…" value="${esc(F('ofQ2', ''))}" onchange="App.setF('ofQ2',this.value)"></div></div>
+   <div class="oftot"><span>داخل <b class="num pos">${ofMoney(tin)}</b></span><span>خارج <b class="num neg">${ofMoney(tout)}</b></span><span>${list.length} حركة</span></div>
+   ${list.length ? `<div class="tw oftw"><table class="t oft"><thead><tr><th>التاريخ</th><th>النوع</th><th>البيان</th><th>الموظف / المسوّق</th><th>طريقة الدفع</th><th class="n">داخل</th><th class="n">خارج</th><th>ملاحظات</th><th></th></tr></thead><tbody>
+    ${list.map(x => `<tr class="${ofSafe(x) ? '' : 'ofout'}"><td class="nw">${x.date ? fmtDate(x.date) : '<span class="pill rd">من غير تاريخ</span>'}</td><td>${ofCatPill(x)}</td><td class="ofmemo">${esc(x.memo)}${ofSafe(x) ? '' : ' <span class="pill">برّه الخزنة</span>'}</td><td class="nw">${esc(x.empId ? ofEmpName(x.empId) : (x.person || ''))}</td><td class="nw">${esc(x.pay || '')}</td><td class="n num pos">${x.kind === 'in' ? ofMoney(x.amount) : ''}</td><td class="n num neg">${x.kind === 'out' ? ofMoney(x.amount) : ''}</td><td class="ofnotes">${esc(x.notes || '')}</td><td class="nw"><a class="btn sm w" onclick="App.ofTx('${x.kind}','${x.id}')">✏️</a></td></tr>`).join('')}
+   </tbody></table></div>
+   <div class="ofcards">${list.map(x => `<div class="ofc ${x.kind}" onclick="App.ofTx('${x.kind}','${x.id}')"><div class="t1"><span>${ofCatPill(x)} ${x.date ? fmtDate(x.date) : '<span class="pill rd">من غير تاريخ</span>'}</span><b class="num">${x.kind === 'in' ? '+' : '−'}${ofMoney(x.amount)}</b></div><div class="t2">${esc(x.memo)}</div>${x.empId || x.person || x.notes || !ofSafe(x) ? `<div class="t3">${esc(x.empId ? ofEmpName(x.empId) : (x.person || ''))}${x.notes ? ' · ' + esc(x.notes) : ''}${ofSafe(x) ? '' : ' · برّه الخزنة'}</div>` : ''}</div>`).join('')}</div>`
+    : '<div class="empty"><div class="big">📭</div>مفيش حركات</div>'}
+  </div>`;
+}
+
+// ---------- الموظفين ----------
+function vOfEmp() {
+  const g = ofEmptyGate(); if (g) return ofTabs('ofemp') + g;
+  if (S.arg) return vOfEmpOne(S.arg);
+  const emps = ofActiveEmps();
+  return ofTabs('ofemp') + `<div class="ofhead"><h2>الموظفين <span class="mut">(${emps.filter(e => e.status !== 'left').length} على رأس العمل)</span></h2><a class="btn p" onclick="App.ofEmp()">＋ موظف جديد</a></div>
+  ${emps.length ? `<div class="ofemps">${emps.map(e => { const A = ofAdvOf(e.id); return `<a class="ofemp ${e.status === 'left' ? 'left' : ''}" href="#ofemp/${e.id}">${ofAvatar(e)}<div><b>${esc(e.name)}</b><small>${esc(e.job || '')}${e.status === 'left' ? ' · ساب الشغل' : ''}</small><div class="ofmeta"><span>المرتب <b class="num">${ofMoney(e.salary)}</b></span><span>من ${fmtDate(e.hireDate)}</span>${A.rem ? `<span class="pill am">سلفة ${ofMoney(A.rem)}</span>` : ''}</div></div></a>`; }).join('')}</div>`
+    : '<div class="card"><div class="empty"><div class="big">👥</div>لسه مفيش موظفين. دوس «موظف جديد».</div></div>'}`;
+}
+function vOfEmpOne(id) {
+  const e = S.of.emp.find(x => x.id === id); if (!e) return ofTabs('ofemp') + '<div class="empty">الموظف ده مش موجود</div>';
+  const A = ofAdvOf(id); const docs = S.of.docs.filter(d => d.empId === id && !isVoid(d));
+  const pays = S.of.pay.filter(p => p.empId === id && p.paid && !isVoid(p)).sort((a, b) => b.ym.localeCompare(a.ym));
+  return ofTabs('ofemp') + `<div class="ofprof">
+  <div class="card ofpcard">${ofAvatar(e, 'xl')}<h2>${esc(e.name)}</h2><div class="mut">${esc(e.job || '')}</div>${e.status === 'left' ? '<span class="pill rd">ساب الشغل ' + fmtDate(e.leftDate) + '</span>' : '<span class="pill em">على رأس العمل</span>'}
+   <div class="ofpbtns"><a class="btn p" onclick="App.ofEmp('${id}')">✏️ تعديل البيانات</a><a class="btn g" onclick="App.ofAdv('${id}')">💵 سلفة</a>${e.phone ? `<a class="btn w" href="tel:${esc(e.phone.split(/[\s,/]+/)[0])}">📞 اتصال</a>` : ''}</div></div>
+  <div class="card"><h2><span class="dot"></span>البيانات</h2><div class="kv ofkv">
+   <span>تاريخ التعيين</span><b>${fmtDate(e.hireDate)}</b><span>المرتب الشهري</span><b class="num">${ofMoney(e.salary)} جنيه</b><span>أجر اليوم</span><b class="num">${fmt(r2((+e.salary || 0) / 30))}</b>
+   <span>الرقم القومي</span><b class="ltr">${esc(e.nid || '')}</b><span>التليفون</span><b class="ltr">${esc(e.phone || '')}</b><span>العنوان</span><b>${esc(e.address || '')}</b><span>المؤهل</span><b>${esc(e.qual || '')}</b><span>تاريخ الميلاد</span><b>${fmtDate(e.birth)}</b><span>ملاحظات</span><b>${esc(e.notes || '')}</b></div></div>
+  <div class="card"><h2><span class="dot" style="background:var(--gold)"></span>المستندات</h2>
+   <div class="ofdocs">${docs.map(d => `<div class="ofdoc"><img src="${d.img}" onclick="App.ofDocView('${d.id}')"><span>${esc(d.title || '')}</span></div>`).join('')}
+   <label class="ofdoc add"><input type="file" accept="image/*" hidden onchange="App.ofDocAdd('${id}',this.files[0])"><i>＋</i><span>ضيف صورة مستند</span></label></div></div>
+  <div class="card"><h2><span class="dot" style="background:var(--c3)"></span>السلف</h2>
+   <div class="oftot"><span>اتصرف <b class="num">${ofMoney(A.taken)}</b></span><span>اتخصم <b class="num">${ofMoney(A.back)}</b></span><span>الباقي عليه <b class="num neg">${ofMoney(A.rem)}</b></span></div>
+   ${A.advs.length ? `<div class="tw"><table class="t"><thead><tr><th>التاريخ</th><th class="n">المبلغ</th><th>تتخصم على</th><th>ملاحظات</th></tr></thead><tbody>${A.advs.map(x => `<tr><td class="nw">${fmtDate(x.date)}</td><td class="n num">${ofMoney(x.amount)}</td><td class="nw">${+x.months > 1 ? x.months + ' شهور' : 'أول مرتب'}</td><td>${esc(x.notes || '')}</td></tr>`).join('')}</tbody></table></div>` : '<div class="mut">مفيش سلف</div>'}</div>
+  <div class="card"><h2><span class="dot" style="background:var(--c5)"></span>المرتبات اللي اتصرفت</h2>
+   ${pays.length ? `<div class="tw"><table class="t"><thead><tr><th>الشهر</th><th class="n">المرتب</th><th class="n">غياب</th><th class="n">خصومات</th><th class="n">سلفة</th><th class="n">إضافات</th><th class="n">الصافي</th></tr></thead><tbody>${pays.map(p => `<tr><td class="nw">${ofYmName(p.ym)}</td><td class="n num">${ofMoney(p.salary)}</td><td class="n num">${p.absent ? p.absent + ' يوم = ' + ofMoney(p.absAmt) : ''}</td><td class="n num">${nf0(p.ded)}</td><td class="n num">${nf0(p.adv)}</td><td class="n num">${nf0(p.add)}</td><td class="n num"><b>${ofMoney(p.net)}</b></td></tr>`).join('')}</tbody></table></div>` : '<div class="mut">لسه مفيش مرتبات اتصرفت من البرنامج</div>'}</div>
+  </div>`;
+}
+
+// ---------- المرتبات ----------
+function vOfPay() {
+  const g = ofEmptyGate(); if (g) return ofTabs('ofpay') + g;
+  const ym = F('ofPayYm', ofYm(todayISO())); const emps = ofEmpsForMonth(ym); const rows = emps.map(e => ofPayRow(e, ym));
+  const tot = k => rows.reduce((s, r) => s + (+r[k] || 0), 0);
+  return ofTabs('ofpay') + `<div class="ofhead"><h2>مرتبات ${ofYmName(ym)} <span class="mut">(${ofDaysIn(ym)} يوم — أجر اليوم = المرتب ÷ 30)</span></h2>
+   <div class="row"><a class="btn w sm" onclick="App.setF('ofPayYm','${ofAddYm(ym, -1)}')">→ الشهر اللي فات</a><input type="month" value="${ym}" onchange="App.setF('ofPayYm',this.value)" style="width:auto"><a class="btn w sm" onclick="App.setF('ofPayYm','${ofAddYm(ym, 1)}')">الشهر الجاي ←</a><a class="btn w sm noprint" onclick="window.print()">🖨️ طباعة</a></div></div>
+  ${rows.length ? `<div class="card"><div class="tw"><table class="t ofpay"><thead><tr><th>الموظف</th><th class="n">المرتب</th><th class="n">أيام الغياب</th><th class="n">خصم الغياب</th><th class="n">خصومات</th><th class="n">قسط السلفة</th><th class="n">إضافات / عمولة</th><th class="n">الصافي</th><th></th></tr></thead><tbody>
+   ${rows.map(r => `<tr><td class="nw"><div class="ofwho">${ofAvatar(r.emp, 'sm')}<b>${esc(r.emp.name)}</b></div></td><td class="n num">${ofMoney(r.salary)}</td><td class="n num">${r.absent || ''}</td><td class="n num neg">${nf0(r.absAmt)}</td><td class="n num neg" title="${esc(r.dedNote)}">${nf0(r.ded)}</td><td class="n num neg">${nf0(r.adv)}</td><td class="n num pos" title="${esc(r.addNote)}">${nf0(r.add)}</td><td class="n num"><b>${ofMoney(r.net)}</b></td><td class="nw noprint">${r.paid ? '<span class="pill em">✓ اتصرف</span>' : `<a class="btn sm w" onclick="App.ofPayEdit('${r.emp.id}','${ym}')">✏️ تعديل</a> <a class="btn sm p" onclick="App.ofPayDo('${r.emp.id}','${ym}')">💵 صرف</a>`}</td></tr>`).join('')}
+   <tr class="tot"><td>الإجمالي</td><td class="n num">${ofMoney(tot('salary'))}</td><td class="n num">${tot('absent') || ''}</td><td class="n num">${nf0(tot('absAmt'))}</td><td class="n num">${nf0(tot('ded'))}</td><td class="n num">${nf0(tot('adv'))}</td><td class="n num">${nf0(tot('add'))}</td><td class="n num"><b>${ofMoney(tot('net'))}</b></td><td class="noprint"></td></tr>
+  </tbody></table></div><p class="mut sm noprint" style="margin:10px 2px 0">«صرف» بيطلّع صافي المرتب من خزنة المكتب، ويخصم قسط السلفة من رصيد سلف الموظف.</p></div>`
+    : '<div class="card"><div class="empty"><div class="big">🧾</div>مفيش موظفين في الشهر ده</div></div>'}`;
+}
+
+// ---------- دليل التليفون ----------
+function vOfPh() {
+  const g = ofEmptyGate(); if (g) return ofTabs('ofph') + g;
+  const q = norm(F('ofPhQ', '')), fc = F('ofPhC', '');
+  const list = S.of.ph.filter(p => !isVoid(p) && (!fc || p.cat === fc) && (!q || norm([p.name, p.phone, p.phone2, p.notes, p.cat].join(' ')).includes(q) || String(p.phone || '').replace(/\D/g, '').includes(q.replace(/\D/g, '') || '#'))).sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ar'));
+  const wa = p => { let d = String(p || '').replace(/\D/g, ''); if (d.startsWith('0')) d = '2' + d; return d; };
+  return ofTabs('ofph') + `<div class="ofhead"><h2>دليل التليفون <span class="mut">(${S.of.ph.filter(p => !isVoid(p)).length} رقم)</span></h2><a class="btn p" onclick="App.ofPh()">＋ رقم جديد</a></div>
+  <div class="card"><div class="ofbar"><input class="grow" placeholder="ابحث بالاسم أو الرقم…" value="${esc(F('ofPhQ', ''))}" oninput="App.setF('ofPhQ',this.value,1)"><div class="chips"><a class="chip ${!fc ? 'on' : ''}" onclick="App.setF('ofPhC','')">الكل</a>${OF_PHCATS.map(c => `<a class="chip ${fc === c ? 'on' : ''}" onclick="App.setF('ofPhC','${c}')">${c}</a>`).join('')}</div></div>
+  ${list.length ? `<div class="ofphs">${list.map(p => `<div class="ofph"><span class="ofav ini">${esc((p.name || '?').trim().slice(0, 1))}</span><div class="info" onclick="App.ofPh('${p.id}')"><b>${esc(p.name)}</b><small>${p.cat ? `<span class="pill">${esc(p.cat)}</span> ` : ''}<span class="ltr">${esc(p.phone || '')}${p.phone2 ? ' · ' + esc(p.phone2) : ''}</span></small>${p.notes ? `<small class="mut">${esc(p.notes)}</small>` : ''}</div><div class="acts">${p.phone ? `<a class="ic call" href="tel:${esc(p.phone)}" title="اتصال">📞</a><a class="ic wa" href="https://wa.me/${wa(p.phone)}" target="_blank" rel="noopener" title="واتساب">💬</a>` : ''}</div></div>`).join('')}</div>` : '<div class="empty"><div class="big">📇</div>مفيش أرقام</div>'}</div>`;
+}
+
+// ---------- كشف شهري ----------
+function vOfRpt() {
+  const g = ofEmptyGate(); if (g) return ofTabs('ofrpt') + g;
+  const a = ofTxA(); const months = [...new Set(a.map(x => ofYm(x.date)).filter(Boolean))].sort();
+  let run = 0; const rows = months.map(m => { const L = a.filter(x => ofYm(x.date) === m && ofSafe(x)); const r = { m }; [...OF_IN, ...OF_OUT].forEach(c => r[c] = L.filter(x => x.cat === c).reduce((s, x) => s + (+x.amount || 0), 0)); r.in = OF_IN.reduce((s, c) => s + r[c], 0); r.out = OF_OUT.reduce((s, c) => s + r[c], 0); r.net = r.in - r.out; run += r.net; r.bal = run; return r; });
+  const nod = a.filter(x => !x.date && ofSafe(x)); const nodNet = nod.reduce((s, x) => s + ofSign(x), 0);
+  const T = k => rows.reduce((s, r) => s + r[k], 0);
+  return ofTabs('ofrpt') + `<div class="ofhead"><h2>كشف خزنة المكتب شهر بشهر</h2><a class="btn w noprint" onclick="window.print()">🖨️ طباعة / حفظ PDF</a></div>
+  <div class="card"><div class="tw"><table class="t"><thead><tr><th>الشهر</th><th class="n">عمولات</th><th class="n">إيرادات</th><th class="n">مصروفات</th><th class="n">مرتبات</th><th class="n">سلف</th><th class="n">صافي الشهر</th><th class="n">رصيد الخزنة آخر الشهر</th></tr></thead><tbody>
+  ${rows.map(r => `<tr><td class="nw"><b>${ofYmName(r.m)}</b></td><td class="n num">${nf0(r['عمولة'])}</td><td class="n num">${nf0(r['إيراد'])}</td><td class="n num">${nf0(r['مصروف'])}</td><td class="n num">${nf0(r['مرتب'])}</td><td class="n num">${nf0(r['سلفة'])}</td><td class="n num ${r.net < 0 ? 'neg' : 'pos'}">${ofMoney(r.net)}</td><td class="n num"><b>${ofMoney(r.bal)}</b></td></tr>`).join('')}
+  ${nod.length ? `<tr><td class="nw"><span class="pill rd">من غير تاريخ (${nod.length})</span></td><td colspan="5"></td><td class="n num">${ofMoney(nodNet)}</td><td class="n num"><b>${ofMoney(run + nodNet)}</b></td></tr>` : ''}
+  <tr class="tot"><td>الإجمالي</td><td class="n num">${ofMoney(T('عمولة'))}</td><td class="n num">${ofMoney(T('إيراد'))}</td><td class="n num">${ofMoney(T('مصروف'))}</td><td class="n num">${ofMoney(T('مرتب'))}</td><td class="n num">${ofMoney(T('سلفة'))}</td><td class="n num">${ofMoney(T('net') + nodNet)}</td><td class="n num"><b>${ofMoney(OFC().bal)}</b></td></tr>
+  </tbody></table></div><p class="mut sm" style="margin:10px 2px 0">الكشف ده للحركات اللي دخلت أو خرجت من خزنة المكتب بس. الحركات المعلّمة «برّه الخزنة» ظاهرة في شاشة الخزنة ومش داخلة في الرصيد.</p></div>`;
+}
+
+// ---------- بحث شامل ----------
+function vOfSearch() {
+  const g = ofEmptyGate(); if (g) return ofTabs('') + g;
+  const q = norm(F('ofQ', '')); if (!q) return ofTabs('') + '<div class="card"><div class="empty">اكتب كلمة في خانة البحث ودوس Enter</div></div>';
+  const tx = ofTxA().filter(x => norm([x.memo, x.notes, x.person, ofEmpName(x.empId), x.cat, String(x.amount)].join(' ')).includes(q)).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const em = ofActiveEmps().filter(e => norm([e.name, e.job, e.phone, e.nid, e.address].join(' ')).includes(q));
+  const ph = S.of.ph.filter(p => !isVoid(p) && norm([p.name, p.phone, p.phone2, p.notes, p.cat].join(' ')).includes(q));
+  return ofTabs('') + `<div class="ofhead"><h2>نتايج البحث عن «${esc(F('ofQ', ''))}»</h2></div>
+  ${em.length ? `<div class="card"><h2><span class="dot"></span>موظفين (${em.length})</h2><div class="ofemps">${em.map(e => `<a class="ofemp" href="#ofemp/${e.id}">${ofAvatar(e)}<div><b>${esc(e.name)}</b><small>${esc(e.job || '')}</small></div></a>`).join('')}</div></div>` : ''}
+  ${ph.length ? `<div class="card"><h2><span class="dot" style="background:var(--c4)"></span>دليل التليفون (${ph.length})</h2><div class="ofphs">${ph.map(p => `<div class="ofph"><span class="ofav ini">${esc((p.name || '?').slice(0, 1))}</span><div class="info" onclick="App.ofPh('${p.id}')"><b>${esc(p.name)}</b><small class="ltr">${esc(p.phone || '')}</small></div><div class="acts">${p.phone ? `<a class="ic call" href="tel:${esc(p.phone)}">📞</a>` : ''}</div></div>`).join('')}</div></div>` : ''}
+  <div class="card"><h2><span class="dot" style="background:var(--gold)"></span>حركات الخزنة (${tx.length})</h2>${tx.length ? `<div class="tw"><table class="t oft"><thead><tr><th>التاريخ</th><th>النوع</th><th>البيان</th><th class="n">المبلغ</th><th>ملاحظات</th></tr></thead><tbody>${tx.map(x => `<tr class="clk" onclick="App.ofTx('${x.kind}','${x.id}')"><td class="nw">${fmtDate(x.date)}</td><td>${ofCatPill(x)}</td><td class="ofmemo">${esc(x.memo)}</td><td class="n num ${x.kind === 'in' ? 'pos' : 'neg'}">${x.kind === 'in' ? '+' : '−'}${ofMoney(x.amount)}</td><td class="ofnotes">${esc(x.notes || '')}</td></tr>`).join('')}</tbody></table></div>` : '<div class="mut">مفيش</div>'}</div>`;
+}
+
+// ضغط الصور قبل الحفظ (صورة الموظف صغيرة، والمستند أوضح)
+function ofImg(file, max, q) {
+  return new Promise((res, rej) => {
+    if (!file) return rej(new Error('no file'));
+    const fr = new FileReader(); fr.onerror = rej;
+    fr.onload = () => { const im = new Image(); im.onerror = () => rej(new Error('الصورة دي مش مدعومة')); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); let d = c.toDataURL('image/jpeg', q); let qq = q; while (d.length > 900000 && qq > 0.3) { qq -= 0.1; d = c.toDataURL('image/jpeg', qq); } res(d); }; im.src = fr.result; };
+    fr.readAsDataURL(file);
+  });
+}
+
 // ================== Actions ==================
 const App = {
   async login() {
@@ -1348,5 +1542,162 @@ const App = {
     try { await DB.batch(seedFromData(data)); t.remove(); log('import', `${data.entries.length} قيد من الأكسس`); toast('✅ اتنقلت كل البيانات. راجع ميزان المراجعة.', 'ok', 8000); location.hash = 'trial'; } catch (e) { t.remove(); toast(authErr(e), 'bad', 8000); }
   }
 };
+// ================== حساب المكتب — الأوامر ==================
+const OFA = {
+  // ---- حركة خزنة: فلوس داخلة / خارجة ----
+  ofTx(kind, id, preset) {
+    if (!isAdmin()) return;
+    const x = id ? S.of.tx.find(t => t.id === id) : null;
+    window._ofd = x ? { ...x } : { kind, cat: kind === 'in' ? 'عمولة' : 'مصروف', date: todayISO(), amount: '', memo: '', pay: 'كاش', person: '', empId: '', months: 1, notes: '', safe: true, ...(preset || {}) };
+    OFA._txForm();
+  },
+  _txForm() {
+    const d = window._ofd, inn = d.kind === 'in', cats = inn ? OF_IN : OF_OUT, emps = ofActiveEmps().filter(e => e.status !== 'left' || e.id === d.empId);
+    const persons = [...new Set([...S.of.emp.map(e => e.name), ...S.of.tx.map(t => t.person).filter(Boolean)])];
+    const needEmp = d.cat === 'مرتب' || d.cat === 'سلفة';
+    modal(`<div class="ofm ${inn ? 'in' : 'out'}"><div class="ofmh"><i>${inn ? '＋' : '−'}</i><div><b>${d.id ? 'تعديل حركة' : inn ? 'فلوس داخلة الخزنة' : 'فلوس خارجة من الخزنة'}</b><small>${inn ? 'اختار: عمولة ولا إيراد' : 'اختار: مصروف أو مرتب أو سلفة'}</small></div></div>
+     ${d.status === 'void' ? '<div class="pill rd" style="margin-bottom:10px">الحركة دي ملغية</div>' : ''}
+     <div class="ofseg">${cats.map(c => `<a class="${d.cat === c ? 'on' : ''}" onclick="App._ofSet('cat','${c}',1)">${c}</a>`).join('')}</div>
+     <div class="ofgrid">
+      <label class="f ofamt"><span>المبلغ</span><input id="ofA" type="number" inputmode="decimal" min="0" value="${esc(d.amount)}" oninput="App._ofSet('amount',this.value)" placeholder="0"></label>
+      <label class="f"><span>التاريخ</span><input type="date" value="${esc(d.date || '')}" onchange="App._ofSet('date',this.value)"></label>
+      <label class="f full"><span>البيان</span><input value="${esc(d.memo)}" oninput="App._ofSet('memo',this.value)" placeholder="${inn ? 'مثال: عمولة بيع شقة المتميز' : 'مثال: شحن كارت كهرباء المكتب'}"></label>
+      <label class="f"><span>طريقة الدفع</span><select onchange="App._ofSet('pay',this.value)">${optList(OF_PAYS, d.pay, false)}${d.pay && !OF_PAYS.includes(d.pay) ? `<option selected>${esc(d.pay)}</option>` : ''}</select></label>
+      ${needEmp ? `<label class="f"><span>الموظف</span><select onchange="App._ofSet('empId',this.value)"><option value=""></option>${emps.map(e => `<option value="${e.id}" ${e.id === d.empId ? 'selected' : ''}>${esc(e.name)}</option>`).join('')}</select></label>`
+        : `<label class="f"><span>${inn ? 'الموظف / المسوّق اللي جابها' : 'بإيد مين'}</span><input list="ofPL" value="${esc(d.person || '')}" oninput="App._ofSet('person',this.value)"><datalist id="ofPL">${persons.map(p => `<option>${esc(p)}</option>`).join('')}</datalist></label>`}
+      ${d.cat === 'سلفة' ? `<label class="f"><span>تتخصم من المرتب على</span><select onchange="App._ofSet('months',+this.value)">${[1, 2, 3, 4, 5, 6, 8, 10, 12].map(n => `<option value="${n}" ${+d.months === n ? 'selected' : ''}>${n === 1 ? 'أول مرتب' : n + ' شهور'}</option>`).join('')}</select></label>` : ''}
+      <label class="f full"><span>ملاحظات</span><input value="${esc(d.notes || '')}" oninput="App._ofSet('notes',this.value)"></label>
+      <label class="ofchk full"><input type="checkbox" ${d.safe !== false ? 'checked' : ''} onchange="App._ofSet('safe',this.checked)"><span>${inn ? 'الفلوس دي دخلت خزنة المكتب' : 'اتدفعت من خزنة المكتب'}</span><small>شيل العلامة لو ${inn ? 'الفلوس ما دخلتش الخزنة' : 'حد دفعها من جيبه'} — هتتسجل بس مش هتأثر على رصيد الخزنة</small></label>
+     </div>
+     <div class="row ofmf">${d.id && d.status !== 'void' ? `<a class="btn d sm" onclick="App.ofTxVoid('${d.id}')">إلغاء الحركة</a>` : ''}<span class="grow"></span><a class="btn w" onclick="closeModal()">رجوع</a>${d.status !== 'void' ? `<a class="btn ${inn ? 'p' : 'd'}" onclick="App.ofTxSave()">💾 حفظ</a>` : ''}</div></div>`);
+    setTimeout(() => { const a = $('#ofA'); if (a && !d.id) a.focus(); }, 50);
+  },
+  _ofSet(k, v, re) { window._ofd[k] = v; if (k === 'cat' && (v === 'عمولة' || v === 'إيراد' || v === 'مصروف')) window._ofd.empId = ''; if (re) OFA._txForm(); },
+  async ofTxSave() {
+    const d = window._ofd; const amount = r2(+d.amount || 0);
+    if (!(amount > 0)) return toast('اكتب المبلغ', 'bad');
+    if (!d.date) return toast('اختار التاريخ', 'bad');
+    if (!String(d.memo || '').trim() && !(d.cat === 'مرتب' || d.cat === 'سلفة')) return toast('اكتب البيان', 'bad');
+    if ((d.cat === 'مرتب' || d.cat === 'سلفة') && !d.empId) return toast('اختار الموظف', 'bad');
+    const memo = String(d.memo || '').trim() || (d.cat + ' ' + ofEmpName(d.empId));
+    const data = { kind: d.kind, cat: d.cat, date: d.date, amount, memo, pay: d.pay || '', person: d.empId ? '' : String(d.person || '').trim(), empId: d.empId || '', months: d.cat === 'سلفة' ? (+d.months || 1) : null, notes: String(d.notes || '').trim(), safe: d.safe !== false };
+    try {
+      if (d.id) { await DB.update('office_tx', d.id, { ...data, updatedAt: Date.now(), updatedBy: S.auth.uid }); log('of_tx_edit', `${data.cat}: ${memo} — ${ofMoney(amount)}`); }
+      else { await DB.add('office_tx', { ...data, status: 'active', src: 'web', createdAt: Date.now(), createdBy: S.auth.uid }); log('of_tx_add', `${data.cat}: ${memo} — ${ofMoney(amount)}`); }
+      closeModal(); toast(`✅ اتسجلت: ${esc(data.cat)} ${ofMoney(amount)} — رصيد الخزنة دلوقتي <b class="num">${ofMoney(OFC().bal)}</b>`, 'ok', 5000);
+    } catch (e) { toast(authErr(e), 'bad'); }
+  },
+  async ofTxVoid(id) {
+    const x = S.of.tx.find(t => t.id === id); if (!x) return;
+    if (!await confirmD(`تلغي الحركة دي؟<br><b>${esc(x.cat)}: ${esc(x.memo)}</b> — <b class="num">${ofMoney(x.amount)}</b><br>مش هتتمسح، هتتعلّم «ملغية» ومش هتدخل في الرصيد.${x.payId ? '<br>ودي مرتب متصرف، هيرجع «لسه ما اتصرفش».' : ''}`, 'إلغاء الحركة', true)) return;
+    try {
+      const ops = [{ op: 'update', c: 'office_tx', id, data: { status: 'void', voidAt: Date.now(), voidBy: S.auth.uid } }];
+      if (x.payId) ops.push({ op: 'update', c: 'office_pay', id: x.payId, data: { paid: false, txId: null, updatedAt: Date.now() } });
+      await DB.batch(ops); log('of_tx_void', `${x.cat}: ${x.memo} — ${ofMoney(x.amount)}`); toast('اتلغت الحركة', 'ok');
+    } catch (e) { toast(authErr(e), 'bad'); }
+  },
+
+  // ---- الموظفين ----
+  ofEmp(id) {
+    const e = id ? S.of.emp.find(x => x.id === id) : null;
+    window._ofe = e ? { ...e } : { name: '', job: '', phone: '', nid: '', address: '', qual: '', birth: '', hireDate: todayISO(), salary: '', status: 'active', leftDate: '', notes: '', photo: '' };
+    OFA._empForm();
+  },
+  _empForm() {
+    const e = window._ofe; const f = (k, n, t = 'text', cls = '') => `<label class="f ${cls}"><span>${n}</span><input type="${t}" ${t === 'number' ? 'inputmode="decimal"' : ''} value="${esc(e[k] || '')}" oninput="window._ofe.${k}=this.value"></label>`;
+    modal(`<div class="ofm emp"><div class="ofmh"><i>👤</i><div><b>${e.id ? 'تعديل بيانات موظف' : 'موظف جديد'}</b><small>الخانات اللي عليها * لازم تتملي</small></div></div>
+     <div class="ofempf"><label class="ofphoto">${e.photo ? `<img src="${e.photo}">` : '<i>📷</i>'}<span>${e.photo ? 'غيّر الصورة' : 'صورة الموظف'}</span><input type="file" accept="image/*" hidden onchange="App.ofEmpPhoto(this.files[0])"></label>
+     <div class="ofgrid">${f('name', 'الاسم بالكامل *', 'text', 'full')}${f('job', 'الوظيفة')}${f('phone', 'التليفون')}${f('hireDate', 'تاريخ التعيين *', 'date')}${f('salary', 'المرتب الشهري *', 'number')}${f('nid', 'الرقم القومي')}${f('birth', 'تاريخ الميلاد', 'date')}${f('qual', 'المؤهل')}${f('address', 'العنوان', 'text', 'full')}
+      <label class="f"><span>الحالة</span><select onchange="window._ofe.status=this.value;App._empForm()"><option value="active" ${e.status !== 'left' ? 'selected' : ''}>على رأس العمل</option><option value="left" ${e.status === 'left' ? 'selected' : ''}>ساب الشغل</option></select></label>
+      ${e.status === 'left' ? f('leftDate', 'تاريخ ترك العمل', 'date') : ''}${f('notes', 'ملاحظات', 'text', 'full')}</div></div>
+     <p class="mut sm">صور المستندات (البطاقة، العقد…) بتتضاف من صفحة الموظف بعد الحفظ.</p>
+     <div class="row ofmf"><span class="grow"></span><a class="btn w" onclick="closeModal()">رجوع</a><a class="btn p" onclick="App.ofEmpSave()">💾 حفظ</a></div></div>`);
+  },
+  async ofEmpPhoto(file) { try { window._ofe.photo = await ofImg(file, 420, 0.8); OFA._empForm(); } catch (e) { toast(esc(e.message), 'bad'); } },
+  async ofEmpSave() {
+    const e = window._ofe; if (!String(e.name || '').trim()) return toast('اكتب اسم الموظف', 'bad'); if (!e.hireDate) return toast('اختار تاريخ التعيين', 'bad'); if (!(+e.salary > 0)) return toast('اكتب المرتب', 'bad');
+    const data = { name: e.name.trim(), job: (e.job || '').trim(), phone: (e.phone || '').trim(), nid: (e.nid || '').trim(), address: (e.address || '').trim(), qual: (e.qual || '').trim(), birth: e.birth || '', hireDate: e.hireDate, salary: r2(+e.salary), status: e.status === 'left' ? 'left' : 'active', leftDate: e.status === 'left' ? (e.leftDate || '') : '', notes: (e.notes || '').trim(), photo: e.photo || '' };
+    try {
+      if (e.id) { await DB.update('office_emp', e.id, { ...data, updatedAt: Date.now() }); log('of_emp', 'تعديل: ' + data.name); closeModal(); toast('✅ اتحفظت البيانات', 'ok'); }
+      else { const id = await DB.add('office_emp', { ...data, createdAt: Date.now(), createdBy: S.auth.uid }); log('of_emp', 'موظف جديد: ' + data.name); closeModal(); toast('✅ اتضاف ' + esc(data.name), 'ok'); location.hash = 'ofemp/' + id; }
+    } catch (err) { toast(authErr(err), 'bad'); }
+  },
+  async ofDocAdd(empId, file) {
+    if (!file) return; let img; try { img = await ofImg(file, 1600, 0.75); } catch (e) { return toast(esc(e.message), 'bad'); }
+    window._ofdoc = { empId, img, title: '' };
+    modal(`<div class="ofm"><div class="ofmh"><i>📄</i><div><b>مستند جديد — ${esc(ofEmpName(empId))}</b><small>اكتب اسم المستند</small></div></div><img src="${img}" class="ofdocprev">
+     <label class="f"><span>اسم المستند</span><input list="ofDL" oninput="window._ofdoc.title=this.value" placeholder="مثال: البطاقة وش"><datalist id="ofDL">${['البطاقة وش', 'البطاقة ضهر', 'عقد العمل', 'شهادة المؤهل', 'فيش جنائي', 'شهادة ميلاد'].map(x => `<option>${x}</option>`).join('')}</datalist></label>
+     <div class="row ofmf"><span class="grow"></span><a class="btn w" onclick="closeModal()">رجوع</a><a class="btn p" onclick="App.ofDocSave()">💾 حفظ</a></div></div>`);
+  },
+  async ofDocSave() { const d = window._ofdoc; try { await DB.add('office_docs', { empId: d.empId, title: (d.title || '').trim() || 'مستند', img: d.img, status: 'active', createdAt: Date.now(), createdBy: S.auth.uid }); log('of_doc', ofEmpName(d.empId) + ': ' + (d.title || 'مستند')); closeModal(); toast('✅ اتحفظ المستند', 'ok'); } catch (e) { toast(authErr(e), 'bad'); } },
+  ofDocView(id) { const d = S.of.docs.find(x => x.id === id); if (!d) return; modal(`<div class="ofm"><div class="ofmh"><i>📄</i><div><b>${esc(d.title)}</b><small>${esc(ofEmpName(d.empId))} — ${fmtDate(d.createdAt)}</small></div></div><img src="${d.img}" class="ofdocbig"><div class="row ofmf"><a class="btn d sm" onclick="App.ofDocVoid('${id}')">شيل المستند</a><span class="grow"></span><a class="btn w" href="${d.img}" download="${esc(d.title)}.jpg">⬇️ تنزيل</a><a class="btn p" onclick="closeModal()">تمام</a></div></div>`); },
+  async ofDocVoid(id) { if (!await confirmD('تشيل المستند ده من صفحة الموظف؟', 'شيله', true)) return; try { await DB.update('office_docs', id, { status: 'void', voidAt: Date.now() }); toast('اتشال', 'ok'); } catch (e) { toast(authErr(e), 'bad'); } },
+  ofAdv(empId) { OFA.ofTx('out', null, { cat: 'سلفة', empId, memo: 'سلفة ' + ofEmpName(empId) }); },
+
+  // ---- المرتبات ----
+  ofPayEdit(empId, ym) {
+    const e = S.of.emp.find(x => x.id === empId); const r = ofPayRow(e, ym); const A = ofAdvOf(empId);
+    window._ofp = { empId, ym, salary: r.salary, absent: r.absent || '', ded: r.ded || '', dedNote: r.dedNote, adv: r.adv || '', add: r.add || '', addNote: r.addNote };
+    const calc = () => { const p = window._ofp; const s = +p.salary || 0, ab = Math.round((+p.absent || 0) * s / 30); return { ab, net: Math.round(s + (+p.add || 0) - ab - (+p.ded || 0) - (+p.adv || 0)) }; };
+    window._ofpCalc = () => { const c = calc(); $('#ofpAb').textContent = ofMoney(c.ab); $('#ofpNet').textContent = ofMoney(c.net); };
+    const f = (k, n, extra = '') => `<label class="f"><span>${n}</span><input type="${k.endsWith('Note') ? 'text' : 'number'}" inputmode="decimal" value="${esc(window._ofp[k])}" oninput="window._ofp.${k}=this.value;_ofpCalc()" ${extra}></label>`;
+    const c = calc();
+    modal(`<div class="ofm"><div class="ofmh"><i>🧾</i><div><b>مرتب ${esc(e.name)}</b><small>${ofYmName(ym)} — ${ofDaysIn(ym)} يوم · أجر اليوم = المرتب ÷ 30</small></div></div>
+     <div class="ofgrid">${f('salary', 'المرتب الأساسي')}${f('absent', 'أيام الغياب')}<div class="f"><span>خصم الغياب</span><b class="num neg ofro" id="ofpAb">${ofMoney(c.ab)}</b></div>${f('ded', 'خصومات تانية')}${f('dedNote', 'سبب الخصم')}${f('adv', `قسط السلفة <small class="mut">(الباقي عليه ${ofMoney(A.rem)})</small>`)}${f('add', 'إضافات / عمولة')}${f('addNote', 'سبب الإضافة')}</div>
+     <div class="ofnet"><span>صافي المرتب</span><b class="num" id="ofpNet">${ofMoney(c.net)}</b></div>
+     <div class="row ofmf"><span class="grow"></span><a class="btn w" onclick="closeModal()">رجوع</a><a class="btn p" onclick="App.ofPaySave()">💾 حفظ</a></div></div>`);
+  },
+  async ofPaySave(silent) {
+    const p = window._ofp; const A = ofAdvOf(p.empId);
+    if (+p.adv > A.rem + 0.5) return toast(`قسط السلفة أكبر من الباقي عليه (${ofMoney(A.rem)})`, 'bad');
+    const data = { ym: p.ym, empId: p.empId, salary: r2(+p.salary || 0), absent: +p.absent || 0, ded: r2(+p.ded || 0), dedNote: (p.dedNote || '').trim(), adv: r2(+p.adv || 0), add: r2(+p.add || 0), addNote: (p.addNote || '').trim(), paid: false, status: 'active', updatedAt: Date.now() };
+    try { await DB.set('office_pay', p.ym + '_' + p.empId, data, true); if (!silent) { closeModal(); toast('✅ اتحفظ', 'ok'); } return true; } catch (e) { toast(authErr(e), 'bad'); return false; }
+  },
+  async ofPayDo(empId, ym) {
+    const e = S.of.emp.find(x => x.id === empId); const r = ofPayRow(e, ym); const A = ofAdvOf(empId);
+    if (r.net < 0) return toast('الصافي بالسالب — عدّل الخصومات أو قسط السلفة الأول', 'bad');
+    if (r.adv > A.rem + 0.5) return toast(`قسط السلفة أكبر من الباقي عليه (${ofMoney(A.rem)})`, 'bad');
+    const c = OFC();
+    if (!await confirmD(`صرف مرتب <b>${esc(e.name)}</b> — ${ofYmName(ym)}<div class="kv" style="margin:12px 0"><span>المرتب</span><b class="num">${ofMoney(r.salary)}</b>${r.absAmt ? `<span>غياب ${r.absent} يوم</span><b class="num neg">− ${ofMoney(r.absAmt)}</b>` : ''}${r.ded ? `<span>خصومات</span><b class="num neg">− ${ofMoney(r.ded)}</b>` : ''}${r.adv ? `<span>قسط سلفة</span><b class="num neg">− ${ofMoney(r.adv)}</b>` : ''}${r.add ? `<span>إضافات</span><b class="num pos">+ ${ofMoney(r.add)}</b>` : ''}<span><b>الصافي</b></span><b class="num">${ofMoney(r.net)}</b></div>هيطلع <b>${ofMoney(r.net)}</b> من خزنة المكتب (الرصيد دلوقتي ${ofMoney(c.bal)}).`, '💵 صرف')) return;
+    const pid = ym + '_' + empId; const now = Date.now();
+    const pay = { ym, empId, salary: r.salary, absent: r.absent, absAmt: r.absAmt, ded: r.ded, dedNote: r.dedNote, adv: r.adv, add: r.add, addNote: r.addNote, net: r.net, paid: true, paidAt: now, status: 'active', updatedAt: now };
+    try {
+      let txId = null;
+      if (r.net > 0) { txId = DB.newId('office_tx'); }
+      const ops = [];
+      if (txId) ops.push({ op: 'set', c: 'office_tx', id: txId, data: { kind: 'out', cat: 'مرتب', date: todayISO(), amount: r.net, memo: `مرتب ${e.name} — ${ofYmName(ym)}`, pay: 'كاش', person: '', empId, payId: pid, ym, notes: [r.absent ? `غياب ${r.absent} يوم` : '', r.ded ? `خصم ${ofMoney(r.ded)}${r.dedNote ? ' (' + r.dedNote + ')' : ''}` : '', r.adv ? `قسط سلفة ${ofMoney(r.adv)}` : '', r.add ? `إضافات ${ofMoney(r.add)}${r.addNote ? ' (' + r.addNote + ')' : ''}` : ''].filter(Boolean).join(' · '), safe: true, status: 'active', src: 'web', createdAt: now, createdBy: S.auth.uid } });
+      ops.push({ op: 'set', c: 'office_pay', id: pid, data: { ...pay, txId }, merge: true });
+      await DB.batch(ops); log('of_pay', `مرتب ${e.name} ${ofYmName(ym)}: ${ofMoney(r.net)}`); toast(`✅ اتصرف مرتب ${esc(e.name)}: ${ofMoney(r.net)}`, 'ok');
+    } catch (err) { toast(authErr(err), 'bad'); }
+  },
+
+  // ---- دليل التليفون ----
+  ofPh(id) {
+    const p = id ? S.of.ph.find(x => x.id === id) : null; window._ofh = p ? { ...p } : { name: '', phone: '', phone2: '', cat: '', notes: '' };
+    const h = window._ofh; const f = (k, n, t = 'text', cls = '') => `<label class="f ${cls}"><span>${n}</span><input type="${t}" ${t === 'tel' ? 'class="ltr" inputmode="tel"' : ''} value="${esc(h[k] || '')}" oninput="window._ofh.${k}=this.value"></label>`;
+    modal(`<div class="ofm"><div class="ofmh"><i>📇</i><div><b>${p ? 'تعديل رقم' : 'رقم جديد'}</b><small>دليل تليفونات الناس اللي بنتعامل معاهم</small></div></div>
+     <div class="ofgrid">${f('name', 'الاسم *', 'text', 'full')}${f('phone', 'رقم التليفون *', 'tel')}${f('phone2', 'رقم تاني', 'tel')}<label class="f"><span>التصنيف</span><select onchange="window._ofh.cat=this.value">${optList(OF_PHCATS, h.cat)}</select></label>${f('notes', 'ملاحظات (الشغل، القطعة، المكان…)', 'text', 'full')}</div>
+     <div class="row ofmf">${p ? `<a class="btn d sm" onclick="App.ofPhVoid('${p.id}')">شيل الرقم</a>` : ''}<span class="grow"></span><a class="btn w" onclick="closeModal()">رجوع</a><a class="btn p" onclick="App.ofPhSave()">💾 حفظ</a></div></div>`);
+  },
+  async ofPhSave() {
+    const h = window._ofh; if (!String(h.name || '').trim()) return toast('اكتب الاسم', 'bad'); if (!String(h.phone || '').trim()) return toast('اكتب الرقم', 'bad');
+    const data = { name: h.name.trim(), phone: h.phone.trim(), phone2: (h.phone2 || '').trim(), cat: h.cat || '', notes: (h.notes || '').trim() };
+    const dup = S.of.ph.find(x => !isVoid(x) && x.id !== h.id && String(x.phone).replace(/\D/g, '') === data.phone.replace(/\D/g, ''));
+    if (dup && !await confirmD(`الرقم ده متسجل قبل كده باسم <b>${esc(dup.name)}</b>. تسجله تاني؟`)) return;
+    try { if (h.id) await DB.update('office_ph', h.id, { ...data, updatedAt: Date.now() }); else await DB.add('office_ph', { ...data, status: 'active', createdAt: Date.now(), createdBy: S.auth.uid }); closeModal(); toast('✅ اتحفظ', 'ok'); } catch (e) { toast(authErr(e), 'bad'); }
+  },
+  async ofPhVoid(id) { if (!await confirmD('تشيل الرقم ده من الدليل؟', 'شيله', true)) return; try { await DB.update('office_ph', id, { status: 'void', voidAt: Date.now() }); closeModal(); toast('اتشال', 'ok'); } catch (e) { toast(authErr(e), 'bad'); } },
+
+  // ---- نقل بيانات الإكسل (مرة واحدة) ----
+  async ofImport(rows) {
+    if (!isAdmin() || !Array.isArray(rows)) return;
+    if (S.of.tx.some(x => x.src === 'excel')) return toast('بيانات الإكسل اتنقلت قبل كده', 'bad');
+    const now = Date.now();
+    const ops = rows.map(r => ({ op: 'set', c: 'office_tx', id: 'x' + (r.sheet === 'المصروفات' ? 'E' : r.sheet === 'العمولات' ? 'C' : 'R') + r.row, data: { kind: r.kind, cat: r.cat, date: r.date || '', amount: r2(+r.amount || 0), memo: r.memo || '', pay: r.pay || '', person: r.person || '', empId: '', months: null, notes: r.notes || '', safe: r.safe !== false, status: 'active', src: 'excel', xsheet: r.sheet, xrow: r.row, xdate: r.rawdate == null ? '' : String(r.rawdate), createdAt: now, createdBy: S.auth.uid } }));
+    await DB.batch(ops); log('of_import', `${rows.length} حركة من ملف الإكسل`); toast(`✅ اتنقلت ${rows.length} حركة`, 'ok'); return ops.length;
+  }
+};
+Object.assign(App, OFA);
+
 window.App = App; window.S = S; window.closeModal = closeModal; window.render = render; window.renderAuth = renderAuth; window.openDrawer = openDrawer; window.closeDrawer = closeDrawer;
 boot();
