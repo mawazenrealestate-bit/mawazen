@@ -319,6 +319,39 @@ details summary{list-style:none;cursor:pointer}
 .xpubtop .xphones a{color:#fff}
 .xpubtop .xinb{background:transparent!important;color:#fff!important;border-color:rgba(255,255,255,.4)!important}
 .xpubtop .xlog{background:var(--gold)!important;border-color:var(--gold)!important}
+/* أزرار الهيدر: أيقونة وتحتها اسمها */
+.xtb{display:flex;gap:6px;align-items:stretch}
+.xtb a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:58px;padding:5px 8px;border-radius:10px;text-decoration:none;cursor:pointer;color:#fff;font-size:11.5px;font-weight:700;line-height:1.1;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);white-space:nowrap}
+.xtb a i{font-style:normal;font-size:19px;line-height:1}
+.xtb a:hover{background:rgba(255,255,255,.14)}
+.xtb .xwa{background:#25a244;border-color:#25a244}.xtb .xfbb{background:#1877f2;border-color:#1877f2}.xtb .xlog{background:var(--gold);border-color:var(--gold)}
+.nav a{flex-direction:column;gap:1px;font-size:12px;line-height:1.15}.nav a .lb{font-size:11.5px}
+.nav a.xaddnav{flex-direction:row}
+/* أرقام التليفون الثابتة */
+.xdock{position:fixed;left:16px;bottom:16px;z-index:40;background:linear-gradient(160deg,#14284b,#1d3a6b);border:1.5px solid var(--gold);border-radius:16px;padding:10px 12px;box-shadow:0 10px 28px rgba(10,20,40,.35);display:flex;flex-direction:column;gap:6px;min-width:200px}
+.xdock .xdh{color:var(--gold);font-weight:800;font-size:13px;text-align:center;letter-spacing:.3px}
+.xdock a{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;text-decoration:none;border-radius:10px;padding:7px 10px;font-size:16px}
+.xdock a i{font-style:normal}.xdock a:hover{background:rgba(255,255,255,.18)}
+.xdock a.xdwa{background:#25a244;border-color:#25a244;justify-content:center}
+.xqr{position:relative;width:280px;margin:0 auto;background:#fff;padding:8px;border-radius:12px;border:1px solid #e4e7ec}
+.xqr svg{width:100%;height:auto;display:block}.xqr img{position:absolute;left:50%;top:50%;width:22%;transform:translate(-50%,-50%);background:#fff;padding:4px;border-radius:8px}
+.xby{margin-top:6px;padding-top:6px;border-top:1px dashed #e4e7ec;font-size:12.5px;color:#475467}
+.xstats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0 14px}
+.xstats>div{background:#fff;border:1px solid #e4e7ec;border-right:4px solid var(--gold);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column}
+.xstats b{font-size:24px;color:var(--navy)}.xstats span{font-size:12.5px;color:#667085}.xstats .on{border-right-color:#25a244}
+table.t tr.sel td{background:#fff8e6}
+@media (max-width:700px){
+  .xtb{gap:4px}.xtb a{min-width:0;padding:4px 6px;font-size:10px}.xtb a i{font-size:17px}
+  .xpubtop .bt small{display:none}
+  .nav a .lb{display:block!important;font-size:9.5px}.nav a{padding:4px 5px}
+  .xdock{left:0;right:0;bottom:0;border-radius:14px 14px 0 0;flex-direction:row;flex-wrap:wrap;padding:8px;gap:6px;min-width:0;border-width:1.5px 0 0}
+  .xdock .xdh{display:none}.xdock a{flex:1;justify-content:center;font-size:14px;padding:9px 6px}.xdock a.xdwa{flex:0 0 auto}
+  body:has(.xdock) .wrap{padding-bottom:80px}
+}
+
+.xtb a span em{font-style:normal}
+@media (max-width:700px){.xtb a span em{display:none}.xtb a{min-width:44px}.xpubtop .brand img.logo{width:40px;height:40px}.xpubtop .bt b{font-size:10px}.xpubtop .bt b .ar{font-size:13.5px;white-space:nowrap}}
+@media (max-width:430px){.xtb .xqrb{display:none}}
 
 </style>
 </head>
@@ -333,7 +366,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 </script>
 <script>
 // ================== برنامج وحدات موازن العقارية ==================
-const APP_VERSION = '2026.12.05-1956';
+const APP_VERSION = '2026.12.08-1730';
 const ADMIN_USERNAME = 'khaled';            // حساب المدير: khaled hadawy
 const EMAIL_DOMAIN = 'mowazen-units.app';   // بريد داخلي مخفي: username@mowazen-units.app
 const COMPANY = { name: 'شركة موازن للتطوير والاستثمار والتسويق العقاري والمقاولات', en: 'MAWAZEN', phones: ['01040535353', '01040624442'], fb: 'https://www.facebook.com/profile.php?id=61572497766727' };
@@ -351,7 +384,7 @@ const STATUSES = [
 const KINDS = { land: 'أرض (رقم قطعة)', building: 'مبنى (رقم قطعة/عمارة)', unit: 'وحدة داخل مبنى (عمارة/دور/رقم)' };
 const PERMS = [
   { k: 'add', n: 'إضافة وحدة' }, { k: 'edit', n: 'تعديل وحدة' }, { k: 'delete', n: 'حذف وحدة' }, { k: 'print', n: 'طباعة' },
-  { k: 'seeOwner', n: 'بيانات الملاك والأطراف' }, { k: 'seeCommission', n: 'العمولة' }, { k: 'appts', n: 'المواعيد' }];
+  { k: 'seeCommission', n: 'العمولة' }, { k: 'appts', n: 'المواعيد' }];
 const ROLES = { admin: 'مدير', employee: 'موظف', publisher: 'ناشر', viewer: 'مشاهد' };
 const ROLE_DEFAULTS = {
   viewer: { add: false, edit: false, delete: false, print: false, seeOwner: false, seeCommission: false, appts: false },
@@ -361,7 +394,7 @@ const ROLE_DEFAULTS = {
 };
 const PRESENTER_KINDS = ['المالك', 'مكتب عقاري', 'مسوق عقاري'];
 const PARTIES = [['owner', 'المالك'], ['seller', 'البائع'], ['buyer', 'المشتري'], ['broker', 'الوسيط'], ['tenant', 'الساكن (المستأجر)']];
-const FLOORS = ['بدروم', 'أرضي', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر', 'روف'];
+const FLOORS = ['بدروم', 'أرضي', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر', 'الحادي عشر', 'الثاني عشر', 'الثالث عشر', 'الرابع عشر', 'الخامس عشر', 'الأخير', 'روف', 'أرضي + أول', 'كل الأدوار'];
 const REMINDS = [[0, 'في نفس الوقت'], [30, 'قبلها بنص ساعة'], [60, 'قبلها بساعة'], [120, 'قبلها بساعتين'], [1440, 'قبلها بيوم'], [2880, 'قبلها بيومين'], [4320, 'قبلها بـ 3 أيام'], [10080, 'قبلها بأسبوع'], [43200, 'قبلها بشهر']];
 const UNIT_FIELDS = ['section', 'type', 'op', 'status', 'city', 'district', 'sub', 'street', 'plotNo', 'buildingNo', 'floor', 'unitNo', 'rooms', 'baths', 'kitchens', 'receptions', 'activities', 'area', 'price', 'links', 'desc', 'notes'];
 const CONTACT_FIELDS = ['presenterKind', 'presenterName', 'presenterPhone', 'ownerName', 'ownerPhone', 'sellerName', 'sellerPhone', 'buyerName', 'buyerPhone', 'brokerName', 'brokerPhone', 'tenantName', 'tenantPhone', 'tenantStart', 'tenantEnd'];
@@ -393,7 +426,7 @@ function defaultConfig() {
   return {
     cities: [{ name: 'مدينة بدر', districts }],
     types: {
-      R: [{ n: 'أرض', k: 'land' }, { n: 'عمارة', k: 'building' }, { n: 'شقة', k: 'unit' }, { n: 'روف', k: 'unit' }, { n: 'بدروم', k: 'unit' }, { n: 'دوبلكس', k: 'unit' }, { n: 'فيلا', k: 'building' }],
+      R: [{ n: 'أرض', k: 'land' }, { n: 'عمارة', k: 'building' }, { n: 'شقة', k: 'unit' }, { n: 'روف', k: 'unit' }, { n: 'بدروم', k: 'unit' }, { n: 'دوبلكس', k: 'unit' }, { n: 'دور كامل', k: 'unit' }, { n: 'شقق', k: 'unit' }, { n: 'فيلا', k: 'building' }],
       C: [{ n: 'محل', k: 'unit' }, { n: 'دور تجاري', k: 'unit' }, { n: 'مول', k: 'building' }, { n: 'أرض تجارية', k: 'land' }, { n: 'مكتب إداري', k: 'unit' }],
       T: [{ n: 'مصنع', k: 'building' }, { n: 'مخزن', k: 'building' }, { n: 'ورشة', k: 'building' }, { n: 'أرض صناعية', k: 'land' }]
     },
@@ -401,7 +434,7 @@ function defaultConfig() {
       C: ['يصلح لأي نشاط', 'صيدلية', 'مطعم / كافيه', 'سوبر ماركت', 'عيادة / مركز طبي', 'ملابس', 'مكتب عقارات', 'بنك / خدمات مالية', 'حضانة / تعليم', 'جيم'],
       T: ['يصلح لأي نشاط', 'صناعات غذائية', 'صناعات كيماوية', 'صناعات هندسية / معدنية', 'بلاستيك', 'أخشاب وأثاث', 'ملابس ونسيج', 'تخزين']
     },
-    migr: ['d1'],
+    migr: ['d1', 't1'],
     apptTypes: ['تسجيل شراء', 'تسجيل بيع', 'معاينة', 'توقيع عقد', 'تسليم', 'تحصيل', 'تجديد إيجار', 'انتهاء عقد إيجار', 'أخرى']
   };
 }
@@ -473,6 +506,7 @@ async function makeFirebaseDB(cfg) {
     listenWhere: (c, f, v, cb, err) => F.onSnapshot(F.query(col(c), F.where(f, '==', v)), s => cb(arr(s)), err),
     getWhere: async (c, f, v) => arr(await F.getDocs(F.query(col(c), F.where(f, '==', v)))),
     newId: c => F.doc(col(c)).id,
+    incr: (c, id, fields) => F.setDoc(F.doc(db, c, id), Object.fromEntries(fields.map(f => [f, F.increment(1)])), { merge: true }),
     listenDoc: (c, id, cb, err) => F.onSnapshot(d(c, id), s => cb(s.exists() ? { id: s.id, ...s.data() } : null), err),
     batch: async ops => { const b = F.writeBatch(db); ops.forEach(o => { if (o.op === 'set') b.set(d(o.c, o.id), clean(o.data), o.merge ? { merge: true } : {}); else if (o.op === 'update') b.update(d(o.c, o.id), clean(o.data)); else b.delete(d(o.c, o.id)); }); await b.commit(); },
     createUnit: (sec, unit, extra, preId) => F.runTransaction(db, async t => {
@@ -514,6 +548,7 @@ function makeLocalDB() {
     listenWhere: (c, f, v, cb) => { const g = () => cb(Object.entries(co(c)).map(([id, x]) => clean({ id, ...x })).filter(x => x[f] === v)); (L[c] = L[c] || []).push(g); setTimeout(g, 0); return () => { L[c] = L[c].filter(x => x !== g); }; },
     getWhere: async (c, f, v) => Object.entries(co(c)).map(([id, x]) => clean({ id, ...x })).filter(x => x[f] === v),
     newId: () => rid(),
+    incr: async (c, id, fields) => { const o = co(c); o[id] = o[id] || {}; fields.forEach(f => o[id][f] = (o[id][f] || 0) + 1); save(); },
     listenDoc: (c, id, cb) => { const k = c + '/' + id; const f = () => { const v = co(c)[id]; cb(v ? clean({ id, ...v }) : null); }; (D[k] = D[k] || []).push(f); setTimeout(f, 0); return () => { D[k] = D[k].filter(x => x !== f); }; },
     batch: async ops => { ops.forEach(o => { if (o.op === 'set') co(o.c)[o.id] = o.merge ? { ...(co(o.c)[o.id] || {}), ...clean(o.data) } : clean(o.data); else if (o.op === 'update') co(o.c)[o.id] = { ...co(o.c)[o.id], ...clean(o.data) }; else delete co(o.c)[o.id]; }); save(); [...new Set(ops.map(o => o.c))].forEach(emit); },
     createUnit: async (sec, unit, extra, preId) => { const cr = co('counters'); const n = (cr[sec] && cr[sec].next) || 1; cr[sec] = { next: n + 1 }; const id = preId || rid(); const code = sec + '-' + String(n).padStart(4, '0'); co('units')[id] = clean({ ...unit, code, seq: n }); if (extra.contacts) co('units_contacts')[id] = clean(extra.contacts); if (extra.comm) co('units_comm')[id] = clean(extra.comm); save(); ['units', 'units_contacts', 'units_comm', 'counters'].forEach(emit); return { id, code }; }
@@ -529,7 +564,9 @@ const S = {
 };
 const EMPTY_F = () => ({ section: '', op: '', status: '', q: '', qf: 'all', cat: '', type: '', district: '', maxPrice: '', minRooms: '', sort: 'new' });
 const isAdmin = () => S.me?.role === 'admin';
-const can = p => isAdmin() || !!(S.me?.perms || {})[p];
+const can = p => isAdmin() || (p !== 'seeOwner' && !!(S.me?.perms || {})[p]);
+// بيانات المالك والأطراف: المدير بس يشوفها. الموظف يقدر يكتبها وهو بيضيف وحدة جديدة بس ما يشوفهاش بعد كده
+const canEnterOwner = isNew => isAdmin() || (isNew && can('add') && S.me?.role === 'employee');
 const isPub = () => S.me?.role === 'publisher';
 const canEditUnit = u => can('edit') || (isPub() && !!u && u.createdBy === S.auth?.uid);
 const wantPublic = u => !!u && u.status === 'available' && !u.hidePub && u.approved !== false;
@@ -627,6 +664,11 @@ function resubscribe(force) {
   sub('units', true, () => isPub() ? DB.listenWhere('units', 'createdBy', S.auth.uid, a => { setConn(true); onUnits(a); }, errh) : DB.listen('units', (a, m) => { setConn(!(m && m.fromCache)); if (m && m.fromCache && !a.length && S.units.length) return; onUnits(a); }, errh));
   sub('config', true, () => DB.listenDoc('lists', 'main', d => {
     if (!d && isAdmin()) { DB.set('lists', 'main', defaultConfig()); return; }
+    if (d && !(d.migr || []).includes('t1') && (isAdmin() || (can('add') && !isPub()))) {
+      const C = JSON.parse(JSON.stringify(d)); const R0 = (C.types && C.types.R) || [];
+      [{ n: 'دور كامل', k: 'unit' }, { n: 'شقق', k: 'unit' }].forEach(t => { if (!R0.some(x => x.n === t.n)) R0.splice(Math.max(0, R0.findIndex(x => x.n === 'فيلا')), 0, t); });
+      C.types.R = R0; C.migr = [...(C.migr || []), 't1']; DB.set('lists', 'main', C).catch(() => { });
+    }
     if (d && !(d.migr || []).includes('d1') && (isAdmin() || (can('add') && !isPub()))) {
       const C = clean(d); delete C.id; const ct = C.cities.find(c => c.name === 'مدينة بدر') || C.cities[0];
       if (ct) NEW_DISTRICTS.forEach(n => { if (!ct.districts.some(x => x.name === n)) ct.districts.push({ name: n, subs: [] }); });
@@ -691,7 +733,7 @@ async function log(action, target, details, changes) {
 
 // ================== Router & render ==================
 const backRow = () => `<div class="backrow"><a class="btn sm" onclick="App.back()">→ رجوع</a></div>`;
-function route() { if (S.authReady && !S.auth) { showPublic(); return; } S.navCount = (S.navCount || 0) + 1; const h = (location.hash || '#home').slice(1).split('/'); S.view = h[0] || 'home'; S.arg = h[1] ? decodeURIComponent(h[1]) : null; S.form = null; render(); window.scrollTo(0, 0); }
+function route() { if (S.authReady && !S.auth) { showPublic(); return; } if (location.hash.slice(1) === 'people' && isAdmin()) loadStats(); S.navCount = (S.navCount || 0) + 1; const h = (location.hash || '#home').slice(1).split('/'); S.view = h[0] || 'home'; S.arg = h[1] ? decodeURIComponent(h[1]) : null; S.form = null; render(); window.scrollTo(0, 0); }
 const go = h => { if (location.hash === '#' + h) route(); else location.hash = h; };
 function refresh() {
   if (!S.me) return;
@@ -705,7 +747,7 @@ function render() {
   if (!S.me) return;
   S.pending = false; document.title = APP_NAME;
   const v = S.view;
-  const body = v === 'list' ? viewList() : v === 'unit' ? viewUnit() : (v === 'new' || v === 'edit') ? viewForm() : v === 'appts' ? viewAppts() : v === 'settings' ? viewSettings() : v === 'account' ? viewAccount() : viewHome();
+  const body = v === 'list' ? viewList() : v === 'unit' ? viewUnit() : (v === 'new' || v === 'edit') ? viewForm() : v === 'appts' ? viewAppts() : v === 'settings' ? viewSettings() : v === 'account' ? viewAccount() : v === 'people' ? viewPeople() : viewHome();
   const back = v === 'home' ? '' : backRow();
   $('#app').innerHTML = `<div class="top" id="hdr"></div><div class="wrap v-${v}" id="main">${back}${body}</div>${bottomNav()}`;
   renderHeader();
@@ -730,6 +772,7 @@ function renderHeader() {
     <a onclick="App.openList({})" class="mhide ${S.view === 'list' ? 'on' : ''}">📋<span class="lb">الوحدات</span></a>
     ${can('appts') ? `<a onclick="App.go('appts')" class="${S.view === 'appts' ? 'on' : ''}">🔔${n ? `<span class="badge">${n}</span>` : ''}<span class="lb">المواعيد</span></a>` : ''}
     ${isAdmin() ? `<a onclick="App.openSupport()" title="طلبات المساعدة والحسابات الجديدة">🛟${adminAlerts() ? `<span class="badge">${adminAlerts()}</span>` : ''}<span class="lb">الطلبات</span></a>` : ''}
+    ${isAdmin() || S.me.role === 'employee' ? `<a onclick="App.go('people')" class="${S.view === 'people' ? 'on' : ''}">👥<span class="lb">الأعضاء</span></a>` : ''}
     ${isAdmin() ? `<a onclick="App.go('settings')" class="${S.view === 'settings' && S.settingsTab !== 'support' ? 'on' : ''}">⚙️<span class="lb">الإدارة</span></a>` : ''}
     ${canShowInstall() ? `<a onclick="App.install()" title="تثبيت البرنامج كأيقونة على الجهاز">📥<span class="lb">تثبيت</span></a>` : ''}
     ${can('add') ? `<a onclick="App.go('new')" class="mhide xaddnav">+ أضف وحدة</a>` : ''}
@@ -763,7 +806,7 @@ function bellItems() { const now = Date.now(), end = dayStart() + 864e5; return 
 function bellCount() { return can('appts') ? bellItems().length : 0; }
 const SLOGAN = 'موازن - براند العقار في مصر';
 const CATS = [
-  { k: 'apt', n: 'شقق', i: '🏠', m: u => u.section === 'R' && /شقة|دوبلكس|روف|بدروم/.test(u.type || '') },
+  { k: 'apt', n: 'شقق', i: '🏠', m: u => u.section === 'R' && /شقة|شقق|دوبلكس|روف|بدروم|دور كامل/.test(u.type || '') },
   { k: 'land', n: 'أراضي', i: '🟫', m: u => /أرض/.test(u.type || '') },
   { k: 'bld', n: 'عمارات وفيلات', i: '🏢', m: u => /عمارة|فيلا/.test(u.type || '') },
   { k: 'shop', n: 'محلات ومولات', i: '🏪', m: u => u.section === 'C' && /محل|مول|دور تجاري/.test(u.type || '') },
@@ -774,7 +817,7 @@ const PRICE_STEPS = [500000, 1000000, 1500000, 2000000, 3000000, 5000000, 100000
 const fmtM = n => n >= 1e6 ? (n / 1e6).toLocaleString('en-US', { maximumFractionDigits: 1 }) + ' مليون' : fmt(n / 1000) + ' ألف';
 const catIcon = u => (CATS.find(c => c.m(u)) || { i: '🏠' }).i;
 const byNew = (a, b) => (b.createdAt || 0) - (a.createdAt || 0);
-function unitTitle(u) { const f = u.floor ? (/^(أرضي|روف|بدروم)$/.test(u.floor) ? ' — ' + u.floor : ' — الدور ' + u.floor) : ''; return `${u.type || ''}${u.area ? ' ' + fmt(u.area) + ' م²' : ''}${f}`; }
+function unitTitle(u) { const f = u.floor ? (/^(أرضي|روف|بدروم|كل الأدوار|أرضي \+ أول)$/.test(u.floor) ? ' — ' + u.floor : ' — الدور ' + u.floor) : ''; return `${u.type || ''}${u.area ? ' ' + fmt(u.area) + ' م²' : ''}${f}`; }
 const locLine = u => [u.city, u.district, u.sub].filter(Boolean).join(' · ');
 function specIcons(u) {
   const p = [];
@@ -784,13 +827,14 @@ function specIcons(u) {
   return p.slice(0, 3).map(x => `<span>${x}</span>`).join('');
 }
 function priceHTML(u, big) { const rent = u.op === 'تأجير'; return u.price ? `${fmt(u.price)} <small>${big ? 'جنيه' : 'ج'}${rent ? ' / شهر' : ''}</small>` : '<small>السعر عند الطلب</small>'; }
+const userRoleName = uid => { const x = S.users.find(y => y.id === uid); return x && ROLES[x.role] ? ` <small>(${ROLES[x.role]})</small>` : ''; };
 function unitCard(u, pub) {
   const rent = u.op === 'تأجير';
   const open = pub ? `location.hash='u/${u.id}'` : `App.go('unit/${u.id}')`;
   return `<div class="xcard" onclick="${open}"><div class="xph ${u.thumb ? '' : 'noimg'}" ${u.thumb ? `style="background-image:url('${u.thumb}')"` : ''}>${u.thumb ? '' : `<span class="ni">${catIcon(u)}</span>`}
     <span class="xbdg ${rent ? 'rent' : ''}">${OP_BADGE[u.op] || esc(u.op)}</span>${u.photoCount ? `<span class="xcnt">📷 ${u.photoCount}</span>` : ''}${!pub && u.approved === false ? '<span class="xpend">⏳ مستنية الموافقة</span>' : !pub && u.hidePub ? '<span class="xpub" title="مخفية من صفحة العملاء">🙈</span>' : ''}${u.status === 'sold' ? '<div class="xsold"><span>تم البيع</span></div>' : ''}</div>
     <div class="xcb"><div class="xprice">${priceHTML(u)}</div><div class="xtt">${esc(unitTitle(u))}</div><div class="xloc">📍 ${esc(locLine(u))}</div>
-    <div class="xspecs">${specIcons(u)}</div><div class="xfoot"><span class="xcode ltr">${esc(u.code)}</span>${pub && u.status === 'available' ? '' : stBadge(u.status)}</div></div></div>`;
+    <div class="xspecs">${specIcons(u)}</div><div class="xfoot"><span class="xcode ltr">${esc(u.code)}</span>${pub && u.status === 'available' ? '' : stBadge(u.status)}</div>${!pub && isAdmin() && u.createdByName ? `<div class="xby">👤 الناشر: <b>${esc(u.createdByName)}</b>${userRoleName(u.createdBy)}</div>` : ''}</div></div>`;
 }
 function viewHome() {
   const all = S.units, C = cfg();
@@ -803,7 +847,7 @@ function viewHome() {
    <form class="xsbox" onsubmit="event.preventDefault();App.homeSearch()">
     <div class="xstabs">${[['', 'الكل'], ['بيع', 'بيع'], ['تأجير', 'إيجار'], ['وساطة', 'وساطة'], ['إدارة', 'إدارة']].map(([v, n]) => `<span class="${hop === v ? 'on' : ''}" onclick="App.setHop('${v}')">${n}</span>`).join('')}</div>
     <div class="xsf">
-     <label class="xfld wide"><small>ابحث</small><input id="hq" type="search" placeholder="الكود أو المنطقة أو اسم المالك…"></label>
+     <label class="xfld wide"><small>ابحث</small><input id="hq" type="search" placeholder="${isAdmin() ? 'الكود أو المنطقة أو اسم المالك…' : 'الكود أو المنطقة أو النوع…'}"></label>
      <label class="xfld"><small>نوع الوحدة</small><select id="htype"><option value="">الكل</option>${types.map(t => `<option>${esc(t)}</option>`).join('')}</select></label>
      <label class="xfld"><small>المنطقة</small><select id="hdist"><option value="">الكل</option>${dists.map(t => `<option>${esc(t)}</option>`).join('')}</select></label>
      <label class="xfld"><small>السعر لحد</small><select id="hprice"><option value="">أي سعر</option>${PRICE_STEPS.map(p => `<option value="${p}">${fmtM(p)}</option>`).join('')}</select></label>
@@ -1013,8 +1057,8 @@ function waText(u, link) {
   if (sp.length) L.push(sp.join(' · '));
   if (u.price) L.push(`💰 ${u.op === 'تأجير' ? 'الإيجار الشهري' : 'السعر'}: ${fmt(u.price)} جنيه`);
   if (u.desc) L.push('', u.desc.slice(0, 500));
-  if (link) L.push('', `📸 الصور والتفاصيل: ${link}`);
   L.push('', `كود الوحدة: ${u.code}`, `للتواصل: ${COMPANY.phones.join(' - ')}`, `MAWAZEN موازن العقارية — ${SLOGAN.replace('موازن - ', '')}`);
+  if (link) L.push('', `📸 الصور والتفاصيل:`, link);
   return L.join('\n');
 }
 
@@ -1064,7 +1108,7 @@ function viewForm() {
     ${inp('street', 'اسم الشارع (إن وجد)')}
     ${kind !== 'unit' ? inp('plotNo', 'رقم القطعة / الأرض') : ''}
     ${kind !== 'land' ? inp('buildingNo', 'رقم العمارة') : ''}
-    ${kind === 'unit' ? `<div><label class="f">الدور</label><input type="text" list="floors" value="${esc(u.floor ?? '')}" oninput="App.fu('floor',this.value)"></div>` + inp('unitNo', unitNoLabel(u.type)) : ''}
+    ${kind === 'unit' ? `<div><label class="f">الدور</label><select onchange="App.fu('floor',this.value)"><option value="">— اختار الدور —</option>${(u.floor && !FLOORS.includes(u.floor) ? [u.floor, ...FLOORS] : FLOORS).map(f => `<option ${u.floor === f ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select></div>` + inp('unitNo', unitNoLabel(u.type)) : ''}
   </div></div>
   ${showRooms ? `<div class="card"><h3>مواصفات الوحدة</h3><div class="grid">
     ${inp('rooms', 'عدد الغرف', 'text', 'inputmode="numeric" dir="ltr"')}${inp('baths', 'عدد الحمامات', 'text', 'inputmode="numeric" dir="ltr"')}
@@ -1076,7 +1120,7 @@ function viewForm() {
     ${!rent ? `<div><label class="f">سعر المتر</label><div id="ppm" style="padding:8px 0;font-weight:800;color:var(--gold2)"></div></div>` : ''}
     ${can('seeCommission') ? `<div><label class="f">نسبتي (العمولة) %</label><input type="text" inputmode="decimal" dir="ltr" value="${esc(F.m.pct ?? '')}" oninput="App.fm(this.value)"></div><div><label class="f">قيمة العمولة</label><div id="commv" style="padding:8px 0;font-weight:800;color:var(--ok)"></div></div>` : ''}
   </div></div>
-  ${can('seeOwner') ? `<div class="card"><h3>📣 العارض (مين عارض الوحدة)</h3><div class="grid">
+  ${canEnterOwner(!F.id) ? `${!isAdmin() ? '<div class="xpendbox">🔒 بيانات المالك والأطراف بتتحفظ وتظهر للمدير بس — بعد الحفظ مش هتظهرلك.</div>' : ''}<div class="card"><h3>📣 العارض (مين عارض الوحدة)</h3><div class="grid">
     <div><label class="f">نوع العارض</label><select onchange="App.fc('presenterKind',this.value)">${opt(PRESENTER_KINDS, c.presenterKind)}</select></div>
     ${cinp('presenterName', 'اسم العارض', 'text', 'list="people"')}${cinp('presenterPhone', 'تليفون العارض', 'tel', 'dir="ltr"')}
   </div></div>
@@ -1224,6 +1268,56 @@ function setBackup() {
   <p class="mut">النسخة الكاملة فيها الوحدات والأطراف والعمولات والمواعيد والقوائم.</p></div>
   <div class="card"><h3>معلومات</h3><div class="kv"><div><span>عدد الوحدات</span><span>${S.units.length}</span></div><div><span>عدد المستخدمين</span><span>${S.users.length}</span></div><div><span>عدد المواعيد</span><span>${S.appts.length}</span></div></div></div>`;
 }
+// ===== الأعضاء: إحصائيات (للمدير) + بحث بالاسم عن الشغل اللي كل عضو نشره (للمدير والموظفين) =====
+function viewPeople() {
+  if (!(isAdmin() || S.me.role === 'employee')) return '<div class="empty">الصفحة دي للمدير والموظفين بس</div>';
+  const q = norm(S.pq || '');
+  const groups = {};
+  S.units.forEach(u => { const k = u.createdBy || '?'; (groups[k] = groups[k] || { uid: k, name: u.createdByName || 'غير معروف', units: [] }).units.push(u); });
+  if (isAdmin()) S.users.forEach(x => { if (!groups[x.id]) groups[x.id] = { uid: x.id, name: x.name, units: [] }; else groups[x.id].name = x.name; });
+  let list = Object.values(groups).map(g => ({ ...g, user: S.users.find(x => x.id === g.uid) }));
+  if (q) list = list.filter(g => norm([g.name, g.user?.username, g.user?.phone].join(' ')).includes(q));
+  list.sort((a, b) => b.units.length - a.units.length || a.name.localeCompare(b.name, 'ar'));
+  const one = q && list.length === 1 ? list[0] : (S.pSel ? list.find(g => g.uid === S.pSel) : null);
+  const st = S.stats || {};
+  const U = S.users, cnt = r => U.filter(x => x.role === r).length;
+  return `<h1>👥 الأعضاء</h1>
+  ${isAdmin() ? `<div class="xstats">
+    <div><b>${U.length}</b><span>إجمالي المشتركين</span></div>
+    <div><b>${cnt('employee')}</b><span>موظفين</span></div>
+    <div><b>${cnt('publisher')}</b><span>ناشرين</span></div>
+    <div><b>${cnt('viewer')}</b><span>مشاهدين (مستنيين تفعيل)</span></div>
+    <div class="on"><b>${U.filter(online).length}</b><span>🟢 متصلين دلوقتي</span></div>
+    <div><b>${st.today ?? '…'}</b><span>زوار النهارده</span></div>
+    <div><b>${st.week ?? '…'}</b><span>زوار آخر 7 أيام</span></div>
+    <div><b>${st.total ?? '…'}</b><span>إجمالي الزيارات</span></div>
+    <div><b>${st.devices ?? '…'}</b><span>أجهزة مختلفة زارت الصفحة</span></div>
+  </div>
+  ${U.filter(online).length ? `<div class="mut" style="margin:-4px 0 12px">🟢 متصل دلوقتي: ${U.filter(online).map(x => `<b>${esc(x.name)}</b>`).join('، ')}</div>` : ''}` : ''}
+  <div class="card"><h3>🔎 بحث بالاسم</h3><input type="search" id="pq" placeholder="اكتب اسم العضو أو الموظف أو الناشر…" value="${esc(S.pq || '')}" oninput="App.setPq(this.value)" style="font-size:16px;padding:10px 12px">
+   <div class="mut" style="margin-top:6px">اضغط على أي اسم يظهرلك كل الوحدات اللي نشرها.</div></div>
+  <div class="scroll"><table class="t"><tr><th>الاسم</th>${isAdmin() ? '<th>اسم المستخدم</th><th>النوع</th><th>الحالة</th>' : ''}<th>عدد الوحدات</th><th>متاحة</th><th>آخر وحدة</th><th></th></tr>
+  ${list.map(g => { const last = [...g.units].sort(byNew)[0]; return `<tr class="${one && one.uid === g.uid ? 'sel' : ''}"><td class="nowrap"><b>${esc(g.name)}</b></td>${isAdmin() ? `<td class="ltr nowrap">${esc(g.user?.username || '')}</td><td class="nowrap">${esc(ROLES[g.user?.role] || '')}</td><td class="nowrap">${g.user ? (online(g.user) ? '🟢 متصل' : g.user.lastSeen ? 'آخر ظهور ' + fmtDT(g.user.lastSeen) : '—') : ''}</td>` : ''}<td><b>${g.units.length}</b></td><td>${g.units.filter(u => u.status === 'available').length}</td><td class="nowrap">${last ? fmtDT(last.createdAt) : '—'}</td><td>${g.units.length ? `<a class="btn sm" onclick="App.pickPerson('${g.uid}')">عرض شغله</a>` : ''}</td></tr>`; }).join('') || `<tr><td colspan="8" class="mut">مفيش حد بالاسم ده</td></tr>`}</table></div>
+  ${one ? `<div class="xhrow" style="margin-top:16px"><h2>وحدات ${esc(one.name)} (${one.units.length})</h2></div><div class="xcards">${[...one.units].sort(byNew).map(u => unitCard(u)).join('')}</div>` : ''}`;
+}
+async function loadStats() {
+  if (!isAdmin() || DB.kind !== 'firebase') { S.stats = { today: 0, week: 0, total: 0, devices: 0 }; return; }
+  try {
+    const days = [...Array(7)].map((_, i) => dayKey(Date.now() - i * 864e5));
+    const [v, ...ds] = await Promise.all([DB.get('stats', 'visits').catch(() => null), ...days.map(d => DB.get('visits_days', d).catch(() => null))]);
+    S.stats = { total: v?.n || 0, devices: v?.devices || 0, today: ds[0]?.n || 0, week: ds.reduce((a, x) => a + (x?.n || 0), 0) };
+  } catch (e) { S.stats = { today: '؟', week: '؟', total: '؟', devices: '؟' }; }
+  if (S.view === 'people') render();
+}
+const dayKey = t => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+function recordVisit() {
+  try {
+    if (DB.kind !== 'firebase' || S.auth || SS.getItem('mwz_v')) return; SS.setItem('mwz_v', '1');
+    const newDev = !LS.getItem('mwz_dev'); if (newDev) LS.setItem('mwz_dev', '1');
+    DB.incr('stats', 'visits', newDev ? ['n', 'devices'] : ['n']).catch(() => { });
+    DB.incr('visits_days', dayKey(Date.now()), ['n']).catch(() => { });
+  } catch (e) { }
+}
 function viewAccount() {
   return `<h1>حسابي</h1><div class="card"><div class="kv"><div><span>الاسم</span><span>${esc(S.me.name)}</span></div><div><span>اسم المستخدم</span><span class="ltr">${esc(S.me.username)}</span></div><div><span>النوع</span><span>${ROLES[S.me.role]}</span></div>
    <div><span>الصلاحيات</span><span>${S.me.role === 'admin' ? 'كل الصلاحيات' : PERMS.filter(p => can(p.k)).map(p => p.n).join('، ') || 'مشاهدة وبحث فقط'}</span></div></div></div>
@@ -1239,6 +1333,7 @@ function viewAccount() {
    <li>افتحه ودوس <b>+</b> واكتب اسم الاشتراك ده بالظبط: <b class="ltr" style="font-size:17px">${NTFY_TOPIC}</b> <a class="btn sm" onclick="navigator.clipboard&&navigator.clipboard.writeText('${NTFY_TOPIC}').then(()=>toast('✅ اتنسخ','ok'))">نسخ</a></li>
    <li>دوس <b>Subscribe</b>، وبعدين جرّب الزرار ده:</li></ol>
    <a class="btn g" onclick="App.testPush()">📲 ابعت إشعار تجربة</a> <span class="mut">ما تبعتش الاسم ده لحد — اللي معاه يقدر يشوف الإشعارات.</span></div>` : ''}
+  <div class="card"><h3>📱 باركود البرنامج</h3><p>اطبعه على الإعلانات والكروت واليافطات: أي حد يمسحه بالموبايل يفتح صفحة موازن والوحدات المعروضة.</p><a class="btn g" onclick="App.showQR()">📱 عرض وتحميل الباركود</a></div>
   <div class="card"><h3>🛟 مساعدة</h3><p>عندك مشكلة في البرنامج؟ ابعتها للمدير وهتوصله فوراً.</p><a class="btn" onclick="App.helpForm()">ابعت مشكلة للمدير</a></div>
   <div class="card"><h3>معلومات الاتصال</h3><div class="kv"><div><span>الاتصال بالسيرفر</span><span>${S.connOk ? '🟢 متصل' : '🔴 مش متصل'}</span></div><div><span>آخر تحديث للبيانات</span><span>${S.lastSync ? fmtDT(S.lastSync) : '—'}</span></div><div><span>عدد الوحدات اللي ظاهرة</span><span>${S.units.length}</span></div><div><span>نسخة البرنامج</span><span class="ltr">${APP_VERSION}</span></div><div><span>الجهاز</span><span>${esc(device())}</span></div></div></div>
   ${'Notification' in window && can('appts') ? `<div class="card"><h3>الإشعارات</h3><p>${Notification.permission === 'granted' ? '✅ الإشعارات شغالة على الجهاز ده' : 'فعّل الإشعارات عشان يظهرلك التذكير حتى لو البرنامج في الخلفية.'}</p>${Notification.permission !== 'granted' ? '<a class="btn" onclick="App.enableNotif()">🔔 تفعيل</a>' : ''}</div>` : ''}`;
@@ -1337,6 +1432,28 @@ const App = {
     try { await DB.add('support', d); pushAdmin(d.kind === 'login' ? '🔐 حد مش عارف يدخل البرنامج' : '🛟 طلب مساعدة', `${d.name}${d.username ? ' (' + d.username + ')' : ''}: ${d.message}`, '#settings'); App.closeModal(); toast('✅ طلبك وصل للمدير، وهيكلمك قريب', 'ok', '', 7000); } catch (x) { e.textContent = authErr(x); $('#h_btn').disabled = false; }
   },
   openSupport() { S.settingsTab = 'support'; go('settings'); },
+  setPq(v) { S.pq = v; S.pSel = null; const p = document.activeElement && document.activeElement.selectionStart; render(); const el = $('#pq'); if (el) { el.focus(); try { el.setSelectionRange(p, p); } catch (e) { } } },
+  pickPerson(uid) { S.pSel = uid; render(); setTimeout(() => { const c = document.querySelector('.v-people .xcards'); if (c) c.scrollIntoView({ behavior: 'smooth' }); }, 50); },
+  showQR() {
+    const url = location.origin + location.pathname;
+    let svg = ''; try { const q = qrcode(0, 'H'); q.addData(url); q.make(); svg = q.createSvgTag(8, 2); } catch (e) { }
+    modal(`<h2>📱 باركود برنامج موازن</h2><p>امسح الباركود بكاميرا الموبايل يفتح صفحة موازن العقارية على طول.</p>
+      <div class="xqr" id="xqr">${svg}<img src="${LOGO_SRC}" alt=""></div><div class="ltr mut" style="text-align:center;margin:6px 0 10px">${esc(url)}</div>
+      <div class="row" style="justify-content:center"><a class="btn g" onclick="App.dlQR()">⬇️ تحميل الباركود كصورة</a><a class="btn" onclick="App.closeModal()">إغلاق</a></div>`);
+  },
+  async dlQR() {
+    const url = location.origin + location.pathname, W = 1000;
+    const q = qrcode(0, 'H'); q.addData(url); q.make(); const n = q.getModuleCount();
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = W + 220; const x = cv.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); const m = 60, cs = (W - 2 * m) / n;
+    x.fillStyle = '#14284b'; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) x.fillRect(m + c * cs, m + r * cs, Math.ceil(cs), Math.ceil(cs));
+    const img = new Image(); img.src = LOGO_SRC; await new Promise(r => { img.onload = r; img.onerror = r; });
+    const L = W * 0.22; x.fillStyle = '#fff'; x.fillRect((W - L) / 2 - 10, (W - L) / 2 - 10, L + 20, L + 20); try { x.drawImage(img, (W - L) / 2, (W - L) / 2, L, L); } catch (e) { }
+    x.fillStyle = '#14284b'; x.textAlign = 'center'; x.font = 'bold 54px Cairo, sans-serif'; x.fillText('موازن العقارية — MAWAZEN', W / 2, W + 70);
+    x.fillStyle = '#a07d2a'; x.font = 'bold 38px Cairo, sans-serif'; x.fillText(COMPANY.phones.join('   ·   '), W / 2, W + 140);
+    x.fillStyle = '#667085'; x.font = '28px Cairo, sans-serif'; x.fillText('امسح الكود لعرض الوحدات', W / 2, W + 192);
+    const a = document.createElement('a'); a.download = 'باركود-موازن.png'; a.href = cv.toDataURL('image/png'); a.click();
+  },
   testPush() { if (DB.kind !== 'firebase') return toast('الإشعارات بتشتغل في النسخة الحقيقية بس', 'bad'); pushAdmin('✅ إشعار تجربة — موازن العقارية', 'لو الرسالة دي وصلتك، الإشعارات شغالة على موبايلك', '#home'); toast('اتبعت — لو مشترك في ntfy هيوصلك خلال ثواني', 'ok'); },
   async resolveSupport(id) {
     const note = await dlg({ title: 'تم حل المشكلة', text: 'اكتب الحل باختصار (اختياري):', input: true, allowEmpty: true, ok: 'حفظ' });
@@ -1442,7 +1559,7 @@ const App = {
     unit.links = F.links.map(l => l.trim()).filter(Boolean).map(safeUrl).slice(0, MAX_LINKS);
     const ML = F.mediaInit ? F.mediaList : null;
     if (ML) { unit.photoCount = ML.length; unit.thumb = ML.length ? await makeThumb(ML[0].data).catch(() => '') : ''; }
-    const contacts = can('seeOwner') ? Object.fromEntries(CONTACT_FIELDS.map(f => [f, String(F.c[f] || '').trim()])) : null;
+    const contacts = canEnterOwner(!F.id) ? Object.fromEntries(CONTACT_FIELDS.map(f => [f, String(F.c[f] || '').trim()])) : null;
     const comm = can('seeCommission') ? { pct: num(F.m.pct) } : null;
     const now = Date.now(); b.disabled = true; e.textContent = '';
     try {
@@ -1601,7 +1718,9 @@ window.addEventListener('appinstalled', () => { installEvt = null; toast('✅ ا
 const canShowInstall = () => !isStandalone() && !window.MWZ_DEMO;
 App.install = async () => {
   if (installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch (e) { } installEvt = null; renderHeader(); return; }
-  modal(`<h2>📥 تثبيت البرنامج كأيقونة</h2>
+  const inApp = /FBAN|FBAV|FB_IAB|Instagram|Messenger|WhatsApp|Line\//i.test(navigator.userAgent);
+  modal(`<h2>📥 تحميل تطبيق موازن على جهازك</h2>
+    ${inApp ? `<div class="xpendbox"><b>إنت فاتح الصفحة من جوه فيسبوك أو واتساب.</b> عشان تنزّل التطبيق لازم تفتحها في المتصفح الأول: دوس النقط التلاتة <b>⋮</b> أو <b>…</b> فوق ← <b>«فتح في المتصفح»</b> (Chrome أو Safari)، وبعدين دوس «📥 تحميل التطبيق» تاني.</div>` : ''}
     ${isIOS() ? `<p><b>على الآيفون (Safari):</b></p><ol><li>دوس زرار المشاركة <b>⬆️</b> تحت.</li><li>اختار <b>«إضافة إلى الشاشة الرئيسية»</b>.</li><li>دوس <b>«إضافة»</b>.</li></ol>`
       : /Android/.test(navigator.userAgent) ? `<p><b>على أندرويد (Chrome):</b></p><ol><li>دوس النقط التلاتة <b>⋮</b> فوق.</li><li>اختار <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</li></ol>`
       : `<p><b>على الكمبيوتر (Chrome أو Edge):</b></p><ol><li>دوس النقط التلاتة <b>⋮</b> فوق على اليمين.</li><li>اختار <b>«حفظ ومشاركة» ← «تثبيت الصفحة كتطبيق»</b> (في Edge: «التطبيقات ← تثبيت هذا الموقع كتطبيق»).</li><li>دوس <b>«تثبيت»</b>، والأيقونة هتظهر على سطح المكتب وفي قائمة ابدأ.</li></ol>`}
@@ -1639,8 +1758,8 @@ const waCompany = (msg) => 'https://wa.me/2' + COMPANY.phones[0] + '?text=' + en
 const fbBtn = (cls = 'btn xfb') => COMPANY.fb ? `<a class="${cls}" href="${esc(COMPANY.fb)}" target="_blank" rel="noopener">📘 فيسبوك</a>` : '';
 function catHeader() {
   return `<div class="xpubtop"><a class="brand" onclick="location.hash=''">${LOGO}<div class="bt"><b>MAWAZEN <span class="ar">موازن العقارية</span></b><small>${CO_LINE}</small></div></a><span class="sp"></span>
-    <span class="xphones">${COMPANY.phones.map(p => `<a href="tel:${p}" class="ltr">📞 ${p}</a>`).join('')}</span><a class="btn g xwa" href="${waCompany('السلام عليكم، عايز أستفسر عن وحدات موازن العقارية')}" target="_blank" rel="noopener">💬<span class="xlbl"> واتساب</span></a>${COMPANY.fb ? `<a class="btn xfb" href="${esc(COMPANY.fb)}" target="_blank" rel="noopener">📘<span class="xlbl"> فيسبوك</span></a>` : ''}
-    ${!S.catOnly && canShowInstall() ? `<a class="btn xinb" onclick="App.install()" title="تثبيت الأيقونة">📥<span class="xlbl"> تثبيت</span></a>` : ''}<a class="btn xlog" onclick="App.goLogin()" title="دخول الموظفين والناشرين">👤<span class="xlbl"> دخول</span></a></div>`;
+    <div class="xtb"><a class="xwa" href="${waCompany('السلام عليكم، عايز أستفسر عن وحدات موازن العقارية')}" target="_blank" rel="noopener"><i>💬</i><span>واتس</span></a>${COMPANY.fb ? `<a class="xfbb" href="${esc(COMPANY.fb)}" target="_blank" rel="noopener"><i>📘</i><span>فيس</span></a>` : ''}
+    <a class="xqrb" onclick="App.showQR()"><i>📱</i><span>باركود</span></a>${canShowInstall() ? `<a class="xinb" onclick="App.install()"><i>📥</i><span>تحميل<em> التطبيق</em></span></a>` : ''}<a class="xlog" onclick="App.goLogin()"><i>👤</i><span><em>تسجيل </em>دخول</span></a></div></div>`;
 }
 function catRender() {
   if (!pubMode()) return;
@@ -1660,10 +1779,14 @@ function catRender() {
   ${!S.catOnly && canShowInstall() && !LS.getItem('mwz_inst_x') ? `<div class="xinst"><img src="icon-192.png" alt="" onerror="this.remove()"><div><b>نزّل أيقونة «موازن العقارية» على جهازك</b><br><span class="mut">تفتح الوحدات بضغطة من الكمبيوتر أو الموبايل</span></div><span class="sp"></span><a class="btn g" onclick="App.install()">📥 تثبيت</a><a class="btn sm" onclick="LS.setItem('mwz_inst_x','1');catRender()">×</a></div>` : ''}
   ${list.length ? `<div class="mut" style="margin-bottom:6px">${list.length} وحدة</div><div class="xcards">${list.map(u => unitCard(u, true)).join('')}</div>` : `<div class="empty">${PC.units.length ? 'مفيش وحدات بالبحث ده — جرّب تغيّر الاختيارات، أو كلمنا وهنساعدك' : 'مفيش وحدات معروضة حالياً — كلمنا وهنساعدك تلاقي اللي يناسبك'}</div>`}
   <div class="xpubcta"><b>عايز تعرض وحدتك عند موازن؟</b><span class="mut">اعمل حساب، والمدير يفعّلك كناشر.</span><a class="btn g" onclick="S.authTab='reg';App.goLogin()">✍️ اعمل حساب</a></div>
-  ${pubFoot()}</div>`;
+  ${pubFoot()}</div>${phonesDock()}`;
+  recordVisit();
+}
+function phonesDock() {
+  return `<div class="xdock"><div class="xdh">📞 اتصل بموازن</div>${COMPANY.phones.map(p => `<a href="tel:${p}"><i>📞</i><b class="ltr">${p}</b></a>`).join('')}<a class="xdwa" href="${waCompany('السلام عليكم، عايز أستفسر عن وحدات موازن العقارية')}" target="_blank" rel="noopener"><i>💬</i><b>واتساب</b></a></div>`;
 }
 function pubFoot() {
-  return `<div class="xpubfoot"><b>MAWAZEN موازن العقارية</b> — ${CO_LINE}<br>${COMPANY.phones.map(p => `<a href="tel:${p}" class="ltr">${p}</a>`).join(' · ')}<div class="row" style="justify-content:center;margin-top:8px"><a class="btn g sm" href="${waCompany('السلام عليكم، عايز أستفسر عن وحدات موازن العقارية')}" target="_blank" rel="noopener">💬 واتساب</a>${fbBtn('btn sm xfb')}</div></div>`;
+  return `<div class="xpubfoot"><b>MAWAZEN موازن العقارية</b> — ${CO_LINE}<br>${COMPANY.phones.map(p => `<a href="tel:${p}" class="ltr">${p}</a>`).join(' · ')}<div class="row" style="justify-content:center;margin-top:8px"><a class="btn g sm" href="${waCompany('السلام عليكم، عايز أستفسر عن وحدات موازن العقارية')}" target="_blank" rel="noopener">💬 واتساب</a>${fbBtn('btn sm xfb')}<a class="btn sm" onclick="App.showQR()">📱 باركود البرنامج</a>${canShowInstall() ? '<a class="btn sm" onclick="App.install()">📥 تحميل التطبيق</a>' : ''}</div></div>`;
 }
 App.catF = (k, v) => { PC.f[k] = v; catRender(); };
 async function catUnit(id) {

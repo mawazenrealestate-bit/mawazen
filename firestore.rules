@@ -66,8 +66,9 @@ service cloud.firestore {
       allow delete: if can('delete') && role() != 'publisher';
     }
     // بيانات الملاك والأطراف (منفصلة عشان المشاهد ما يشوفهاش)
+    // المالك والأطراف: المدير بس اللي يشوفهم (الموظف يقدر يكتبهم وهو بيضيف وحدة جديدة)
     match /units_contacts/{id} {
-      allow read: if can('seeOwner');
+      allow read: if isAdmin();
       allow create: if can('add') || can('edit');
       allow update: if can('edit');
       allow delete: if can('delete');
@@ -88,7 +89,6 @@ service cloud.firestore {
       allow update: if (can('add') || can('edit')) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['order']);
       allow delete: if can('edit') || can('delete') || (can('add') && resource.data.createdBy == request.auth.uid);
     }
-    // صفحة العملاء العامة: أي حد يقرا، والمدير بس اللي ينشر أو يشيل
     // صفحة العملاء: أي حد يقرا. الوحدات «المتاحة» بتتنشر تلقائي من المدير والموظفين (مش الناشر)
     match /public_units/{id} {
       allow read: if true;
@@ -96,6 +96,20 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['code','section','type','op','status','city','district','sub','street','floor','rooms','baths','kitchens','receptions','activities','area','price','desc','links','thumb','photoCount','createdAt','updatedAt','mediaIds','srcAt']);
       allow delete: if isAdmin() || (active() && role() == 'employee' && (can('edit') || can('delete')))
         || (active() && get(/databases/$(database)/documents/units/$(id)).data.createdBy == request.auth.uid);
+    }
+    // عداد زيارات صفحة العملاء: أي زائر يزوّد 1 بس، والمدير بس اللي يقرا
+    match /stats/{id} {
+      allow read: if isAdmin();
+      allow create: if id == 'visits' && request.resource.data.keys().hasOnly(['n', 'devices'])
+        && request.resource.data.get('n', 0) <= 1 && request.resource.data.get('devices', 0) <= 1;
+      allow update: if id == 'visits' && request.resource.data.keys().hasOnly(['n', 'devices'])
+        && request.resource.data.get('n', 0) - resource.data.get('n', 0) in [0, 1]
+        && request.resource.data.get('devices', 0) - resource.data.get('devices', 0) in [0, 1];
+    }
+    match /visits_days/{d} {
+      allow read: if isAdmin();
+      allow create: if d.size() == 10 && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1;
+      allow update: if request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == resource.data.n + 1;
     }
     // عداد الأكواد
     match /counters/{sec} {
