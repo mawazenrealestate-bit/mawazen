@@ -626,6 +626,16 @@ a.lnk{color:var(--em);font-weight:700;cursor:pointer;text-decoration:underline}
 .ofline{display:flex;gap:8px;align-items:center}.ofline input{flex:1}.ofline select{width:auto;min-width:120px}
 .ofbank{border:1px dashed var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;background:#fff}
 @media (max-width:860px){.ofcal{gap:4px}.ofcal>a,.ofcal>span{min-height:44px;font-size:14px}.ofline{flex-wrap:wrap}.ofline select{flex:1}}
+/* ===== إدخال قطع الشراكة ===== */
+.plbar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+.plact{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:12px;background:#fff;border:1px solid var(--line);font-family:Cairo;font-weight:800;cursor:pointer;box-shadow:var(--sh);color:var(--ink)}
+.plact i{font-style:normal}.plact:hover{border-color:var(--em);transform:translateY(-1px)}
+.plact.main{background:linear-gradient(135deg,#0b1626,#13253b);color:#fff;border-color:transparent}
+.plsplit{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fbfcfd}
+.plsplit label{display:flex;align-items:center;gap:6px;font-weight:600;cursor:pointer}
+.plsplit input{width:18px;height:18px}
+tr.clk{cursor:pointer}tr.clk:hover td{background:#f3faf8}
+@media print{.plbar{display:none}}
 </style>
 </head>
 <body>
@@ -633,6 +643,6 @@ a.lnk{color:var(--em);font-weight:700;cursor:pointer;text-decoration:underline}
 <div id="app"><div class="auth"><div class="card" style="text-align:center"><img src="logo.png" style="width:80px"><p>جاري التحميل…</p></div></div></div>
 <div id="toasts"></div>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
-<script src="app.js?v=2026.12.10-1"></script>
+<script src="app.js?v=2026.12.10-2"></script>
 </body>
 </html>
