@@ -1,6 +1,6 @@
 // ================== MAWAZEN — برنامج الحسابات (نسخة الويب من برنامج الأكسس) ==================
 'use strict';
-const APP_VERSION = '2026.12.10-3';
+const APP_VERSION = '2026.12.10-4';
 const ADMIN_USERNAME = 'khaled';
 const EMAIL_DOMAIN = 'mowazen-accounts.app';
 const CO_NAME = 'شركة موازن للتطوير والاستثمار والتسويق العقاري والمقاولات';
@@ -274,7 +274,7 @@ function renderAuth() {
 // ================== Routing / layout (نفس ترتيب وأسماء برنامج الأكسس) ==================
 function route() { const h = (location.hash || '#home').slice(1).split('/'); S.view = h[0] || 'home'; S.arg = h.slice(1).join('/') || null; if (S.view === 'entry') S.draft = null; if (S.view === 'accounts') S.accCur = S.arg || null; render(); window.scrollTo(0, 0); }
 let rT = null; function refresh() { clearTimeout(rT); rT = setTimeout(() => { if (S.view === 'entry' && S.draft && S.draft.dirty) return renderTotalsOnly(); if (S.view === 'accounts' && S.accDirty) return; render(); }, 60); }
-const TITLES = { home: 'الشاشة الرئيسية', entry: 'تسجيل قيد', journal: 'اليومية', search: 'بحث', accounts: 'الحسابات', statement: 'كشف حساب', detail: 'كشف حساب تفصيلى', trial: 'ميزان مراجعة', backup: 'نسخة احتياطية', users: 'المستخدمين', log: 'سجل العمليات', me: 'حسابي', inst: 'الأقساط وكشف حساب العملاء', receipt: 'سند قبض', reports: 'التقارير', rpt: 'تقرير', oblig: 'الالتزامات اللي علينا', classify: 'تصنيف الحسابات الفرعية', plots: 'قطع الشراكة', plot: 'قطعة', plotp: 'كشف حساب شريك — قطع الشراكة', projects: 'المشاريع', project: 'المشروع', office: 'خزنة المكتب', ofemp: 'الموظفين', ofpay: 'المرتبات', ofph: 'دليل التليفون', ofrpt: 'كشف خزنة المكتب', ofsearch: 'بحث — حساب المكتب' };
+const TITLES = { home: 'الشاشة الرئيسية', entry: 'تسجيل قيد', journal: 'اليومية', search: 'بحث', accounts: 'الحسابات', statement: 'كشف حساب', detail: 'كشف حساب تفصيلى', trial: 'ميزان مراجعة', backup: 'نسخة احتياطية', users: 'المستخدمين', log: 'سجل العمليات', me: 'حسابي', inst: 'الأقساط وكشف حساب العملاء', receipt: 'سند قبض', reports: 'التقارير', rpt: 'تقرير', oblig: 'الالتزامات اللي علينا', classify: 'تصنيف الحسابات الفرعية', plots: 'قطع الشراكة', plot: 'قطعة', plotp: 'كشف حساب شريك — قطع الشراكة', projects: 'المشاريع', project: 'المشروع', quick: 'تسجيل حركة', office: 'خزنة المكتب', ofemp: 'الموظفين', ofpay: 'المرتبات', ofph: 'دليل التليفون', ofrpt: 'كشف خزنة المكتب', ofsearch: 'بحث — حساب المكتب' };
 function closeDrawer() { }
 function openDrawer() { location.hash = 'home'; }
 function shell(body) {
@@ -286,13 +286,13 @@ function shell(body) {
    <div class="wtitle">${home ? '' : `<h1>${t}</h1>`}</div>
    <div class="wact">${home ? `<a class="uchip" href="#me"><span class="av">${esc(ini)}</span><span><b>${esc(S.me.name)}</b><small>${ROLES[S.me.role] || ''}</small></span></a>` : `<a class="wbtn" onclick="history.length>1?history.back():location.hash='home'" title="رجوع">→ رجوع</a><a class="wbtn home" href="#home" title="الشاشة الرئيسية">🏠 الرئيسية</a><a class="wx" href="#home" title="قفل الشاشة">✕</a>`}</div></header>
   <div class="page ${home ? 'homepage' : ''}"><div class="printhead"><img src="${LOGO}"><div><b>MAWAZEN موازن العقارية</b><small>${CO_NAME}</small><small>${t} — طُبع ${fmtDate(Date.now())}</small></div></div>${body}</div>
-  <nav class="bottomnav noprint"><a class="${home ? 'on' : ''}" href="#home"><i>🏠</i>الرئيسية</a><a class="${S.view === 'journal' ? 'on' : ''}" href="#journal"><i>📒</i>اليومية</a>${canAdd() ? `<a class="add" href="#entry"><i>＋</i>التسجيل</a>` : ''}<a class="${S.view === 'statement' ? 'on' : ''}" href="#statement"><i>📄</i>كشف حساب</a><a class="${S.view === 'search' ? 'on' : ''}" href="#search"><i>🔎</i>بحث</a></nav></div>`;
+  <nav class="bottomnav noprint"><a class="${home ? 'on' : ''}" href="#home"><i>🏠</i>الرئيسية</a><a class="${S.view === 'journal' ? 'on' : ''}" href="#journal"><i>📒</i>اليومية</a>${canAdd() ? `<a class="add" href="#quick"><i>＋</i>التسجيل</a>` : ''}<a class="${S.view === 'statement' ? 'on' : ''}" href="#statement"><i>📄</i>كشف حساب</a><a class="${S.view === 'search' ? 'on' : ''}" href="#search"><i>🔎</i>بحث</a></nav></div>`;
 }
 function render() {
   if (!S.auth) return renderAuth();
   if (!S.me) return;
   if (S.me.role === 'pending' || !S.me.active) { $('#app').innerHTML = `<div class="auth"><div class="orb a"></div><div class="orb b"></div><div class="card" style="text-align:center"><img src="${LOGO}" style="width:90px"><h2>أهلاً ${esc(S.me.name)}</h2><p style="line-height:1.9">حسابك اتعمل باسم المستخدم <b class="ltr">${esc(S.me.username)}</b>.<br>${S.me.active ? 'مستني المدير يوافق ويحدد صلاحيتك. أول ما يوافق هتلاقي البرنامج اتفتح لوحده.' : 'الحساب ده موقوف. كلّم مدير البرنامج.'}</p><button class="btn w" onclick="App.logout()">خروج</button></div></div>`; return; }
-  const V = { home: vHome, entry: vEntry, journal: vJournal, search: vSearch, accounts: vAccounts, statement: () => vStatement(false), detail: () => vStatement(true), trial: vTrial, backup: vBackup, users: vUsers, log: vLog, me: vMe, inst: vInst, receipt: vReceipt, reports: vReports, rpt: vRpt, oblig: vOblig, classify: vClassify, plots: vPlots, plot: vPlot, plotp: vPlotPartner, projects: vProjects, project: vProject, office: vOffice, ofemp: vOfEmp, ofpay: vOfPay, ofph: vOfPh, ofrpt: vOfRpt, ofsearch: vOfSearch }[S.view] || vHome;
+  const V = { home: vHome, entry: vEntry, journal: vJournal, search: vSearch, accounts: vAccounts, statement: () => vStatement(false), detail: () => vStatement(true), trial: vTrial, backup: vBackup, users: vUsers, log: vLog, me: vMe, inst: vInst, receipt: vReceipt, reports: vReports, rpt: vRpt, oblig: vOblig, classify: vClassify, plots: vPlots, plot: vPlot, plotp: vPlotPartner, projects: vProjects, project: vProject, quick: vQuick, office: vOffice, ofemp: vOfEmp, ofpay: vOfPay, ofph: vOfPh, ofrpt: vOfRpt, ofsearch: vOfSearch }[S.view] || vHome;
   if ((['backup', 'users', 'log', 'office', 'ofemp', 'ofpay', 'ofph', 'ofrpt', 'ofsearch'].includes(S.view) && !isAdmin())) { location.hash = 'home'; return; }
   const loading = (!(S.ready.entries && S.ready.accounts) && !['me', 'users', 'log', 'office', 'ofemp', 'ofpay', 'ofph', 'ofrpt', 'ofsearch'].includes(S.view)) || (['inst', 'receipt', 'rpt', 'oblig', 'reports'].includes(S.view) && !(S.ready.inst && S.ready.obl));
   $('#app').innerHTML = shell(loading ? '<div class="empty"><div class="big">⏳</div>جاري تحميل البيانات…</div>' : V());
@@ -309,7 +309,7 @@ function vHome() {
     { n: `الأقساط${dueN ? ` <span class="badge">${dueN}</span>` : ''}`, k: 'inst' }, { n: 'سند قبض', k: 'receipt' },
     { n: 'نسخة احتياطية', k: 'backup', admin: true }, { n: 'التقارير', k: 'reports' }, { n: '🏗️ المشاريع', k: 'projects', admin: true }, { n: '💰 خزنة المكتب والموظفين', k: 'office', admin: true }
   ].filter(b => !b.admin || isAdmin());
-  const bottom = [{ n: 'اليومية', k: 'journal', i: '📒' }, { n: 'الحسابات', k: 'accounts', i: '🗂️' }, { n: 'كشف حساب', k: 'statement', i: '📄' }, { n: 'بحث', k: 'search', i: '🔎' }, canAdd() ? { n: 'التسجيل اليومي', k: 'entry', i: '✍️', main: true } : null].filter(Boolean);
+  const bottom = [{ n: 'اليومية', k: 'journal', i: '📒' }, { n: 'الحسابات', k: 'accounts', i: '🗂️' }, { n: 'كشف حساب', k: 'statement', i: '📄' }, { n: 'بحث', k: 'search', i: '🔎' }, canAdd() ? { n: 'التسجيل اليومي', k: 'quick', i: '✍️', main: true } : null].filter(Boolean);
   return `<div class="splash">
     <div class="sp-center"><img src="${LOGO}" alt=""><b>MAWAZEN</b><span>موازن العقارية</span><small>${CO_NAME}</small></div>
     <div class="sp-panel"><div class="sp-clock"><small>${dateStr}</small><b>${tm}</b></div>
@@ -362,8 +362,8 @@ function vEntry() {
       <input ${dis} class="lm" value="${esc(l.memo)}" placeholder="${esc(dr.memo)}" oninput="App.lset(${i},'memo',this.value)">
       <input ${dis} value="${esc(l.pay)}" placeholder="${esc(dr.pay)}" oninput="App.lset(${i},'pay',this.value)">
       <span class="sq">${dr.id ? dr.qn : (dr.nextHint || '')}</span>
-      <input ${dis} class="dr" type="number" inputmode="decimal" min="0" step="any" value="${l.dr === '' || l.dr == null || +l.dr === 0 ? '' : l.dr}" oninput="App.lset(${i},'dr',this.value)" placeholder="مدين">
-      <input ${dis} class="cr" type="number" inputmode="decimal" min="0" step="any" value="${l.cr === '' || l.cr == null || +l.cr === 0 ? '' : l.cr}" oninput="App.lset(${i},'cr',this.value)" placeholder="دائن">
+      <input ${dis} class="dr" inputmode="decimal" value="${fmtAmt(l.dr)}" oninput="App.lset(${i},'dr',parseAmt(this.value))" onblur="this.value=fmtAmt(parseAmt(this.value))" placeholder="مدين">
+      <input ${dis} class="cr" inputmode="decimal" value="${fmtAmt(l.cr)}" oninput="App.lset(${i},'cr',parseAmt(this.value))" onblur="this.value=fmtAmt(parseAmt(this.value))" placeholder="دائن">
       ${ed ? `<button class="x" title="امسح السطر" onclick="App.ldel(${i})">✕</button>` : '<span></span>'}</div>`).join('')}</div>
    </div>
    ${ed ? '<div class="hint">السطر الأخير فاضي دايمًا زي الأكسس: أول ما تكتب فيه، سطر جديد بيظهر تحته. الحساب لازم يتختار من القائمة، والقيد ما بيتحفظش غير لو متوازن.</div>' : ''}
@@ -1348,6 +1348,81 @@ function pjGroups(c, p, t, bs, add) {
 }
 
 
+// ================== المرحلة التاسعة: «تسجيل حركة» — تسجيل سريع بخطوة واحدة، والبرنامج بيعمل المدين والدائن لوحده ==================
+// فلوس داخلة: مدين [نفس الرئيسي] / محفظة الشركة — دائن الطرف التاني
+// فلوس خارجة: مدين الطرف التاني — دائن [نفس الرئيسي] / محفظة الشركة
+// قيد من غير فلوس: مدين «إلى حساب» — دائن «من حساب»
+const QK_WALLET = 'محفظة الشركة';
+const fmtAmt = v => { const n = +String(v == null ? '' : v).replace(/,/g, ''); return v === '' || v == null || !isFinite(n) || !n ? '' : n.toLocaleString('en-US', { maximumFractionDigits: 2 }); };
+const parseAmt = s => { const t = String(s || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫]/g, '.').replace(/[^\d.]/g, ''); return t === '' ? '' : +t; };
+const qkKey = (m, s) => m + '|' + s;
+function qkPairs() { // الحسابات اللي اتسجل عليها قبل كده، الأكتر استخدامًا الأول
+  const cnt = {}, last = {};
+  S.entries.filter(e => !isVoid(e)).forEach(e => e.lines.forEach(l => { if (!l.main || !l.sub || l.sub === QK_WALLET) return; const k = qkKey(l.main, l.sub); cnt[k] = (cnt[k] || 0) + 1; if (!last[k] || (e.date || '') > last[k]) last[k] = e.date || ''; }));
+  return Object.keys(cnt).map(k => { const [m, s] = k.split('|'); return { k, m, s, n: cnt[k], last: last[k] }; }).sort((a, b) => (b.last || '').localeCompare(a.last || '') || b.n - a.n);
+}
+function qkPersons() { // كل الأسماء (الحسابات الفرعية) ومعاها المشاريع اللي اتسجلت عليها
+  const P = {};
+  qkPairs().forEach(p => { const x = P[p.s] = P[p.s] || { s: p.s, n: 0, last: '', mains: [] }; x.n += p.n; if ((p.last || '') > x.last) x.last = p.last || ''; x.mains.push({ m: p.m, n: p.n, last: p.last }); });
+  Object.values(P).forEach(x => x.mains.sort((a, b) => (b.last || '').localeCompare(a.last || '') || b.n - a.n));
+  D().subs.filter(s => s !== QK_WALLET && !P[s]).forEach(s => P[s] = { s, n: 0, last: '', mains: [] });
+  return Object.values(P).sort((a, b) => (b.last || '').localeCompare(a.last || '') || b.n - a.n);
+}
+const qkPerson = s => qkPersons().find(p => p.s === s);
+const qkWalletBal = () => D().lines.filter(l => l.sub === QK_WALLET).reduce((a, l) => a + (+l.dr || 0) - (+l.cr || 0), 0);
+function qkLines(q) {
+  const a = +q.amount || 0; if (!a) return [];
+  const P = q.party, F = q.from, T = q.to;
+  if ((P && !P.m) || (F && !F.m) || (T && !T.m)) return [];
+  if (q.kind === 'in' && P) return [{ main: P.m, sub: QK_WALLET, dr: a, cr: 0 }, { main: P.m, sub: P.s, dr: 0, cr: a }];
+  if (q.kind === 'out' && P) return [{ main: P.m, sub: P.s, dr: a, cr: 0 }, { main: P.m, sub: QK_WALLET, dr: 0, cr: a }];
+  if (q.kind === 'move' && F && T) return [{ main: T.m, sub: T.s, dr: a, cr: 0 }, { main: F.m, sub: F.s, dr: 0, cr: a }];
+  return [];
+}
+function qkPicker(slot, label, hint) {
+  const q = S.qk, v = q[slot];
+  if (v) {
+    const per = qkPerson(v.s) || { mains: [] }, used = per.mains.map(x => x.m), d = D();
+    const shown = used.slice(0, 6); if (v.m && !shown.includes(v.m)) shown.unshift(v.m);
+    const chips = shown.map(m => `<a class="${m === v.m ? 'on' : ''}" onclick="App.qkMain('${slot}','${esc(m)}')">${m === v.m ? '✓ ' : ''}${esc(m)}</a>`).join('');
+    return `<div class="qkf"><span class="qkl">${label}</span><div class="qkchosen"><span class="pjavb">${esc(String(v.s).trim().slice(0, 1))}</span><div><b>${esc(v.s)}</b><small>${per.n ? `اتسجل عليه ${per.n} مرة` : 'أول مرة يتسجل'}</small></div><a onclick="App.qkSet('${slot}',null)">تغيير</a></div></div>
+    <div class="qkf"><span class="qkl">على حساب أنهي مشروع / قطعة؟</span>
+     <div class="qkproj">${chips}<select onchange="if(this.value)App.qkMain('${slot}',this.value)"><option value="">${used.length ? 'مشروع تاني…' : 'اختار المشروع…'}</option>${d.mains.filter(m => !shown.includes(m)).map(m => `<option ${m === v.m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div>
+     <small class="qkhint">${used.length ? 'اتحط لوحده آخر مشروع اتسجل عليه الاسم ده — دوس على غيره لو الحركة تخص مشروع تاني.' : 'الاسم ده ما اتسجلش على أي مشروع قبل كده — اختار المشروع.'}</small></div>`;
+  }
+  const recent = qkPersons().filter(p => p.n).slice(0, 7);
+  return `<div class="qkf"><span class="qkl">${label}</span>
+   <div class="qkpick"><i>🔎</i><input id="qkS_${slot}" placeholder="${hint}" autocomplete="off" oninput="App.qkFilter('${slot}',this.value)" onfocus="App.qkFilter('${slot}',this.value)"></div>
+   <div class="qklist" id="qkL_${slot}"></div>
+   <div class="qkrecent">${recent.map(p => `<a onclick="App.qkSet('${slot}','${esc(p.s)}')">${esc(p.s)}</a>`).join('')}</div></div>`;
+}
+function vQuick() {
+  if (!canAdd()) return '<div class="empty">مش مسموح لك تسجل قيود.</div>';
+  const q = S.qk = S.qk || { kind: 'in', date: todayISO(), amount: '', pay: 'كاش', chk: '', memo: '', notes: '', party: null, from: null, to: null };
+  const d = D(), L = qkLines(q), wb = qkWalletBal(), a = +q.amount || 0;
+  const delta = q.kind === 'in' ? a : q.kind === 'out' ? -a : 0;
+  const kinds = [['in', '💰', 'فلوس داخلة المحفظة', 'حد دفع لنا · إيداع · تحصيل قسط'], ['out', '💸', 'فلوس خارجة من المحفظة', 'دفعنا لحد · مصروف · شراء'], ['move', '🔁', 'قيد من غير فلوس', 'بيع بالأجل · تسوية بين حسابين']];
+  const sentence = !a ? 'اكتب المبلغ واختار الحساب…' : q.kind === 'in' ? (q.party ? (q.party.m ? `دخل <b>${fmt(a)}</b> محفظة الشركة من <b>${esc(q.party.s)}</b>، على حساب <b>${esc(q.party.m)}</b>.` : 'اختار المشروع…') : 'اختار الفلوس جاية من مين…') : q.kind === 'out' ? (q.party ? (q.party.m ? `خرج <b>${fmt(a)}</b> من محفظة الشركة لـ <b>${esc(q.party.s)}</b>، على حساب <b>${esc(q.party.m)}</b>.` : 'اختار المشروع…') : 'اختار الفلوس رايحة لمين أو على إيه…') : (q.from && q.to && q.from.m && q.to.m ? `اتنقل <b>${fmt(a)}</b> من حساب <b>${esc(q.from.s)}</b> لحساب <b>${esc(q.to.s)}</b>، من غير ما المحفظة تتأثر.` : 'اختار الحسابين…');
+  return `<div class="qk">
+  <section class="qkhero"><div><span class="pjkick">MAWAZEN · تسجيل حركة</span><h1>سجّل الحركة مرة واحدة</h1><p>اكتب البيان والمبلغ واختار الحساب، والبرنامج بيعمل المدين والدائن لوحده.</p></div>
+   <div class="qkhs"><div><small>رقم القيد الجاي</small><b>${d.maxQ + 1}</b></div><div><small>رصيد محفظة الشركة</small><b>${pjN(fmt(wb))}</b></div><a class="pjbtn ghost" href="#entry">قيد متقدم (مدين/دائن) ←</a></div></section>
+  <div class="qkkinds">${kinds.map(([k, i, t, s]) => `<a class="${q.kind === k ? 'on ' + k : ''}" onclick="App.qkSet('kind','${k}')"><i>${i}</i><b>${t}</b><small>${s}</small></a>`).join('')}</div>
+  <div class="qkgrid"><div class="qkcard">
+   <div class="qkrow2"><div class="qkf"><span class="qkl">المبلغ</span><div class="qkamt"><input id="qkA" inputmode="decimal" placeholder="0" value="${esc(fmtAmt(q.amount))}" oninput="App.qkAmt(this)"><em>جنيه</em></div></div>
+    <div class="qkf"><span class="qkl">التاريخ</span><input type="date" value="${esc(q.date)}" onchange="App.qkSet('date',this.value)"></div></div>
+   ${q.kind === 'move' ? qkPicker('from', 'من حساب مين؟', 'اكتب أول حروف الاسم…') + qkPicker('to', 'إلى حساب مين؟', 'اكتب أول حروف الاسم… مثلاً: شراء') : qkPicker('party', q.kind === 'in' ? 'الفلوس جاية من مين؟' : 'الفلوس رايحة لمين / على إيه؟', 'اكتب أول حروف الاسم… مثلاً: هاني')}
+   <div class="qkf"><span class="qkl">البيان</span><textarea rows="2" placeholder="مثال: واصل تحويل بنكي من ابوبولا" oninput="App.qkSet('memo',this.value,1)">${esc(q.memo)}</textarea></div>
+   <div class="qkrow2"><div class="qkf"><span class="qkl">طريقة الدفع</span><select onchange="App.qkSet('pay',this.value)">${OF_PAYS.map(p => `<option ${p === q.pay ? 'selected' : ''}>${p}</option>`).join('')}</select></div>
+    ${q.pay === 'شيك' ? `<div class="qkf"><span class="qkl">رقم الشيك</span><input value="${esc(q.chk)}" oninput="App.qkSet('chk',this.value,1)"></div>` : `<div class="qkf"><span class="qkl">ملاحظات <small class="mut">(اختياري)</small></span><input value="${esc(q.notes)}" oninput="App.qkSet('notes',this.value,1)"></div>`}</div>
+   <div class="qkact"><a class="pjbtn gold big" id="qkSave" onclick="App.qkSave()">💾 حفظ الحركة</a><a class="pjbtn sm" onclick="App.qkReset()">مسح</a></div>
+  </div>
+  <aside class="qkside"><div class="qkprev"><h3>هيتسجل إزاي؟</h3><p class="qksent">${sentence}</p>
+    ${L.length ? `<table class="qkt"><thead><tr><th>الحساب</th><th class="n">مدين</th><th class="n">دائن</th></tr></thead><tbody>${L.map(l => `<tr><td><b>${esc(l.sub)}</b><small>${esc(l.main)}</small></td><td class="n">${l.dr ? pjN(fmt(l.dr)) : ''}</td><td class="n">${l.cr ? pjN(fmt(l.cr)) : ''}</td></tr>`).join('')}</tbody></table><div class="qkok">✓ القيد متوازن</div>` : ''}
+    ${delta ? `<div class="qkwal"><span>رصيد المحفظة</span><b>${pjN(fmt(wb))}</b><i>←</i><b class="${delta > 0 ? 'g' : 'r'}">${pjN(fmt(wb + delta))}</b></div>` : ''}</div>
+   <div class="qktip">💡 <b>مش محتاج تفكر في المدين والدائن.</b> «فلوس داخلة» يعني المحفظة زادت، و«فلوس خارجة» يعني المحفظة نقصت. والمشروع اللي تختاره هو اللي الحركة بتتسجل تحته في الكشوفات.</div></aside></div>
+  </div>`;
+}
+
 // ================== Actions ==================
 const App = {
   async login() {
@@ -2206,6 +2281,46 @@ const OFQ = {
   }
 };
 Object.assign(App, OFQ);
+const OFR = {
+  qkSet(k, v, quiet) {
+    const q = S.qk;
+    if (['party', 'from', 'to'].includes(k)) { if (v) { const per = qkPerson(v); const other = k === 'to' ? q.from : k === 'from' ? q.to : null; q[k] = { s: v, m: other && other.m ? other.m : per && per.mains[0] ? per.mains[0].m : '' }; } else q[k] = null; }
+    else q[k] = v;
+    if (k === 'kind') { q.party = null; q.from = null; q.to = null; }
+    if (!quiet) render();
+  },
+  qkMain(slot, m) { if (S.qk[slot]) { S.qk[slot].m = m; render(); } },
+  qkAmt(el) { const raw = parseAmt(el.value); S.qk.amount = raw; const pos = el.value.length - el.selectionStart; el.value = fmtAmt(raw) || (el.value.endsWith('.') ? el.value : ''); try { const p = Math.max(0, el.value.length - pos); el.setSelectionRange(p, p); } catch (e) { } clearTimeout(window._qkT); window._qkT = setTimeout(() => { const f = document.activeElement === el; render(); if (f) { const n = $('#qkA'); if (n) { n.focus(); const p = n.value.length; n.setSelectionRange(p, p); } } }, 600); },
+  qkFilter(slot, txt) {
+    const box = $('#qkL_' + slot); if (!box) return; const t = norm(txt || '');
+    if (!t) { box.innerHTML = ''; return; }
+    const hits = qkPersons().filter(p => norm(p.s).includes(t)).slice(0, 8);
+    box.innerHTML = hits.map(p => `<a onclick="App.qkSet('${slot}','${esc(p.s)}')"><b>${esc(p.s)}</b><small>${p.n ? esc(p.mains.slice(0, 2).map(x => x.m).join(' · ')) + ` · ${p.n} مرة` : 'ما اتسجلش عليه قبل كده'}</small></a>`).join('') || `<div class="mut sm" style="padding:10px 14px">الاسم ده مش موجود — ضيفه الأول من شاشة <a class="lnk" href="#accounts">الحسابات</a></div>`;
+  },
+  qkReset() { S.qk = null; render(); },
+  async qkSave() {
+    const q = S.qk, d = D(), a = +q.amount || 0;
+    if (!q.date) return toast('اختار التاريخ', 'bad'); if (!(a > 0)) return toast('اكتب المبلغ', 'bad');
+    if (q.kind === 'move' ? !(q.from && q.to) : !q.party) return toast('اختار الاسم', 'bad');
+    if ([q.party, q.from, q.to].some(x => x && !x.m)) return toast('اختار المشروع / القطعة', 'bad');
+    if (q.kind === 'move' && qkKey(q.from.m, q.from.s) === qkKey(q.to.m, q.to.s)) return toast('الحسابين لازم يكونوا مختلفين', 'bad');
+    const memo = [String(q.memo || '').trim(), String(q.notes || '').trim()].filter(Boolean).join(' — ');
+    if (!memo) return toast('اكتب البيان', 'bad');
+    const L = qkLines(q); for (const l of L) { if (!d.mains.includes(l.main) || !d.subs.includes(l.sub)) return toast(`الحساب «${esc(l.main)} / ${esc(l.sub)}» مش موجود في الحسابات`, 'bad'); }
+    const pay = q.pay + (q.pay === 'شيك' && q.chk ? ' رقم ' + q.chk.trim() : '');
+    const cl = L.map(l => ({ date: q.date, main: l.main, sub: l.sub, memo, pay, dr: r2(l.dr), cr: r2(l.cr) }));
+    const wb0 = qkWalletBal(), wb1 = wb0 + (q.kind === 'in' ? a : q.kind === 'out' ? -a : 0);
+    const btn = $('#qkSave'); if (btn) btn.style.pointerEvents = 'none';
+    try {
+      const r = await DB.createEntry({ date: q.date, memo, pay, lines: cl, status: 'active', quick: q.kind, createdAt: Date.now(), createdBy: S.auth.uid, createdByName: S.me.name }, d.maxQ + 1);
+      log('entry_add', `قيد ${r.qn} — ${memo} — ${fmt(a)}`, r.id);
+      S.qk = { kind: q.kind, date: q.date, amount: '', pay: q.pay, chk: '', memo: '', notes: '', party: null, from: null, to: null }; render();
+      modal(`<div class="qkdone"><div class="ic">✓</div><h2>اتسجل القيد رقم ${r.qn}</h2><p>${q.kind === 'in' ? 'دخل' : q.kind === 'out' ? 'خرج' : 'اتنقل'} <b>${fmt(a)}</b> جنيه${q.kind !== 'move' ? ` — رصيد المحفظة دلوقتي <b>${fmt(wb1)}</b>` : ''}</p><div class="row" style="justify-content:center;gap:8px"><a class="btn w" onclick="closeModal();location.hash='entry/${r.id}'">افتح القيد</a><a class="btn p" onclick="closeModal()">سجّل حركة تانية</a></div></div>`);
+    } catch (e) { toast(authErr(e), 'bad'); if (btn) btn.style.pointerEvents = ''; }
+  }
+};
+Object.assign(App, OFR);
+
 
 
 
