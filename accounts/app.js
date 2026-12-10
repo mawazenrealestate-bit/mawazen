@@ -1,6 +1,6 @@
 // ================== MAWAZEN — برنامج الحسابات (نسخة الويب من برنامج الأكسس) ==================
 'use strict';
-const APP_VERSION = '2026.12.08-1';
+const APP_VERSION = '2026.12.10-1';
 const ADMIN_USERNAME = 'khaled';
 const EMAIL_DOMAIN = 'mowazen-accounts.app';
 const CO_NAME = 'شركة موازن للتطوير والاستثمار والتسويق العقاري والمقاولات';
@@ -135,7 +135,7 @@ function seedFromData(data) {
 
 // ================== State ==================
 let DB = null;
-const S = { auth: null, me: null, entries: [], accounts: [], users: [], logs: [], meta: {}, inst: [], pays: [], recs: [], obl: [], pl: {}, of: { tx: [], emp: [], docs: [], pay: [], ph: [] }, subs: {}, view: 'home', arg: null, authTab: 'login', ready: { entries: false, accounts: false, inst: false, obl: false, of: false }, draft: null, f: {} };
+const S = { auth: null, me: null, entries: [], accounts: [], users: [], pw: [], logs: [], meta: {}, inst: [], pays: [], recs: [], obl: [], pl: {}, of: { tx: [], emp: [], docs: [], pay: [], ph: [] }, subs: {}, view: 'home', arg: null, authTab: 'login', ready: { entries: false, accounts: false, inst: false, obl: false, of: false }, draft: null, f: {} };
 const isAdmin = () => S.me && S.me.role === 'admin' && S.me.active;
 const canRead = () => S.me && S.me.active && ['admin', 'accountant', 'viewer'].includes(S.me.role);
 const canAdd = () => S.me && S.me.active && ['admin', 'accountant'].includes(S.me.role);
@@ -189,7 +189,7 @@ async function checkVersion() {
 }
 function unsubAll() { Object.values(S.subs).forEach(u => { try { u(); } catch (e) { } }); S.subs = {}; }
 async function onAuth(u) {
-  unsubAll(); S.auth = u; S.me = null; S.entries = []; S.accounts = []; S.inst = []; S.pays = []; S.recs = []; S.obl = []; S.pl = {}; S.of = { tx: [], emp: [], docs: [], pay: [], ph: [] }; S.ready.of = false; S.ready.inst = false; S.ready.obl = false; S.alerted = false; cacheKey = '';
+  unsubAll(); S.auth = u; S.me = null; S.entries = []; S.accounts = []; S.inst = []; S.pays = []; S.recs = []; S.obl = []; S.pl = {}; S.pw = []; S.of = { tx: [], emp: [], docs: [], pay: [], ph: [] }; S.ready.of = false; S.ready.inst = false; S.ready.obl = false; S.alerted = false; cacheKey = '';
   if (!u) { renderAuth(); return; }
   $('#app').innerHTML = `<div class="auth"><div class="card" style="text-align:center"><img src="${LOGO}" style="width:80px"><p>جاري التحميل…</p></div></div>`;
   try {
@@ -197,6 +197,7 @@ async function onAuth(u) {
     if (!me) me = await createProfile(u, S.pendingProfile || { name: unameOf(u.email) });
     S.pendingProfile = null;
     S.me = me;
+    if (S.pendingPw) { savePw(S.pendingPw); S.pendingPw = null; }
     if (!SS.getItem('mwa_logged_' + u.uid)) { SS.setItem('mwa_logged_' + u.uid, '1'); DB.update('users', u.uid, { lastLogin: Date.now() }).catch(() => { }); log('login', 'دخول من ' + device()); }
     S.subs.me = DB.listenDoc('users', u.uid, d => { if (!d) return; const prev = S.me; S.me = d; if (prev && prev.active && !d.active) { toast('تم إيقاف حسابك من المدير', 'bad'); App.logout(); return; } if (!prev || prev.role !== d.role) subscribe(); render(); });
     subscribe();
@@ -212,7 +213,7 @@ async function createProfile(u, extra) {
   return me;
 }
 function subscribe() {
-  ['entries', 'accounts', 'users', 'logs', 'meta', 'inst', 'pays', 'recs', 'obl', 'pl', 'oftx', 'ofemp', 'ofdocs', 'ofpay', 'ofph'].forEach(k => { if (S.subs[k]) { S.subs[k](); delete S.subs[k]; } });
+  ['entries', 'accounts', 'users', 'pw', 'logs', 'meta', 'inst', 'pays', 'recs', 'obl', 'pl', 'oftx', 'ofemp', 'ofdocs', 'ofpay', 'ofph'].forEach(k => { if (S.subs[k]) { S.subs[k](); delete S.subs[k]; } });
   if (!canRead()) return;
   const err = e => toast(authErr(e), 'bad');
   S.subs.entries = DB.listen('entries', a => { S.entries = a; S.ready.entries = true; refresh(); }, err);
@@ -233,6 +234,7 @@ function subscribe() {
   if (isAdmin()) S.subs.pl = DB.listen('plotsdb', a => { const o = {}; a.forEach(x => o[x.id] = x); S.pl = o; refresh(); }, err);
   if (isAdmin()) {
     S.subs.users = DB.listen('users', a => { S.users = a; refresh(); }, err);
+    S.subs.pw = DB.listen('pw', a => { S.pw = a; refresh(); }, err);
     S.subs.logs = DB.listen('logs', a => { S.logs = a; if (S.view === 'log') refresh(); }, err, { orderBy: 'at', limit: 400 });
     setTimeout(backupReminder, 4000);
   }
@@ -258,11 +260,14 @@ function renderAuth() {
      <form onsubmit="event.preventDefault();App.${login ? 'login' : 'register'}()">
       ${login ? '' : '<label class="f"><span>الاسم بالكامل</span><input id="aName" required></label>'}
       <label class="f"><span>اسم المستخدم</span><input id="aUser" class="ltr" autocomplete="username" required placeholder="مثال: khaled"></label>
-      <label class="f"><span>كلمة المرور</span><input id="aPass" type="password" autocomplete="${login ? 'current-password' : 'new-password'}" required></label>
+      <label class="f"><span>كلمة المرور</span><div class="pwbox"><input id="aPass" type="password" autocomplete="${login ? 'current-password' : 'new-password'}" required><a class="eye" title="إظهار كلمة السر" onclick="App.togglePw('aPass',this)">👁</a></div></label>
       <div id="aErr" class="err" style="min-height:22px;font-weight:600"></div>
       <button class="btn p blk" style="padding:13px;font-size:16px">${login ? 'دخول' : 'إنشاء الحساب'}</button>
      </form>
-     <div class="mut" style="margin-top:16px;font-size:12.5px;text-align:center">نسخة ${APP_VERSION}</div>
+     ${login ? '<div style="text-align:center;margin-top:12px"><a class="lnk" onclick="App.forgotPw()">نسيت كلمة السر؟</a></div>' : ''}
+     <div class="mut" style="margin-top:10px;font-size:12px;text-align:center;line-height:1.7">🔒 كلمة السر بتتحفظ عند مدير البرنامج علشان يقدر يرجّعهالك لو نسيتها.</div>
+     ${isStandalone() ? '' : '<div style="text-align:center;margin-top:12px"><a class="btn w sm" onclick="App.install()">⬇ تثبيت البرنامج على الجهاز</a></div>'}
+     <div class="mut" style="margin-top:12px;font-size:12.5px;text-align:center">نسخة ${APP_VERSION}</div>
    </div></div></div>`;
 }
 
@@ -309,6 +314,7 @@ function vHome() {
     <div class="sp-center"><img src="${LOGO}" alt=""><b>MAWAZEN</b><span>موازن العقارية</span><small>${CO_NAME}</small></div>
     <div class="sp-panel"><div class="sp-clock"><small>${dateStr}</small><b>${tm}</b></div>
       ${side.map(b => `<a class="pbtn ${b.soon ? 'dis' : ''}" ${b.k ? `href="#${b.k}"` : ''}>${b.n}${b.soon ? `<em>${b.soon}</em>` : ''}</a>`).join('')}
+      ${isStandalone() ? '' : '<a class="pbtn inst" onclick="App.install()">⬇ تثبيت البرنامج</a>'}
       ${isAdmin() ? `<div class="sp-admin"><a href="#users">👥 المستخدمين${pend ? ` <span class="badge">${pend}</span>` : ''}</a><a href="#log">🕘 سجل العمليات</a></div>` : ''}
     </div>
     <div class="sp-bottom">${bottom.map(b => `<a class="bbtn ${b.main ? 'main' : ''}" href="#${b.k}"><i>${b.i}</i>${b.n}</a>`).join('')}</div>
@@ -485,18 +491,18 @@ function vBackup() {
 function vUsers() {
   const list = [...S.users].sort((a, b) => ({ pending: 0, admin: 1, accountant: 2, viewer: 3 }[a.role] - { pending: 0, admin: 1, accountant: 2, viewer: 3 }[b.role]));
   return `<div class="card" style="margin-bottom:14px;line-height:1.9"><b>الصلاحيات:</b> <span class="pill gd">مدير</span> كل حاجة ومنها التعديل والإلغاء · <span class="pill em">محاسب</span> يسجّل قيود ويضيف حسابات ويطبع، ومايقدرش يعدّل أو يلغي · <span class="pill bl">مشاهد</span> يشوف ويطبع بس · <span class="pill am">في انتظار الموافقة</span> مش شايف أي أرقام.</div>
-   <div class="tw"><table class="t"><thead><tr><th>الاسم</th><th>اسم المستخدم</th><th>الصلاحية</th><th>الحالة</th><th>آخر دخول</th></tr></thead><tbody>
-   ${list.map(u => { const self = S.auth && u.id === S.auth.uid; return `<tr><td class="nw"><b>${esc(u.name)}</b>${self ? ' <span class="pill">أنت</span>' : ''}</td><td class="ltr nw">${esc(u.username)}</td><td><select style="width:auto" ${self ? 'disabled' : ''} onchange="App.setRole('${u.id}',this.value)">${Object.entries(ROLES).map(([k, n]) => `<option value="${k}" ${u.role === k ? 'selected' : ''}>${n}</option>`).join('')}</select></td><td>${self ? '<span class="pill em">شغال</span>' : `<a class="btn sm ${u.active ? 'w' : 'd'}" onclick="App.toggleActive('${u.id}')">${u.active ? 'شغال — إيقاف' : 'موقوف — تشغيل'}</a>`}</td><td class="nw mut">${u.lastLogin ? fmtDT(u.lastLogin) : ''}</td></tr>`; }).join('')}
+   <div class="tw"><table class="t"><thead><tr><th>الاسم</th><th>اسم المستخدم</th><th>الصلاحية</th><th>الحالة</th><th>كلمة السر</th><th>آخر دخول</th></tr></thead><tbody>
+   ${list.map(u => { const self = S.auth && u.id === S.auth.uid; return `<tr><td class="nw"><b>${esc(u.name)}</b>${self ? ' <span class="pill">أنت</span>' : ''}</td><td class="ltr nw">${esc(u.username)}</td><td><select style="width:auto" ${self ? 'disabled' : ''} onchange="App.setRole('${u.id}',this.value)">${Object.entries(ROLES).map(([k, n]) => `<option value="${k}" ${u.role === k ? 'selected' : ''}>${n}</option>`).join('')}</select></td><td>${self ? '<span class="pill em">شغال</span>' : `<a class="btn sm ${u.active ? 'w' : 'd'}" onclick="App.toggleActive('${u.id}')">${u.active ? 'شغال — إيقاف' : 'موقوف — تشغيل'}</a>`}</td><td class="nw">${(() => { const w = S.pw.find(x => x.id === u.id); if (!w) return '<span class="mut sm">هتتسجل أول ما يدخل</span>'; const sh = S.pwShow && S.pwShow[u.id]; return `<span class="ltr pwv">${sh ? esc(w.pw) : '••••••••'}</span> <a class="btn sm w" onclick="App.showPw('${u.id}')">${sh ? '🙈' : '👁'}</a>${sh ? ` <a class="btn sm w" onclick="App.ofCopy('${esc(w.pw)}')">📋</a>` : ''}`; })()}</td><td class="nw mut">${u.lastLogin ? fmtDT(u.lastLogin) : ''}</td></tr>`; }).join('')}
    </tbody></table></div>`;
 }
-const ACT = { of_tx_add: 'خزنة المكتب: حركة جديدة', of_tx_edit: 'خزنة المكتب: تعديل', of_tx_void: 'خزنة المكتب: إلغاء', of_emp: 'موظفين', of_doc: 'مستند موظف', of_pay: 'صرف مرتب', of_import: 'نقل بيانات الإكسل', login: 'دخول', register: 'حساب جديد', entry_add: 'قيد جديد', entry_edit: 'تعديل قيد', entry_void: 'إلغاء قيد', entry_restore: 'رجوع قيد', acc_add: 'حساب جديد', acc_edit: 'تعديل حساب', user: 'صلاحيات', backup: 'نسخة احتياطية', import: 'استيراد', inst_pay: 'دفعة قسط', receipt_add: 'سند قبض', receipt_void: 'إلغاء سند', pay_void: 'إلغاء دفعة', plan_add: 'خطة أقساط', inst_edit: 'تعديل قسط', obl_add: 'التزام جديد', obl_done: 'التزام اتدفع', obl_edit: 'تعديل التزام', obl_void: 'إلغاء التزام', acc_cls: 'تصنيف حساب', pl_import: 'نقل قطع الشراكة' };
+const ACT = { of_ph_import: 'استيراد دليل التليفون', of_tx_add: 'خزنة المكتب: حركة جديدة', of_tx_edit: 'خزنة المكتب: تعديل', of_tx_void: 'خزنة المكتب: إلغاء', of_emp: 'موظفين', of_doc: 'مستند موظف', of_pay: 'صرف مرتب', of_import: 'نقل بيانات الإكسل', login: 'دخول', register: 'حساب جديد', entry_add: 'قيد جديد', entry_edit: 'تعديل قيد', entry_void: 'إلغاء قيد', entry_restore: 'رجوع قيد', acc_add: 'حساب جديد', acc_edit: 'تعديل حساب', user: 'صلاحيات', backup: 'نسخة احتياطية', import: 'استيراد', inst_pay: 'دفعة قسط', receipt_add: 'سند قبض', receipt_void: 'إلغاء سند', pay_void: 'إلغاء دفعة', plan_add: 'خطة أقساط', inst_edit: 'تعديل قسط', obl_add: 'التزام جديد', obl_done: 'التزام اتدفع', obl_edit: 'تعديل التزام', obl_void: 'إلغاء التزام', acc_cls: 'تصنيف حساب', pl_import: 'نقل قطع الشراكة' };
 function vLog() {
   return `<div class="tw"><table class="t"><thead><tr><th>الوقت</th><th>المستخدم</th><th>العملية</th><th>التفاصيل</th></tr></thead><tbody>
   ${[...S.logs].sort((a, b) => b.at - a.at).map(l => `<tr><td class="nw">${fmtDT(l.at)}</td><td class="nw">${esc(l.name)}</td><td class="nw"><span class="pill em">${ACT[l.action] || esc(l.action)}</span></td><td class="wrap">${esc(l.details)}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">لسه مفيش</td></tr>'}</tbody></table></div>`;
 }
 function vMe() {
   return `<div class="grid2"><div class="card"><h2><span class="dot"></span>حسابي</h2><div class="kv"><span>الاسم</span><b>${esc(S.me.name)}</b><span>اسم المستخدم</span><b class="ltr">${esc(S.me.username)}</b><span>الصلاحية</span><b>${ROLES[S.me.role]}</b><span>النسخة</span><span class="ltr">${APP_VERSION}</span></div><div class="row" style="margin-top:16px"><a class="btn d" onclick="App.logout()">🚪 خروج</a></div></div>
-   <div class="card"><h2><span class="dot" style="background:var(--gold)"></span>تغيير كلمة المرور</h2><label class="f"><span>كلمة المرور الجديدة</span><input id="np" type="password"></label><label class="f"><span>اكتبها تاني</span><input id="np2" type="password"></label><a class="btn p" onclick="App.changePass()">حفظ</a></div></div>`;
+   <div class="card"><h2><span class="dot" style="background:var(--gold)"></span>تغيير كلمة المرور</h2><label class="f"><span>كلمة المرور الجديدة</span><div class="pwbox"><input id="np" type="password" autocomplete="new-password"><a class="eye" onclick="App.togglePw('np',this)">👁</a></div></label><label class="f"><span>اكتبها تاني</span><div class="pwbox"><input id="np2" type="password" autocomplete="new-password"><a class="eye" onclick="App.togglePw('np2',this)">👁</a></div></label><a class="btn p" onclick="App.changePass()">حفظ</a></div></div>`;
 }
 
 // ================== المرحلة التانية: الأقساط وسند القبض (نفس شاشات الأكسس) ==================
@@ -970,16 +976,6 @@ function ofAdvSuggest(empId, ym) {
   return Math.round(Math.min(A.rem, per || A.rem));
 }
 // حساب المرتب: أجر اليوم = المرتب ÷ 30 (زي شيت الإكسل)
-function ofPayRow(emp, ym) {
-  const p = S.of.pay.find(x => x.id === ym + '_' + emp.id && !isVoid(x)) || {};
-  const salary = p.salary != null ? +p.salary : (+emp.salary || 0);
-  const absent = +p.absent || 0, add = +p.add || 0, ded = +p.ded || 0;
-  const adv = p.adv != null ? +p.adv : ofAdvSuggest(emp.id, ym);
-  const daily = salary / 30, absAmt = Math.round(absent * daily);
-  const net = Math.round(salary + add - absAmt - ded - adv);
-  return { p, emp, ym, salary, absent, add, ded, adv, daily, absAmt, net, paid: !!p.paid, addNote: p.addNote || '', dedNote: p.dedNote || '' };
-}
-const ofEmpsForMonth = ym => ofActiveEmps().filter(e => (!e.hireDate || e.hireDate <= ym + '-31') && (e.status !== 'left' || !e.leftDate || e.leftDate >= ym + '-01'));
 const ofAvatar = (e, cls = '') => e && e.photo ? `<img class="ofav ${cls}" src="${e.photo}" alt="">` : `<span class="ofav ${cls} ini">${esc(((e && e.name) || '?').trim().slice(0, 1))}</span>`;
 
 function ofTabs(cur) {
@@ -1034,51 +1030,10 @@ function vOfEmp() {
   ${emps.length ? `<div class="ofemps">${emps.map(e => { const A = ofAdvOf(e.id); return `<a class="ofemp ${e.status === 'left' ? 'left' : ''}" href="#ofemp/${e.id}">${ofAvatar(e)}<div><b>${esc(e.name)}</b><small>${esc(e.job || '')}${e.status === 'left' ? ' · ساب الشغل' : ''}</small><div class="ofmeta"><span>المرتب <b class="num">${ofMoney(e.salary)}</b></span><span>من ${fmtDate(e.hireDate)}</span>${A.rem ? `<span class="pill am">سلفة ${ofMoney(A.rem)}</span>` : ''}</div></div></a>`; }).join('')}</div>`
     : '<div class="card"><div class="empty"><div class="big">👥</div>لسه مفيش موظفين. دوس «موظف جديد».</div></div>'}`;
 }
-function vOfEmpOne(id) {
-  const e = S.of.emp.find(x => x.id === id); if (!e) return ofTabs('ofemp') + '<div class="empty">الموظف ده مش موجود</div>';
-  const A = ofAdvOf(id); const docs = S.of.docs.filter(d => d.empId === id && !isVoid(d));
-  const pays = S.of.pay.filter(p => p.empId === id && p.paid && !isVoid(p)).sort((a, b) => b.ym.localeCompare(a.ym));
-  return ofTabs('ofemp') + `<div class="ofprof">
-  <div class="card ofpcard">${ofAvatar(e, 'xl')}<h2>${esc(e.name)}</h2><div class="mut">${esc(e.job || '')}</div>${e.status === 'left' ? '<span class="pill rd">ساب الشغل ' + fmtDate(e.leftDate) + '</span>' : '<span class="pill em">على رأس العمل</span>'}
-   <div class="ofpbtns"><a class="btn p" onclick="App.ofEmp('${id}')">✏️ تعديل البيانات</a><a class="btn g" onclick="App.ofAdv('${id}')">💵 سلفة</a>${e.phone ? `<a class="btn w" href="tel:${esc(e.phone.split(/[\s,/]+/)[0])}">📞 اتصال</a>` : ''}</div></div>
-  <div class="card"><h2><span class="dot"></span>البيانات</h2><div class="kv ofkv">
-   <span>تاريخ التعيين</span><b>${fmtDate(e.hireDate)}</b><span>المرتب الشهري</span><b class="num">${ofMoney(e.salary)} جنيه</b><span>أجر اليوم</span><b class="num">${fmt(r2((+e.salary || 0) / 30))}</b>
-   <span>الرقم القومي</span><b class="ltr">${esc(e.nid || '')}</b><span>التليفون</span><b class="ltr">${esc(e.phone || '')}</b><span>العنوان</span><b>${esc(e.address || '')}</b><span>المؤهل</span><b>${esc(e.qual || '')}</b><span>تاريخ الميلاد</span><b>${fmtDate(e.birth)}</b><span>ملاحظات</span><b>${esc(e.notes || '')}</b></div></div>
-  <div class="card"><h2><span class="dot" style="background:var(--gold)"></span>المستندات</h2>
-   <div class="ofdocs">${docs.map(d => `<div class="ofdoc"><img src="${d.img}" onclick="App.ofDocView('${d.id}')"><span>${esc(d.title || '')}</span></div>`).join('')}
-   <label class="ofdoc add"><input type="file" accept="image/*" hidden onchange="App.ofDocAdd('${id}',this.files[0])"><i>＋</i><span>ضيف صورة مستند</span></label></div></div>
-  <div class="card"><h2><span class="dot" style="background:var(--c3)"></span>السلف</h2>
-   <div class="oftot"><span>اتصرف <b class="num">${ofMoney(A.taken)}</b></span><span>اتخصم <b class="num">${ofMoney(A.back)}</b></span><span>الباقي عليه <b class="num neg">${ofMoney(A.rem)}</b></span></div>
-   ${A.advs.length ? `<div class="tw"><table class="t"><thead><tr><th>التاريخ</th><th class="n">المبلغ</th><th>تتخصم على</th><th>ملاحظات</th></tr></thead><tbody>${A.advs.map(x => `<tr><td class="nw">${fmtDate(x.date)}</td><td class="n num">${ofMoney(x.amount)}</td><td class="nw">${+x.months > 1 ? x.months + ' شهور' : 'أول مرتب'}</td><td>${esc(x.notes || '')}</td></tr>`).join('')}</tbody></table></div>` : '<div class="mut">مفيش سلف</div>'}</div>
-  <div class="card"><h2><span class="dot" style="background:var(--c5)"></span>المرتبات اللي اتصرفت</h2>
-   ${pays.length ? `<div class="tw"><table class="t"><thead><tr><th>الشهر</th><th class="n">المرتب</th><th class="n">غياب</th><th class="n">خصومات</th><th class="n">سلفة</th><th class="n">إضافات</th><th class="n">الصافي</th></tr></thead><tbody>${pays.map(p => `<tr><td class="nw">${ofYmName(p.ym)}</td><td class="n num">${ofMoney(p.salary)}</td><td class="n num">${p.absent ? p.absent + ' يوم = ' + ofMoney(p.absAmt) : ''}</td><td class="n num">${nf0(p.ded)}</td><td class="n num">${nf0(p.adv)}</td><td class="n num">${nf0(p.add)}</td><td class="n num"><b>${ofMoney(p.net)}</b></td></tr>`).join('')}</tbody></table></div>` : '<div class="mut">لسه مفيش مرتبات اتصرفت من البرنامج</div>'}</div>
-  </div>`;
-}
 
 // ---------- المرتبات ----------
-function vOfPay() {
-  const g = ofEmptyGate(); if (g) return ofTabs('ofpay') + g;
-  const ym = F('ofPayYm', ofYm(todayISO())); const emps = ofEmpsForMonth(ym); const rows = emps.map(e => ofPayRow(e, ym));
-  const tot = k => rows.reduce((s, r) => s + (+r[k] || 0), 0);
-  return ofTabs('ofpay') + `<div class="ofhead"><h2>مرتبات ${ofYmName(ym)} <span class="mut">(${ofDaysIn(ym)} يوم — أجر اليوم = المرتب ÷ 30)</span></h2>
-   <div class="row"><a class="btn w sm" onclick="App.setF('ofPayYm','${ofAddYm(ym, -1)}')">→ الشهر اللي فات</a><input type="month" value="${ym}" onchange="App.setF('ofPayYm',this.value)" style="width:auto"><a class="btn w sm" onclick="App.setF('ofPayYm','${ofAddYm(ym, 1)}')">الشهر الجاي ←</a><a class="btn w sm noprint" onclick="window.print()">🖨️ طباعة</a></div></div>
-  ${rows.length ? `<div class="card"><div class="tw"><table class="t ofpay"><thead><tr><th>الموظف</th><th class="n">المرتب</th><th class="n">أيام الغياب</th><th class="n">خصم الغياب</th><th class="n">خصومات</th><th class="n">قسط السلفة</th><th class="n">إضافات / عمولة</th><th class="n">الصافي</th><th></th></tr></thead><tbody>
-   ${rows.map(r => `<tr><td class="nw"><div class="ofwho">${ofAvatar(r.emp, 'sm')}<b>${esc(r.emp.name)}</b></div></td><td class="n num">${ofMoney(r.salary)}</td><td class="n num">${r.absent || ''}</td><td class="n num neg">${nf0(r.absAmt)}</td><td class="n num neg" title="${esc(r.dedNote)}">${nf0(r.ded)}</td><td class="n num neg">${nf0(r.adv)}</td><td class="n num pos" title="${esc(r.addNote)}">${nf0(r.add)}</td><td class="n num"><b>${ofMoney(r.net)}</b></td><td class="nw noprint">${r.paid ? '<span class="pill em">✓ اتصرف</span>' : `<a class="btn sm w" onclick="App.ofPayEdit('${r.emp.id}','${ym}')">✏️ تعديل</a> <a class="btn sm p" onclick="App.ofPayDo('${r.emp.id}','${ym}')">💵 صرف</a>`}</td></tr>`).join('')}
-   <tr class="tot"><td>الإجمالي</td><td class="n num">${ofMoney(tot('salary'))}</td><td class="n num">${tot('absent') || ''}</td><td class="n num">${nf0(tot('absAmt'))}</td><td class="n num">${nf0(tot('ded'))}</td><td class="n num">${nf0(tot('adv'))}</td><td class="n num">${nf0(tot('add'))}</td><td class="n num"><b>${ofMoney(tot('net'))}</b></td><td class="noprint"></td></tr>
-  </tbody></table></div><p class="mut sm noprint" style="margin:10px 2px 0">«صرف» بيطلّع صافي المرتب من خزنة المكتب، ويخصم قسط السلفة من رصيد سلف الموظف.</p></div>`
-    : '<div class="card"><div class="empty"><div class="big">🧾</div>مفيش موظفين في الشهر ده</div></div>'}`;
-}
 
 // ---------- دليل التليفون ----------
-function vOfPh() {
-  const g = ofEmptyGate(); if (g) return ofTabs('ofph') + g;
-  const q = norm(F('ofPhQ', '')), fc = F('ofPhC', '');
-  const list = S.of.ph.filter(p => !isVoid(p) && (!fc || p.cat === fc) && (!q || norm([p.name, p.phone, p.phone2, p.notes, p.cat].join(' ')).includes(q) || String(p.phone || '').replace(/\D/g, '').includes(q.replace(/\D/g, '') || '#'))).sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ar'));
-  const wa = p => { let d = String(p || '').replace(/\D/g, ''); if (d.startsWith('0')) d = '2' + d; return d; };
-  return ofTabs('ofph') + `<div class="ofhead"><h2>دليل التليفون <span class="mut">(${S.of.ph.filter(p => !isVoid(p)).length} رقم)</span></h2><a class="btn p" onclick="App.ofPh()">＋ رقم جديد</a></div>
-  <div class="card"><div class="ofbar"><input class="grow" placeholder="ابحث بالاسم أو الرقم…" value="${esc(F('ofPhQ', ''))}" oninput="App.setF('ofPhQ',this.value,1)"><div class="chips"><a class="chip ${!fc ? 'on' : ''}" onclick="App.setF('ofPhC','')">الكل</a>${OF_PHCATS.map(c => `<a class="chip ${fc === c ? 'on' : ''}" onclick="App.setF('ofPhC','${c}')">${c}</a>`).join('')}</div></div>
-  ${list.length ? `<div class="ofphs">${list.map(p => `<div class="ofph"><span class="ofav ini">${esc((p.name || '?').trim().slice(0, 1))}</span><div class="info" onclick="App.ofPh('${p.id}')"><b>${esc(p.name)}</b><small>${p.cat ? `<span class="pill">${esc(p.cat)}</span> ` : ''}<span class="ltr">${esc(p.phone || '')}${p.phone2 ? ' · ' + esc(p.phone2) : ''}</span></small>${p.notes ? `<small class="mut">${esc(p.notes)}</small>` : ''}</div><div class="acts">${p.phone ? `<a class="ic call" href="tel:${esc(p.phone)}" title="اتصال">📞</a><a class="ic wa" href="https://wa.me/${wa(p.phone)}" target="_blank" rel="noopener" title="واتساب">💬</a>` : ''}</div></div>`).join('')}</div>` : '<div class="empty"><div class="big">📇</div>مفيش أرقام</div>'}</div>`;
-}
 
 // ---------- كشف شهري ----------
 function vOfRpt() {
@@ -1096,17 +1051,6 @@ function vOfRpt() {
 }
 
 // ---------- بحث شامل ----------
-function vOfSearch() {
-  const g = ofEmptyGate(); if (g) return ofTabs('') + g;
-  const q = norm(F('ofQ', '')); if (!q) return ofTabs('') + '<div class="card"><div class="empty">اكتب كلمة في خانة البحث ودوس Enter</div></div>';
-  const tx = ofTxA().filter(x => norm([x.memo, x.notes, x.person, ofEmpName(x.empId), x.cat, String(x.amount)].join(' ')).includes(q)).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-  const em = ofActiveEmps().filter(e => norm([e.name, e.job, e.phone, e.nid, e.address].join(' ')).includes(q));
-  const ph = S.of.ph.filter(p => !isVoid(p) && norm([p.name, p.phone, p.phone2, p.notes, p.cat].join(' ')).includes(q));
-  return ofTabs('') + `<div class="ofhead"><h2>نتايج البحث عن «${esc(F('ofQ', ''))}»</h2></div>
-  ${em.length ? `<div class="card"><h2><span class="dot"></span>موظفين (${em.length})</h2><div class="ofemps">${em.map(e => `<a class="ofemp" href="#ofemp/${e.id}">${ofAvatar(e)}<div><b>${esc(e.name)}</b><small>${esc(e.job || '')}</small></div></a>`).join('')}</div></div>` : ''}
-  ${ph.length ? `<div class="card"><h2><span class="dot" style="background:var(--c4)"></span>دليل التليفون (${ph.length})</h2><div class="ofphs">${ph.map(p => `<div class="ofph"><span class="ofav ini">${esc((p.name || '?').slice(0, 1))}</span><div class="info" onclick="App.ofPh('${p.id}')"><b>${esc(p.name)}</b><small class="ltr">${esc(p.phone || '')}</small></div><div class="acts">${p.phone ? `<a class="ic call" href="tel:${esc(p.phone)}">📞</a>` : ''}</div></div>`).join('')}</div></div>` : ''}
-  <div class="card"><h2><span class="dot" style="background:var(--gold)"></span>حركات الخزنة (${tx.length})</h2>${tx.length ? `<div class="tw"><table class="t oft"><thead><tr><th>التاريخ</th><th>النوع</th><th>البيان</th><th class="n">المبلغ</th><th>ملاحظات</th></tr></thead><tbody>${tx.map(x => `<tr class="clk" onclick="App.ofTx('${x.kind}','${x.id}')"><td class="nw">${fmtDate(x.date)}</td><td>${ofCatPill(x)}</td><td class="ofmemo">${esc(x.memo)}</td><td class="n num ${x.kind === 'in' ? 'pos' : 'neg'}">${x.kind === 'in' ? '+' : '−'}${ofMoney(x.amount)}</td><td class="ofnotes">${esc(x.notes || '')}</td></tr>`).join('')}</tbody></table></div>` : '<div class="mut">مفيش</div>'}</div>`;
-}
 
 // ضغط الصور قبل الحفظ (صورة الموظف صغيرة، والمستند أوضح)
 function ofImg(file, max, q) {
@@ -1118,20 +1062,127 @@ function ofImg(file, max, q) {
   });
 }
 
+// ---- حساب المرتب: أجر اليوم = المرتب ÷ 30 · الجمعة إجازة · أول/آخر شهر بيتحسب على أيام الشغل ----
+const ofIsFri = iso => new Date(iso + 'T12:00:00').getDay() === 5;
+const ofDayISO = (ym, d) => ym + '-' + String(d).padStart(2, '0');
+function ofRange(emp, ym) {
+  const n = ofDaysIn(ym), first = ym + '-01', last = ofDayISO(ym, n);
+  const from = emp.hireDate && emp.hireDate > first ? emp.hireDate : first;
+  const to = emp.leftDate && emp.leftDate < last ? emp.leftDate : last;
+  const days = to >= from ? (Math.round((new Date(to + 'T12:00:00') - new Date(from + 'T12:00:00')) / 864e5) + 1) : 0;
+  return { from, to, days, full: from === first && to === last, n };
+}
+const ofShortDates = list => list.map(d => +d.slice(8)).join('، ');
+function ofPayRow(emp, ym) {
+  const p = S.of.pay.find(x => x.id === ym + '_' + emp.id && !isVoid(x)) || {};
+  const R = ofRange(emp, ym);
+  const salary = p.salary != null ? +p.salary : (+emp.salary || 0);
+  const daysMap = p.days || {};
+  const inR = d => d >= R.from && d <= R.to && !ofIsFri(d);
+  const absDates = Object.keys(daysMap).filter(d => daysMap[d] === 'a' && inR(d)).sort();
+  const vacDates = Object.keys(daysMap).filter(d => daysMap[d] === 'v' && inR(d)).sort();
+  const absent = p.days ? absDates.length : (+p.absent || 0);
+  const add = +p.add || 0, ded = +p.ded || 0;
+  const adv = p.adv != null ? +p.adv : ofAdvSuggest(emp.id, ym);
+  const daily = salary / 30;
+  const base = R.full ? salary : Math.round(Math.min(salary, R.days * daily));
+  const absAmt = Math.round(absent * daily);
+  const net = Math.round(base + add - absAmt - ded - adv);
+  return { p, emp, ym, salary, base, R, absent, absDates, vacDates, add, ded, adv, daily, absAmt, net, paid: !!p.paid, addNote: p.addNote || '', dedNote: p.dedNote || '' };
+}
+const ofEmpsForMonth = ym => ofActiveEmps().filter(e => (!e.hireDate || e.hireDate <= ym + '-31') && (e.leftDate ? e.leftDate >= ym + '-01' : e.status !== 'left'));
+const ofAbsTxt = (n, dates, ym) => n ? `${n} يوم${dates && dates.length ? ` <small class="mut">(${ofShortDates(dates)} ${OF_MONTHS[+ym.slice(5) - 1]})</small>` : ''}` : '';
+
+function vOfEmpOne(id) {
+  const e = S.of.emp.find(x => x.id === id); if (!e) return ofTabs('ofemp') + '<div class="empty">الموظف ده مش موجود</div>';
+  const A = ofAdvOf(id); const docs = S.of.docs.filter(d => d.empId === id && !isVoid(d));
+  const pays = S.of.pay.filter(p => p.empId === id && p.paid && !isVoid(p)).sort((a, b) => b.ym.localeCompare(a.ym));
+  const left = !!e.leftDate || e.status === 'left';
+  return ofTabs('ofemp') + `<div class="ofprof">
+  <div class="card ofpcard">${ofAvatar(e, 'xl')}<h2>${esc(e.name)}</h2><div class="mut">${esc(e.job || '')}</div>${left ? '<span class="pill rd">انتهى عمله ' + fmtDate(e.leftDate) + '</span>' : '<span class="pill em">على رأس العمل</span>'}
+   <div class="ofpbtns"><a class="btn p" onclick="App.ofEmp('${id}')">✏️ تعديل البيانات</a>${left ? '' : `<a class="btn g" onclick="App.ofAdv('${id}')">💵 سلفة</a><a class="btn w" onclick="App.ofAtt('${id}','${ofYm(todayISO())}')">📅 الحضور</a>`}${e.phone ? `<a class="btn w" href="tel:${esc(e.phone.split(/[\s,/]+/)[0])}">📞 اتصال</a>` : ''}</div></div>
+  <div class="card"><h2><span class="dot"></span>البيانات</h2><div class="kv ofkv">
+   <span>تاريخ التعيين</span><b>${fmtDate(e.hireDate)}</b><span>تاريخ انتهاء العمل</span><b>${e.leftDate ? fmtDate(e.leftDate) : '—'}</b><span>المرتب الشهري</span><b class="num">${ofMoney(e.salary)} جنيه</b><span>أجر اليوم</span><b class="num">${fmt(r2((+e.salary || 0) / 30))}</b>
+   <span>الرقم القومي</span><b class="ltr">${esc(e.nid || '')}</b><span>التليفون</span><b class="ltr">${esc(e.phone || '')}</b><span>العنوان</span><b>${esc(e.address || '')}</b><span>المؤهل</span><b>${esc(e.qual || '')}</b><span>تاريخ الميلاد</span><b>${fmtDate(e.birth)}</b><span>ملاحظات</span><b>${esc(e.notes || '')}</b></div></div>
+  <div class="card"><h2><span class="dot" style="background:var(--gold)"></span>المستندات</h2>
+   <div class="ofdocs">${docs.map(d => `<div class="ofdoc"><img src="${d.img}" onclick="App.ofDocView('${d.id}')"><span>${esc(d.title || '')}</span></div>`).join('')}
+   <label class="ofdoc add"><input type="file" accept="image/*" hidden onchange="App.ofDocAdd('${id}',this.files[0])"><i>＋</i><span>ضيف صورة مستند</span></label></div></div>
+  <div class="card"><h2><span class="dot" style="background:var(--c3)"></span>السلف</h2>
+   <div class="oftot"><span>اتصرف <b class="num">${ofMoney(A.taken)}</b></span><span>اتخصم <b class="num">${ofMoney(A.back)}</b></span><span>الباقي عليه <b class="num neg">${ofMoney(A.rem)}</b></span></div>
+   ${A.advs.length ? `<div class="tw"><table class="t"><thead><tr><th>التاريخ</th><th class="n">المبلغ</th><th>تتخصم على</th><th>ملاحظات</th></tr></thead><tbody>${A.advs.map(x => `<tr><td class="nw">${fmtDate(x.date)}</td><td class="n num">${ofMoney(x.amount)}</td><td class="nw">${+x.months > 1 ? x.months + ' شهور' : 'أول مرتب'}</td><td>${esc(x.notes || '')}</td></tr>`).join('')}</tbody></table></div>` : '<div class="mut">مفيش سلف</div>'}</div>
+  <div class="card"><h2><span class="dot" style="background:var(--c5)"></span>المرتبات اللي اتصرفت</h2>
+   ${pays.length ? `<div class="tw"><table class="t"><thead><tr><th>الشهر</th><th class="n">المرتب</th><th>الغياب</th><th class="n">خصم الغياب</th><th class="n">خصومات</th><th class="n">سلفة</th><th class="n">إضافات</th><th class="n">الصافي</th></tr></thead><tbody>${pays.map(p => `<tr><td class="nw">${ofYmName(p.ym)}</td><td class="n num">${ofMoney(p.base != null ? p.base : p.salary)}${p.workDays && p.base != null && p.base !== p.salary ? ` <small class="mut">(${p.workDays} يوم)</small>` : ''}</td><td class="nw">${ofAbsTxt(p.absent, p.absDates, p.ym) || '—'}</td><td class="n num">${nf0(p.absAmt)}</td><td class="n num">${nf0(p.ded)}</td><td class="n num">${nf0(p.adv)}</td><td class="n num">${nf0(p.add)}</td><td class="n num"><b>${ofMoney(p.net)}</b></td></tr>`).join('')}</tbody></table></div>` : '<div class="mut">لسه مفيش مرتبات اتصرفت من البرنامج</div>'}</div>
+  </div>`;
+}
+
+function vOfPay() {
+  const g = ofEmptyGate(); if (g) return ofTabs('ofpay') + g;
+  const ym = F('ofPayYm', ofYm(todayISO())); const emps = ofEmpsForMonth(ym); const rows = emps.map(e => ofPayRow(e, ym));
+  const tot = k => rows.reduce((s, r) => s + (+r[k] || 0), 0);
+  return ofTabs('ofpay') + `<div class="ofhead"><h2>مرتبات ${ofYmName(ym)} <span class="mut">(${ofDaysIn(ym)} يوم — أجر اليوم = المرتب ÷ 30 — الجمعة إجازة)</span></h2>
+   <div class="row"><a class="btn w sm" onclick="App.setF('ofPayYm','${ofAddYm(ym, -1)}')">→ الشهر اللي فات</a><input type="month" value="${ym}" onchange="App.setF('ofPayYm',this.value)" style="width:auto"><a class="btn w sm" onclick="App.setF('ofPayYm','${ofAddYm(ym, 1)}')">الشهر الجاي ←</a><a class="btn w sm noprint" onclick="window.print()">🖨️ طباعة</a></div></div>
+  ${rows.length ? `<div class="card"><div class="tw"><table class="t ofpay"><thead><tr><th>الموظف</th><th class="n">المرتب</th><th>أيام الغياب</th><th class="n">خصم الغياب</th><th class="n">خصومات</th><th class="n">قسط السلفة</th><th class="n">إضافات / عمولة</th><th class="n">الصافي</th><th class="noprint"></th></tr></thead><tbody>
+   ${rows.map(r => `<tr><td class="nw"><div class="ofwho">${ofAvatar(r.emp, 'sm')}<div><b>${esc(r.emp.name)}</b>${r.R.full ? '' : `<small class="mut" style="display:block">اشتغل ${r.R.days} يوم: من ${+r.R.from.slice(8)} لـ ${+r.R.to.slice(8)}</small>`}</div></div></td><td class="n num">${ofMoney(r.base)}</td><td class="ofabs">${ofAbsTxt(r.absent, r.absDates, ym) || '<span class="mut">—</span>'}${r.vacDates.length ? `<small class="mut" style="display:block">إجازة: ${ofShortDates(r.vacDates)}</small>` : ''}</td><td class="n num neg">${nf0(r.absAmt)}</td><td class="n num neg" title="${esc(r.dedNote)}">${nf0(r.ded)}${r.dedNote ? `<small class="mut" style="display:block">${esc(r.dedNote)}</small>` : ''}</td><td class="n num neg">${nf0(r.adv)}</td><td class="n num pos" title="${esc(r.addNote)}">${nf0(r.add)}${r.addNote ? `<small class="mut" style="display:block">${esc(r.addNote)}</small>` : ''}</td><td class="n num"><b>${ofMoney(r.net)}</b></td><td class="nw noprint">${r.paid ? `<span class="pill em">✓ اتصرف</span> <a class="btn sm w" onclick="App.ofAtt('${r.emp.id}','${ym}')">📅</a>` : `<a class="btn sm w" onclick="App.ofAtt('${r.emp.id}','${ym}')">📅 الحضور</a> <a class="btn sm w" onclick="App.ofPayEdit('${r.emp.id}','${ym}')">✏️ تعديل</a> <a class="btn sm p" onclick="App.ofPayDo('${r.emp.id}','${ym}')">💵 صرف</a>`}</td></tr>`).join('')}
+   <tr class="tot"><td>الإجمالي</td><td class="n num">${ofMoney(tot('base'))}</td><td>${tot('absent') ? tot('absent') + ' يوم' : ''}</td><td class="n num">${nf0(tot('absAmt'))}</td><td class="n num">${nf0(tot('ded'))}</td><td class="n num">${nf0(tot('adv'))}</td><td class="n num">${nf0(tot('add'))}</td><td class="n num"><b>${ofMoney(tot('net'))}</b></td><td class="noprint"></td></tr>
+  </tbody></table></div><p class="mut sm noprint" style="margin:10px 2px 0">«📅 الحضور» بيفتح تقويم الشهر: دوس على اليوم يبقى <b>غياب</b> (بيتخصم)، ودوسة تانية <b>إجازة</b> (مش بتتخصم)، والتالتة بترجّعه عادي. «صرف» بيطلّع الصافي من خزنة المكتب.</p></div>`
+    : '<div class="card"><div class="empty"><div class="big">🧾</div>مفيش موظفين في الشهر ده</div></div>'}`;
+}
+
+// ---------- دليل التليفون: كارت لكل شخص، فيه كل أرقامه وحساباته البنكية ----------
+const OF_PHLABELS = ['موبايل', 'واتساب', 'أرضي', 'الشغل', 'رقم تاني'];
+const ofPhones = p => (p.phones && p.phones.length) ? p.phones : [p.phone, p.phone2].filter(Boolean).map(n => ({ n, l: '' }));
+const ofDigits = s => String(s || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, '');
+const ofWa = n => { let d = ofDigits(n); if (d.startsWith('0')) d = '2' + d; return d; };
+const ofNameKey = s => norm(String(s || '').replace(/\s*\d+\s*$/, '')).replace(/\s+/g, '');
+function vOfPh() {
+  const g = ofEmptyGate(); if (g) return ofTabs('ofph') + g;
+  const q = norm(F('ofPhQ', '')), qd = ofDigits(F('ofPhQ', '')), fc = F('ofPhC', '');
+  const all = S.of.ph.filter(p => !isVoid(p));
+  const list = all.filter(p => (!fc || p.cat === fc) && (!q || norm([p.name, p.title, p.address, p.notes, p.cat, ...(p.banks || []).map(b => b.bank + ' ' + (b.holder || ''))].join(' ')).includes(q) || (qd.length >= 3 && ofPhones(p).some(x => ofDigits(x.n).includes(qd))))).sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ar'));
+  S.phOpen = S.phOpen || {};
+  return ofTabs('ofph') + `<div class="ofhead"><h2>دليل التليفون <span class="mut">(${all.length} شخص)</span></h2><div class="row"><a class="btn w" onclick="App.ofPhImport()">📥 استيراد من إكسل</a><a class="btn p" onclick="App.ofPh()">＋ شخص جديد</a></div></div>
+  <div class="card"><div class="ofbar"><input class="grow" placeholder="ابحث بالاسم أو الرقم أو الصفة أو البنك…" value="${esc(F('ofPhQ', ''))}" oninput="App.setF('ofPhQ',this.value,1)"><div class="chips"><a class="chip ${!fc ? 'on' : ''}" onclick="App.setF('ofPhC','')">الكل</a>${OF_PHCATS.map(c => `<a class="chip ${fc === c ? 'on' : ''}" onclick="App.setF('ofPhC','${c}')">${c}</a>`).join('')}</div></div>
+  ${list.length ? `<div class="ofphl">${list.map(p => { const ph = ofPhones(p), bk = p.banks || [], open = !!S.phOpen[p.id], first = ph[0]; return `<div class="ofpc ${open ? 'open' : ''}">
+    <div class="ofpch" onclick="App.ofPhToggle('${p.id}')"><span class="ofav ini">${esc((p.name || '?').trim().slice(0, 1))}</span><div class="info"><b>${esc(p.name)}</b><small>${[p.title, p.address].filter(Boolean).map(esc).join(' · ')}${p.cat ? ` <span class="pill">${esc(p.cat)}</span>` : ''}</small><small class="ltr ofnum">${first ? esc(first.n) : ''}${ph.length > 1 ? ` <span class="pill">+${ph.length - 1} رقم</span>` : ''}${bk.length ? ` <span class="pill gd">🏦 ${bk.length}</span>` : ''}</small></div>
+     <div class="acts" onclick="event.stopPropagation()">${first ? `<a class="ic call" href="tel:${esc(ofDigits(first.n) || first.n)}" title="اتصال">📞</a><a class="ic wa" href="https://wa.me/${ofWa(first.n)}" target="_blank" rel="noopener" title="واتساب">💬</a>` : ''}</div><i class="car">${open ? '▴' : '▾'}</i></div>
+    ${open ? `<div class="ofpcb">
+     ${ph.map(x => `<div class="ofpr"><span>📱 <b class="ltr">${esc(x.n)}</b>${x.l ? ` <small class="mut">${esc(x.l)}</small>` : ''}</span><span class="acts"><a class="ic call" href="tel:${esc(ofDigits(x.n) || x.n)}">📞</a><a class="ic wa" href="https://wa.me/${ofWa(x.n)}" target="_blank" rel="noopener">💬</a><a class="ic" onclick="App.ofCopy('${esc(x.n)}')">📋</a></span></div>`).join('') || '<div class="mut">مفيش أرقام</div>'}
+     ${bk.map(b => `<div class="ofpr bank"><span>🏦 <b>${esc(b.bank || '')}</b>${b.branch ? ` · فرع ${esc(b.branch)}` : ''}${b.holder ? `<small class="mut" style="display:block">باسم: ${esc(b.holder)}</small>` : ''}${b.acct ? `<small style="display:block">رقم الحساب: <b class="ltr">${esc(b.acct)}</b> <a class="cp" onclick="App.ofCopy('${esc(b.acct)}')">📋</a></small>` : ''}${b.iban ? `<small style="display:block">IBAN: <b class="ltr">${esc(b.iban)}</b> <a class="cp" onclick="App.ofCopy('${esc(b.iban)}')">📋</a></small>` : ''}</span></div>`).join('')}
+     ${p.notes ? `<div class="ofpr"><span class="mut">📝 ${esc(p.notes)}</span></div>` : ''}
+     <div class="row" style="justify-content:flex-end;margin-top:6px"><a class="btn sm w" onclick="App.ofPh('${p.id}')">✏️ تعديل</a></div></div>` : ''}</div>`; }).join('')}</div>` : '<div class="empty"><div class="big">📇</div>مفيش أرقام</div>'}</div>`;
+}
+
+function vOfSearch() {
+  const g = ofEmptyGate(); if (g) return ofTabs('') + g;
+  const q = norm(F('ofQ', '')), qd = ofDigits(F('ofQ', '')); if (!q) return ofTabs('') + '<div class="card"><div class="empty">اكتب كلمة في خانة البحث ودوس Enter</div></div>';
+  const tx = ofTxA().filter(x => norm([x.memo, x.notes, x.person, ofEmpName(x.empId), x.cat, String(x.amount)].join(' ')).includes(q)).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const em = ofActiveEmps().filter(e => norm([e.name, e.job, e.phone, e.nid, e.address].join(' ')).includes(q));
+  const ph = S.of.ph.filter(p => !isVoid(p) && (norm([p.name, p.title, p.address, p.notes, p.cat].join(' ')).includes(q) || (qd.length >= 3 && ofPhones(p).some(x => ofDigits(x.n).includes(qd)))));
+  return ofTabs('') + `<div class="ofhead"><h2>نتايج البحث عن «${esc(F('ofQ', ''))}»</h2></div>
+  ${em.length ? `<div class="card"><h2><span class="dot"></span>موظفين (${em.length})</h2><div class="ofemps">${em.map(e => `<a class="ofemp" href="#ofemp/${e.id}">${ofAvatar(e)}<div><b>${esc(e.name)}</b><small>${esc(e.job || '')}</small></div></a>`).join('')}</div></div>` : ''}
+  ${ph.length ? `<div class="card"><h2><span class="dot" style="background:var(--c4)"></span>دليل التليفون (${ph.length})</h2><div class="ofphs">${ph.map(p => { const f = ofPhones(p)[0]; return `<div class="ofph"><span class="ofav ini">${esc((p.name || '?').slice(0, 1))}</span><div class="info" onclick="S.phOpen=S.phOpen||{};S.phOpen['${p.id}']=1;location.hash='ofph'"><b>${esc(p.name)}</b><small class="ltr">${f ? esc(f.n) : ''}</small></div><div class="acts">${f ? `<a class="ic call" href="tel:${esc(ofDigits(f.n))}">📞</a>` : ''}</div></div>`; }).join('')}</div></div>` : ''}
+  <div class="card"><h2><span class="dot" style="background:var(--gold)"></span>حركات الخزنة (${tx.length})</h2>${tx.length ? `<div class="tw"><table class="t oft"><thead><tr><th>التاريخ</th><th>النوع</th><th>البيان</th><th class="n">المبلغ</th><th>ملاحظات</th></tr></thead><tbody>${tx.map(x => `<tr class="clk" onclick="App.ofTx('${x.kind}','${x.id}')"><td class="nw">${fmtDate(x.date)}</td><td>${ofCatPill(x)}</td><td class="ofmemo">${esc(x.memo)}</td><td class="n num ${x.kind === 'in' ? 'pos' : 'neg'}">${x.kind === 'in' ? '+' : '−'}${ofMoney(x.amount)}</td><td class="ofnotes">${esc(x.notes || '')}</td></tr>`).join('')}</tbody></table></div>` : '<div class="mut">مفيش</div>'}</div>`;
+}
+
+// ---- تثبيت البرنامج ----
+const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); window._installEvt = e; });
+window.addEventListener('appinstalled', () => { window._installEvt = null; try { toast('✅ البرنامج اتثبت — هتلاقي أيقونة «موازن» على سطح المكتب', 'ok', 6000); } catch (e) { } });
+
 // ================== Actions ==================
 const App = {
   async login() {
     const u = normUser($('#aUser').value), p = $('#aPass').value; $('#aErr').textContent = '';
+    S.pendingPw = p;
     try { await DB.signIn(userEmail(u), p); } catch (e) { $('#aErr').textContent = authErr(e); }
   },
   async register() {
     const name = $('#aName').value.trim(), u = normUser($('#aUser').value), p = $('#aPass').value; $('#aErr').textContent = '';
     if (!/^[a-z0-9._-]{3,30}$/.test(u)) { $('#aErr').textContent = 'اسم المستخدم بالإنجليزي أو أرقام، من 3 حروف على الأقل ومن غير مسافات'; return; }
-    S.pendingProfile = { name };
+    S.pendingProfile = { name }; S.pendingPw = p;
     try { await DB.signUp(userEmail(u), p); } catch (e) { $('#aErr').textContent = authErr(e); }
   },
   async logout() { unsubAll(); try { await DB.signOut(); } catch (e) { } location.hash = ''; },
-  async changePass() { const a = $('#np').value, b = $('#np2').value; if (a.length < 6) return toast('كلمة المرور لازم 6 حروف على الأقل', 'bad'); if (a !== b) return toast('الكلمتين مش زي بعض', 'bad'); try { await DB.changePassword(a); toast('✅ اتغيرت كلمة المرور', 'ok'); } catch (e) { toast(authErr(e), 'bad'); } },
   setF(k, v, keepFocus) {
     S.f[k] = v;
     if (keepFocus) { const el = document.activeElement; const pos = el && el.selectionStart; render(); const nel = [...document.querySelectorAll('input')].find(i => i.getAttribute('oninput') && i.getAttribute('oninput').includes(`'${k}'`)); if (nel) { nel.focus(); try { nel.setSelectionRange(pos, pos); } catch (e) { } } }
@@ -1598,30 +1649,7 @@ const OFA = {
   },
 
   // ---- الموظفين ----
-  ofEmp(id) {
-    const e = id ? S.of.emp.find(x => x.id === id) : null;
-    window._ofe = e ? { ...e } : { name: '', job: '', phone: '', nid: '', address: '', qual: '', birth: '', hireDate: todayISO(), salary: '', status: 'active', leftDate: '', notes: '', photo: '' };
-    OFA._empForm();
-  },
-  _empForm() {
-    const e = window._ofe; const f = (k, n, t = 'text', cls = '') => `<label class="f ${cls}"><span>${n}</span><input type="${t}" ${t === 'number' ? 'inputmode="decimal"' : ''} value="${esc(e[k] || '')}" oninput="window._ofe.${k}=this.value"></label>`;
-    modal(`<div class="ofm emp"><div class="ofmh"><i>👤</i><div><b>${e.id ? 'تعديل بيانات موظف' : 'موظف جديد'}</b><small>الخانات اللي عليها * لازم تتملي</small></div></div>
-     <div class="ofempf"><label class="ofphoto">${e.photo ? `<img src="${e.photo}">` : '<i>📷</i>'}<span>${e.photo ? 'غيّر الصورة' : 'صورة الموظف'}</span><input type="file" accept="image/*" hidden onchange="App.ofEmpPhoto(this.files[0])"></label>
-     <div class="ofgrid">${f('name', 'الاسم بالكامل *', 'text', 'full')}${f('job', 'الوظيفة')}${f('phone', 'التليفون')}${f('hireDate', 'تاريخ التعيين *', 'date')}${f('salary', 'المرتب الشهري *', 'number')}${f('nid', 'الرقم القومي')}${f('birth', 'تاريخ الميلاد', 'date')}${f('qual', 'المؤهل')}${f('address', 'العنوان', 'text', 'full')}
-      <label class="f"><span>الحالة</span><select onchange="window._ofe.status=this.value;App._empForm()"><option value="active" ${e.status !== 'left' ? 'selected' : ''}>على رأس العمل</option><option value="left" ${e.status === 'left' ? 'selected' : ''}>ساب الشغل</option></select></label>
-      ${e.status === 'left' ? f('leftDate', 'تاريخ ترك العمل', 'date') : ''}${f('notes', 'ملاحظات', 'text', 'full')}</div></div>
-     <p class="mut sm">صور المستندات (البطاقة، العقد…) بتتضاف من صفحة الموظف بعد الحفظ.</p>
-     <div class="row ofmf"><span class="grow"></span><a class="btn w" onclick="closeModal()">رجوع</a><a class="btn p" onclick="App.ofEmpSave()">💾 حفظ</a></div></div>`);
-  },
-  async ofEmpPhoto(file) { try { window._ofe.photo = await ofImg(file, 420, 0.8); OFA._empForm(); } catch (e) { toast(esc(e.message), 'bad'); } },
-  async ofEmpSave() {
-    const e = window._ofe; if (!String(e.name || '').trim()) return toast('اكتب اسم الموظف', 'bad'); if (!e.hireDate) return toast('اختار تاريخ التعيين', 'bad'); if (!(+e.salary > 0)) return toast('اكتب المرتب', 'bad');
-    const data = { name: e.name.trim(), job: (e.job || '').trim(), phone: (e.phone || '').trim(), nid: (e.nid || '').trim(), address: (e.address || '').trim(), qual: (e.qual || '').trim(), birth: e.birth || '', hireDate: e.hireDate, salary: r2(+e.salary), status: e.status === 'left' ? 'left' : 'active', leftDate: e.status === 'left' ? (e.leftDate || '') : '', notes: (e.notes || '').trim(), photo: e.photo || '' };
-    try {
-      if (e.id) { await DB.update('office_emp', e.id, { ...data, updatedAt: Date.now() }); log('of_emp', 'تعديل: ' + data.name); closeModal(); toast('✅ اتحفظت البيانات', 'ok'); }
-      else { const id = await DB.add('office_emp', { ...data, createdAt: Date.now(), createdBy: S.auth.uid }); log('of_emp', 'موظف جديد: ' + data.name); closeModal(); toast('✅ اتضاف ' + esc(data.name), 'ok'); location.hash = 'ofemp/' + id; }
-    } catch (err) { toast(authErr(err), 'bad'); }
-  },
+  async ofEmpPhoto(file) { try { window._ofe.photo = await ofImg(file, 420, 0.8); App._empForm(); } catch (e) { toast(esc(e.message), 'bad'); } },
   async ofDocAdd(empId, file) {
     if (!file) return; let img; try { img = await ofImg(file, 1600, 0.75); } catch (e) { return toast(esc(e.message), 'bad'); }
     window._ofdoc = { empId, img, title: '' };
@@ -1635,57 +1663,7 @@ const OFA = {
   ofAdv(empId) { OFA.ofTx('out', null, { cat: 'سلفة', empId, memo: 'سلفة ' + ofEmpName(empId) }); },
 
   // ---- المرتبات ----
-  ofPayEdit(empId, ym) {
-    const e = S.of.emp.find(x => x.id === empId); const r = ofPayRow(e, ym); const A = ofAdvOf(empId);
-    window._ofp = { empId, ym, salary: r.salary, absent: r.absent || '', ded: r.ded || '', dedNote: r.dedNote, adv: r.adv || '', add: r.add || '', addNote: r.addNote };
-    const calc = () => { const p = window._ofp; const s = +p.salary || 0, ab = Math.round((+p.absent || 0) * s / 30); return { ab, net: Math.round(s + (+p.add || 0) - ab - (+p.ded || 0) - (+p.adv || 0)) }; };
-    window._ofpCalc = () => { const c = calc(); $('#ofpAb').textContent = ofMoney(c.ab); $('#ofpNet').textContent = ofMoney(c.net); };
-    const f = (k, n, extra = '') => `<label class="f"><span>${n}</span><input type="${k.endsWith('Note') ? 'text' : 'number'}" inputmode="decimal" value="${esc(window._ofp[k])}" oninput="window._ofp.${k}=this.value;_ofpCalc()" ${extra}></label>`;
-    const c = calc();
-    modal(`<div class="ofm"><div class="ofmh"><i>🧾</i><div><b>مرتب ${esc(e.name)}</b><small>${ofYmName(ym)} — ${ofDaysIn(ym)} يوم · أجر اليوم = المرتب ÷ 30</small></div></div>
-     <div class="ofgrid">${f('salary', 'المرتب الأساسي')}${f('absent', 'أيام الغياب')}<div class="f"><span>خصم الغياب</span><b class="num neg ofro" id="ofpAb">${ofMoney(c.ab)}</b></div>${f('ded', 'خصومات تانية')}${f('dedNote', 'سبب الخصم')}${f('adv', `قسط السلفة <small class="mut">(الباقي عليه ${ofMoney(A.rem)})</small>`)}${f('add', 'إضافات / عمولة')}${f('addNote', 'سبب الإضافة')}</div>
-     <div class="ofnet"><span>صافي المرتب</span><b class="num" id="ofpNet">${ofMoney(c.net)}</b></div>
-     <div class="row ofmf"><span class="grow"></span><a class="btn w" onclick="closeModal()">رجوع</a><a class="btn p" onclick="App.ofPaySave()">💾 حفظ</a></div></div>`);
-  },
-  async ofPaySave(silent) {
-    const p = window._ofp; const A = ofAdvOf(p.empId);
-    if (+p.adv > A.rem + 0.5) return toast(`قسط السلفة أكبر من الباقي عليه (${ofMoney(A.rem)})`, 'bad');
-    const data = { ym: p.ym, empId: p.empId, salary: r2(+p.salary || 0), absent: +p.absent || 0, ded: r2(+p.ded || 0), dedNote: (p.dedNote || '').trim(), adv: r2(+p.adv || 0), add: r2(+p.add || 0), addNote: (p.addNote || '').trim(), paid: false, status: 'active', updatedAt: Date.now() };
-    try { await DB.set('office_pay', p.ym + '_' + p.empId, data, true); if (!silent) { closeModal(); toast('✅ اتحفظ', 'ok'); } return true; } catch (e) { toast(authErr(e), 'bad'); return false; }
-  },
-  async ofPayDo(empId, ym) {
-    const e = S.of.emp.find(x => x.id === empId); const r = ofPayRow(e, ym); const A = ofAdvOf(empId);
-    if (r.net < 0) return toast('الصافي بالسالب — عدّل الخصومات أو قسط السلفة الأول', 'bad');
-    if (r.adv > A.rem + 0.5) return toast(`قسط السلفة أكبر من الباقي عليه (${ofMoney(A.rem)})`, 'bad');
-    const c = OFC();
-    if (!await confirmD(`صرف مرتب <b>${esc(e.name)}</b> — ${ofYmName(ym)}<div class="kv" style="margin:12px 0"><span>المرتب</span><b class="num">${ofMoney(r.salary)}</b>${r.absAmt ? `<span>غياب ${r.absent} يوم</span><b class="num neg">− ${ofMoney(r.absAmt)}</b>` : ''}${r.ded ? `<span>خصومات</span><b class="num neg">− ${ofMoney(r.ded)}</b>` : ''}${r.adv ? `<span>قسط سلفة</span><b class="num neg">− ${ofMoney(r.adv)}</b>` : ''}${r.add ? `<span>إضافات</span><b class="num pos">+ ${ofMoney(r.add)}</b>` : ''}<span><b>الصافي</b></span><b class="num">${ofMoney(r.net)}</b></div>هيطلع <b>${ofMoney(r.net)}</b> من خزنة المكتب (الرصيد دلوقتي ${ofMoney(c.bal)}).`, '💵 صرف')) return;
-    const pid = ym + '_' + empId; const now = Date.now();
-    const pay = { ym, empId, salary: r.salary, absent: r.absent, absAmt: r.absAmt, ded: r.ded, dedNote: r.dedNote, adv: r.adv, add: r.add, addNote: r.addNote, net: r.net, paid: true, paidAt: now, status: 'active', updatedAt: now };
-    try {
-      let txId = null;
-      if (r.net > 0) { txId = DB.newId('office_tx'); }
-      const ops = [];
-      if (txId) ops.push({ op: 'set', c: 'office_tx', id: txId, data: { kind: 'out', cat: 'مرتب', date: todayISO(), amount: r.net, memo: `مرتب ${e.name} — ${ofYmName(ym)}`, pay: 'كاش', person: '', empId, payId: pid, ym, notes: [r.absent ? `غياب ${r.absent} يوم` : '', r.ded ? `خصم ${ofMoney(r.ded)}${r.dedNote ? ' (' + r.dedNote + ')' : ''}` : '', r.adv ? `قسط سلفة ${ofMoney(r.adv)}` : '', r.add ? `إضافات ${ofMoney(r.add)}${r.addNote ? ' (' + r.addNote + ')' : ''}` : ''].filter(Boolean).join(' · '), safe: true, status: 'active', src: 'web', createdAt: now, createdBy: S.auth.uid } });
-      ops.push({ op: 'set', c: 'office_pay', id: pid, data: { ...pay, txId }, merge: true });
-      await DB.batch(ops); log('of_pay', `مرتب ${e.name} ${ofYmName(ym)}: ${ofMoney(r.net)}`); toast(`✅ اتصرف مرتب ${esc(e.name)}: ${ofMoney(r.net)}`, 'ok');
-    } catch (err) { toast(authErr(err), 'bad'); }
-  },
-
   // ---- دليل التليفون ----
-  ofPh(id) {
-    const p = id ? S.of.ph.find(x => x.id === id) : null; window._ofh = p ? { ...p } : { name: '', phone: '', phone2: '', cat: '', notes: '' };
-    const h = window._ofh; const f = (k, n, t = 'text', cls = '') => `<label class="f ${cls}"><span>${n}</span><input type="${t}" ${t === 'tel' ? 'class="ltr" inputmode="tel"' : ''} value="${esc(h[k] || '')}" oninput="window._ofh.${k}=this.value"></label>`;
-    modal(`<div class="ofm"><div class="ofmh"><i>📇</i><div><b>${p ? 'تعديل رقم' : 'رقم جديد'}</b><small>دليل تليفونات الناس اللي بنتعامل معاهم</small></div></div>
-     <div class="ofgrid">${f('name', 'الاسم *', 'text', 'full')}${f('phone', 'رقم التليفون *', 'tel')}${f('phone2', 'رقم تاني', 'tel')}<label class="f"><span>التصنيف</span><select onchange="window._ofh.cat=this.value">${optList(OF_PHCATS, h.cat)}</select></label>${f('notes', 'ملاحظات (الشغل، القطعة، المكان…)', 'text', 'full')}</div>
-     <div class="row ofmf">${p ? `<a class="btn d sm" onclick="App.ofPhVoid('${p.id}')">شيل الرقم</a>` : ''}<span class="grow"></span><a class="btn w" onclick="closeModal()">رجوع</a><a class="btn p" onclick="App.ofPhSave()">💾 حفظ</a></div></div>`);
-  },
-  async ofPhSave() {
-    const h = window._ofh; if (!String(h.name || '').trim()) return toast('اكتب الاسم', 'bad'); if (!String(h.phone || '').trim()) return toast('اكتب الرقم', 'bad');
-    const data = { name: h.name.trim(), phone: h.phone.trim(), phone2: (h.phone2 || '').trim(), cat: h.cat || '', notes: (h.notes || '').trim() };
-    const dup = S.of.ph.find(x => !isVoid(x) && x.id !== h.id && String(x.phone).replace(/\D/g, '') === data.phone.replace(/\D/g, ''));
-    if (dup && !await confirmD(`الرقم ده متسجل قبل كده باسم <b>${esc(dup.name)}</b>. تسجله تاني؟`)) return;
-    try { if (h.id) await DB.update('office_ph', h.id, { ...data, updatedAt: Date.now() }); else await DB.add('office_ph', { ...data, status: 'active', createdAt: Date.now(), createdBy: S.auth.uid }); closeModal(); toast('✅ اتحفظ', 'ok'); } catch (e) { toast(authErr(e), 'bad'); }
-  },
   async ofPhVoid(id) { if (!await confirmD('تشيل الرقم ده من الدليل؟', 'شيله', true)) return; try { await DB.update('office_ph', id, { status: 'void', voidAt: Date.now() }); closeModal(); toast('اتشال', 'ok'); } catch (e) { toast(authErr(e), 'bad'); } },
 
   // ---- نقل بيانات الإكسل (مرة واحدة) ----
@@ -1698,6 +1676,232 @@ const OFA = {
   }
 };
 Object.assign(App, OFA);
+// ================== المرحلة السادسة: دليل التليفون الجديد، الحضور، انتهاء العمل، كلمات السر، التثبيت ==================
+const OFB = {
+  // ---- الموظف: تاريخ انتهاء العمل خانة ظاهرة على طول ----
+  ofEmp(id) {
+    const e = id ? S.of.emp.find(x => x.id === id) : null;
+    window._ofe = e ? { ...e } : { name: '', job: '', phone: '', nid: '', address: '', qual: '', birth: '', hireDate: todayISO(), salary: '', leftDate: '', notes: '', photo: '' };
+    OFB._empForm();
+  },
+  _empForm() {
+    const e = window._ofe; const f = (k, n, t = 'text', cls = '') => `<label class="f ${cls}"><span>${n}</span><input type="${t}" ${t === 'number' ? 'inputmode="decimal"' : ''} value="${esc(e[k] || '')}" oninput="window._ofe.${k}=this.value"></label>`;
+    modal(`<div class="ofm emp"><div class="ofmh"><i>👤</i><div><b>${e.id ? 'تعديل بيانات موظف' : 'موظف جديد'}</b><small>الخانات اللي عليها * لازم تتملي</small></div></div>
+     <div class="ofempf"><label class="ofphoto">${e.photo ? `<img src="${e.photo}">` : '<i>📷</i>'}<span>${e.photo ? 'غيّر الصورة' : 'صورة الموظف'}</span><input type="file" accept="image/*" hidden onchange="App.ofEmpPhoto(this.files[0])"></label>
+     <div class="ofgrid">${f('name', 'الاسم بالكامل *', 'text', 'full')}${f('job', 'الوظيفة')}${f('phone', 'التليفون')}${f('hireDate', 'تاريخ التعيين *', 'date')}${f('leftDate', 'تاريخ انتهاء العمل <small class="mut">(لو ساب الشغل)</small>', 'date')}${f('salary', 'المرتب الشهري *', 'number')}${f('nid', 'الرقم القومي')}${f('birth', 'تاريخ الميلاد', 'date')}${f('qual', 'المؤهل')}${f('address', 'العنوان', 'text', 'full')}${f('notes', 'ملاحظات', 'text', 'full')}</div></div>
+     <p class="mut sm">أول ما تكتب «تاريخ انتهاء العمل» الموظف بيتعلّم إنه ساب الشغل، ومرتب آخر شهر بيتحسب على الأيام اللي اشتغلها بس. صور المستندات بتتضاف من صفحة الموظف.</p>
+     <div class="row ofmf"><span class="grow"></span><a class="btn w" onclick="closeModal()">رجوع</a><a class="btn p" onclick="App.ofEmpSave()">💾 حفظ</a></div></div>`);
+  },
+  async ofEmpSave() {
+    const e = window._ofe; if (!String(e.name || '').trim()) return toast('اكتب اسم الموظف', 'bad'); if (!e.hireDate) return toast('اختار تاريخ التعيين', 'bad'); if (!(+e.salary > 0)) return toast('اكتب المرتب', 'bad');
+    if (e.leftDate && e.leftDate < e.hireDate) return toast('تاريخ انتهاء العمل قبل تاريخ التعيين', 'bad');
+    const data = { name: e.name.trim(), job: (e.job || '').trim(), phone: (e.phone || '').trim(), nid: (e.nid || '').trim(), address: (e.address || '').trim(), qual: (e.qual || '').trim(), birth: e.birth || '', hireDate: e.hireDate, salary: r2(+e.salary), status: e.leftDate ? 'left' : 'active', leftDate: e.leftDate || '', notes: (e.notes || '').trim(), photo: e.photo || '' };
+    try {
+      if (e.id) { await DB.update('office_emp', e.id, { ...data, updatedAt: Date.now() }); log('of_emp', 'تعديل: ' + data.name + (data.leftDate ? ' — انتهى عمله ' + fmtDate(data.leftDate) : '')); closeModal(); toast('✅ اتحفظت البيانات', 'ok'); }
+      else { const id = await DB.add('office_emp', { ...data, createdAt: Date.now(), createdBy: S.auth.uid }); log('of_emp', 'موظف جديد: ' + data.name); closeModal(); toast('✅ اتضاف ' + esc(data.name), 'ok'); location.hash = 'ofemp/' + id; }
+    } catch (err) { toast(authErr(err), 'bad'); }
+  },
+
+  // ---- الحضور: تقويم الشهر ----
+  ofAtt(empId, ym) {
+    const e = S.of.emp.find(x => x.id === empId); if (!e) return;
+    const p = S.of.pay.find(x => x.id === ym + '_' + empId && !isVoid(x)) || {};
+    window._ofatt = { empId, ym, days: { ...(p.days || {}) }, paid: !!p.paid, legacy: !p.days && +p.absent ? +p.absent : 0 };
+    OFB._attForm();
+  },
+  _attForm() {
+    const A = window._ofatt, e = S.of.emp.find(x => x.id === A.empId), R = ofRange(e, A.ym), n = ofDaysIn(A.ym);
+    const wd = ['السبت', 'الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة'];
+    const firstDow = (new Date(A.ym + '-01T12:00:00').getDay() + 1) % 7; // السبت = 0
+    let cells = ''; for (let i = 0; i < firstDow; i++) cells += '<span class="e"></span>';
+    for (let d = 1; d <= n; d++) {
+      const iso = ofDayISO(A.ym, d), fri = ofIsFri(iso), out = iso < R.from || iso > R.to, st = A.days[iso] || '';
+      if (fri) cells += `<span class="fri">${d}<small>جمعة</small></span>`;
+      else if (out) cells += `<span class="out">${d}<small>—</small></span>`;
+      else cells += `<a class="${st}" ${A.paid ? '' : `onclick="App._attTap('${iso}')"`}>${d}<small>${st === 'a' ? 'غياب' : st === 'v' ? 'إجازة' : ''}</small></a>`;
+    }
+    const inR = d => d >= R.from && d <= R.to && !ofIsFri(d);
+    const ab = Object.keys(A.days).filter(d => A.days[d] === 'a' && inR(d)).sort(), vc = Object.keys(A.days).filter(d => A.days[d] === 'v' && inR(d)).sort();
+    modal(`<div class="ofm"><div class="ofmh"><i>📅</i><div><b>حضور ${esc(e.name)}</b><small>${ofYmName(A.ym)}${R.full ? '' : ` — شغال من ${+R.from.slice(8)} لـ ${+R.to.slice(8)}`}</small></div></div>
+     ${A.paid ? '<div class="pill em" style="margin-bottom:10px">مرتب الشهر ده اتصرف — التقويم للعرض بس</div>' : '<p class="mut sm" style="margin:0 0 10px">دوس على اليوم: <b>غياب</b> ← <b>إجازة</b> ← يرجع عادي. الجمعة إجازة أسبوعية.</p>'}
+     <div class="ofcal">${wd.map(w => `<b>${w}</b>`).join('')}${cells}</div>
+     <div class="oftot" style="margin-top:12px"><span>غياب: <b class="neg">${ab.length} يوم</b>${ab.length ? ` <small class="mut">(${ofShortDates(ab)})</small>` : ''}</span><span>إجازة: <b>${vc.length} يوم</b>${vc.length ? ` <small class="mut">(${ofShortDates(vc)})</small>` : ''}</span><span>خصم الغياب: <b class="num neg">${ofMoney(ab.length * (+e.salary || 0) / 30)}</b></span></div>
+     ${A.legacy ? `<p class="mut sm">كان متسجل قبل كده ${A.legacy} يوم غياب من غير تواريخ. أول ما تحفظ هنا، الغياب هيتحسب من التقويم.</p>` : ''}
+     <div class="row ofmf"><span class="grow"></span><a class="btn w" onclick="closeModal()">${A.paid ? 'تمام' : 'رجوع'}</a>${A.paid ? '' : '<a class="btn p" onclick="App.ofAttSave()">💾 حفظ</a>'}</div></div>`);
+  },
+  _attTap(iso) { const A = window._ofatt; const cur = A.days[iso] || ''; const nx = cur === '' ? 'a' : cur === 'a' ? 'v' : ''; if (nx) A.days[iso] = nx; else delete A.days[iso]; OFB._attForm(); },
+  async ofAttSave() {
+    const A = window._ofatt; const e = S.of.emp.find(x => x.id === A.empId);
+    try { await DB.set('office_pay', A.ym + '_' + A.empId, { ym: A.ym, empId: A.empId, days: A.days, status: 'active', updatedAt: Date.now() }, true); closeModal(); const r = ofPayRow(e, A.ym); toast(`✅ اتحفظ: غياب ${r.absent} يوم`, 'ok'); } catch (err) { toast(authErr(err), 'bad'); }
+  },
+
+  // ---- تعديل المرتب (الغياب بقى من التقويم) ----
+  ofPayEdit(empId, ym) {
+    const e = S.of.emp.find(x => x.id === empId); const r = ofPayRow(e, ym); const A = ofAdvOf(empId);
+    window._ofp = { empId, ym, salary: r.salary, ded: r.ded || '', dedNote: r.dedNote, adv: r.adv || '', add: r.add || '', addNote: r.addNote };
+    const calc = () => { const p = window._ofp; const s = +p.salary || 0; const R = r.R; const base = R.full ? s : Math.round(Math.min(s, R.days * s / 30)); const ab = Math.round(r.absent * s / 30); return { ab, base, net: Math.round(base + (+p.add || 0) - ab - (+p.ded || 0) - (+p.adv || 0)) }; };
+    window._ofpCalc = () => { const c = calc(); $('#ofpAb').textContent = ofMoney(c.ab); $('#ofpBase').textContent = ofMoney(c.base); $('#ofpNet').textContent = ofMoney(c.net); };
+    const f = (k, n) => `<label class="f"><span>${n}</span><input type="${k.endsWith('Note') ? 'text' : 'number'}" inputmode="decimal" value="${esc(window._ofp[k])}" oninput="window._ofp.${k}=this.value;_ofpCalc()"></label>`;
+    const c = calc();
+    modal(`<div class="ofm"><div class="ofmh"><i>🧾</i><div><b>مرتب ${esc(e.name)}</b><small>${ofYmName(ym)} — أجر اليوم = المرتب ÷ 30</small></div></div>
+     <div class="ofgrid">${f('salary', 'المرتب الأساسي')}<div class="f"><span>المستحق ${r.R.full ? '(الشهر كامل)' : `(${r.R.days} يوم شغل)`}</span><b class="num ofro" id="ofpBase">${ofMoney(c.base)}</b></div>
+      <div class="f full"><span>أيام الغياب (من تقويم الحضور)</span><div class="row" style="align-items:center"><b>${r.absent} يوم</b>${r.absDates.length ? `<small class="mut">(${ofShortDates(r.absDates)})</small>` : ''}<span class="grow"></span><a class="btn sm w" onclick="App.ofAtt('${empId}','${ym}')">📅 افتح الحضور</a></div></div>
+      <div class="f"><span>خصم الغياب</span><b class="num neg ofro" id="ofpAb">${ofMoney(c.ab)}</b></div>${f('ded', 'خصومات تانية')}${f('dedNote', 'سبب الخصم')}${f('adv', `قسط السلفة <small class="mut">(الباقي عليه ${ofMoney(A.rem)})</small>`)}${f('add', 'إضافات / عمولة')}${f('addNote', 'سبب الإضافة')}</div>
+     <div class="ofnet"><span>صافي المرتب</span><b class="num" id="ofpNet">${ofMoney(c.net)}</b></div>
+     <div class="row ofmf"><span class="grow"></span><a class="btn w" onclick="closeModal()">رجوع</a><a class="btn p" onclick="App.ofPaySave()">💾 حفظ</a></div></div>`);
+  },
+  async ofPaySave(silent) {
+    const p = window._ofp; const A = ofAdvOf(p.empId);
+    if (+p.adv > A.rem + 0.5) return toast(`قسط السلفة أكبر من الباقي عليه (${ofMoney(A.rem)})`, 'bad');
+    const data = { ym: p.ym, empId: p.empId, salary: r2(+p.salary || 0), ded: r2(+p.ded || 0), dedNote: (p.dedNote || '').trim(), adv: r2(+p.adv || 0), add: r2(+p.add || 0), addNote: (p.addNote || '').trim(), paid: false, status: 'active', updatedAt: Date.now() };
+    try { await DB.set('office_pay', p.ym + '_' + p.empId, data, true); if (!silent) { closeModal(); toast('✅ اتحفظ', 'ok'); } return true; } catch (e) { toast(authErr(e), 'bad'); return false; }
+  },
+  async ofPayDo(empId, ym) {
+    const e = S.of.emp.find(x => x.id === empId); const r = ofPayRow(e, ym); const A = ofAdvOf(empId);
+    if (r.net < 0) return toast('الصافي بالسالب — عدّل الخصومات أو قسط السلفة الأول', 'bad');
+    if (r.adv > A.rem + 0.5) return toast(`قسط السلفة أكبر من الباقي عليه (${ofMoney(A.rem)})`, 'bad');
+    const c = OFC();
+    if (!await confirmD(`صرف مرتب <b>${esc(e.name)}</b> — ${ofYmName(ym)}<div class="kv" style="margin:12px 0"><span>${r.R.full ? 'المرتب' : `المستحق (${r.R.days} يوم)`}</span><b class="num">${ofMoney(r.base)}</b>${r.absAmt ? `<span>غياب ${r.absent} يوم${r.absDates.length ? ' (' + ofShortDates(r.absDates) + ')' : ''}</span><b class="num neg">− ${ofMoney(r.absAmt)}</b>` : ''}${r.ded ? `<span>خصومات</span><b class="num neg">− ${ofMoney(r.ded)}</b>` : ''}${r.adv ? `<span>قسط سلفة</span><b class="num neg">− ${ofMoney(r.adv)}</b>` : ''}${r.add ? `<span>إضافات</span><b class="num pos">+ ${ofMoney(r.add)}</b>` : ''}<span><b>الصافي</b></span><b class="num">${ofMoney(r.net)}</b></div>هيطلع <b>${ofMoney(r.net)}</b> من خزنة المكتب (الرصيد دلوقتي ${ofMoney(c.bal)}).`, '💵 صرف')) return;
+    const pid = ym + '_' + empId; const now = Date.now();
+    const pay = { ym, empId, salary: r.salary, base: r.base, workDays: r.R.days, absent: r.absent, absDates: r.absDates, absAmt: r.absAmt, ded: r.ded, dedNote: r.dedNote, adv: r.adv, add: r.add, addNote: r.addNote, net: r.net, paid: true, paidAt: now, status: 'active', updatedAt: now };
+    try {
+      const txId = r.net > 0 ? DB.newId('office_tx') : null; const ops = [];
+      if (txId) ops.push({ op: 'set', c: 'office_tx', id: txId, data: { kind: 'out', cat: 'مرتب', date: todayISO(), amount: r.net, memo: `مرتب ${e.name} — ${ofYmName(ym)}`, pay: 'كاش', person: '', empId, payId: pid, ym, notes: [r.R.full ? '' : `${r.R.days} يوم شغل`, r.absent ? `غياب ${r.absent} يوم${r.absDates.length ? ' (' + ofShortDates(r.absDates) + ')' : ''}` : '', r.ded ? `خصم ${ofMoney(r.ded)}${r.dedNote ? ' (' + r.dedNote + ')' : ''}` : '', r.adv ? `قسط سلفة ${ofMoney(r.adv)}` : '', r.add ? `إضافات ${ofMoney(r.add)}${r.addNote ? ' (' + r.addNote + ')' : ''}` : ''].filter(Boolean).join(' · '), safe: true, status: 'active', src: 'web', createdAt: now, createdBy: S.auth.uid } });
+      ops.push({ op: 'set', c: 'office_pay', id: pid, data: { ...pay, txId }, merge: true });
+      await DB.batch(ops); log('of_pay', `مرتب ${e.name} ${ofYmName(ym)}: ${ofMoney(r.net)}`); toast(`✅ اتصرف مرتب ${esc(e.name)}: ${ofMoney(r.net)}`, 'ok');
+    } catch (err) { toast(authErr(err), 'bad'); }
+  },
+
+  // ---- دليل التليفون ----
+  ofPhToggle(id) { S.phOpen = S.phOpen || {}; S.phOpen[id] = !S.phOpen[id]; render(); },
+  async ofCopy(t) { try { await navigator.clipboard.writeText(t); toast('📋 اتنسخ', 'ok', 1500); } catch (e) { toast('مقدرتش أنسخ — حدده بإيدك', 'bad'); } },
+  ofPh(id) {
+    const p = id ? S.of.ph.find(x => x.id === id) : null;
+    window._ofh = p ? { ...p, phones: ofPhones(p).map(x => ({ ...x })), banks: (p.banks || []).map(b => ({ ...b })) } : { name: '', title: '', address: '', cat: '', notes: '', phones: [{ n: '', l: 'موبايل' }], banks: [] };
+    OFB._phForm();
+  },
+  _phForm() {
+    const h = window._ofh; const f = (k, n, cls = '') => `<label class="f ${cls}"><span>${n}</span><input value="${esc(h[k] || '')}" oninput="window._ofh.${k}=this.value"></label>`;
+    modal(`<div class="ofm"><div class="ofmh"><i>📇</i><div><b>${h.id ? 'تعديل' : 'شخص جديد'}</b><small>تقدر تضيف له أكتر من رقم وأكتر من حساب بنك</small></div></div>
+     <div class="ofgrid">${f('name', 'الاسم *', 'full')}${f('title', 'الصفة / الشغلانة')}<label class="f"><span>التصنيف</span><select onchange="window._ofh.cat=this.value">${optList(OF_PHCATS, h.cat)}</select></label>${f('address', 'العنوان', 'full')}</div>
+     <div class="ofsub"><b>📱 الأرقام</b>${h.phones.map((x, i) => `<div class="ofline"><input class="ltr" inputmode="tel" placeholder="رقم التليفون" value="${esc(x.n)}" oninput="window._ofh.phones[${i}].n=this.value"><select onchange="window._ofh.phones[${i}].l=this.value">${OF_PHLABELS.map(l => `<option ${l === x.l ? 'selected' : ''}>${l}</option>`).join('')}${x.l && !OF_PHLABELS.includes(x.l) ? `<option selected>${esc(x.l)}</option>` : ''}${!x.l ? '<option selected value=""></option>' : ''}</select><a class="btn sm w" onclick="window._ofh.phones.splice(${i},1);App._phForm()">✕</a></div>`).join('')}<a class="btn sm w" onclick="window._ofh.phones.push({n:'',l:'موبايل'});App._phForm()">＋ رقم</a></div>
+     <div class="ofsub"><b>🏦 الحسابات البنكية</b>${h.banks.map((b, i) => `<div class="ofbank"><div class="ofgrid"><label class="f"><span>البنك</span><input value="${esc(b.bank || '')}" oninput="window._ofh.banks[${i}].bank=this.value"></label><label class="f"><span>الفرع</span><input value="${esc(b.branch || '')}" oninput="window._ofh.banks[${i}].branch=this.value"></label><label class="f"><span>رقم الحساب</span><input class="ltr" value="${esc(b.acct || '')}" oninput="window._ofh.banks[${i}].acct=this.value"></label><label class="f"><span>IBAN</span><input class="ltr" value="${esc(b.iban || '')}" oninput="window._ofh.banks[${i}].iban=this.value"></label><label class="f full"><span>اسم صاحب الحساب</span><input value="${esc(b.holder || '')}" oninput="window._ofh.banks[${i}].holder=this.value"></label></div><a class="btn sm w" onclick="window._ofh.banks.splice(${i},1);App._phForm()">✕ شيل الحساب</a></div>`).join('')}<a class="btn sm w" onclick="window._ofh.banks.push({bank:'',branch:'',acct:'',iban:'',holder:''});App._phForm()">＋ حساب بنك</a></div>
+     <div class="ofgrid" style="margin-top:12px">${f('notes', 'ملاحظات', 'full')}</div>
+     <div class="row ofmf">${h.id ? `<a class="btn d sm" onclick="App.ofPhVoid('${h.id}')">شيل من الدليل</a>` : ''}<span class="grow"></span><a class="btn w" onclick="closeModal()">رجوع</a><a class="btn p" onclick="App.ofPhSave()">💾 حفظ</a></div></div>`);
+  },
+  async ofPhSave() {
+    const h = window._ofh; if (!String(h.name || '').trim()) return toast('اكتب الاسم', 'bad');
+    const phones = h.phones.map(x => ({ n: String(x.n || '').trim(), l: x.l || '' })).filter(x => x.n);
+    const banks = h.banks.map(b => ({ bank: (b.bank || '').trim(), branch: (b.branch || '').trim(), acct: (b.acct || '').trim(), iban: (b.iban || '').trim(), holder: (b.holder || '').trim() })).filter(b => b.acct || b.iban);
+    if (!phones.length && !banks.length) return toast('اكتب رقم واحد على الأقل', 'bad');
+    const data = { name: h.name.trim(), title: (h.title || '').trim(), address: (h.address || '').trim(), cat: h.cat || '', notes: (h.notes || '').trim(), phones, banks, phone: phones[0] ? phones[0].n : '', phone2: phones[1] ? phones[1].n : '' };
+    const mine = new Set(phones.map(x => ofDigits(x.n)).filter(d => d.length >= 5));
+    const dup = S.of.ph.find(x => !isVoid(x) && x.id !== h.id && ofPhones(x).some(y => mine.has(ofDigits(y.n))));
+    if (dup && !await confirmD(`فيه رقم من دول متسجل باسم <b>${esc(dup.name)}</b>. تحفظ برضه؟`)) return;
+    try { if (h.id) await DB.update('office_ph', h.id, { ...data, updatedAt: Date.now() }); else await DB.add('office_ph', { ...data, status: 'active', createdAt: Date.now(), createdBy: S.auth.uid }); closeModal(); toast('✅ اتحفظ', 'ok'); } catch (e) { toast(authErr(e), 'bad'); }
+  },
+
+  // ---- استيراد دليل التليفون والبنوك من ملف إكسل ----
+  ofPhImport() {
+    if (typeof XLSX === 'undefined') return toast('مكتبة Excel لسه ما اتحملتش، جرّب تاني بعد ثانية.', 'bad');
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.xlsx,.xls,.xlsm';
+    inp.onchange = () => { const file = inp.files[0]; if (!file) return; toast('جاري قراية الملف…', 'ok', 2500); const fr = new FileReader(); fr.onload = () => { try { const nm = XLSX.read(fr.result, { type: 'array', bookSheets: true }).SheetNames.filter(n => /دليل|هاتف|تليفون|[بي]نوك|بنك/.test(n)); OFB._phParse(XLSX.read(fr.result, { type: 'array', sheets: nm })); } catch (e) { toast('مقدرتش أقرا الملف: ' + esc(e.message), 'bad'); } }; fr.readAsArrayBuffer(file); };
+    inp.click();
+  },
+  _phRows(ws) { // بيدوّر على صف العناوين ويرجّع الصفوف كـ {عنوان: قيمة}
+    const a = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
+    const T = c => String(c).replace(/\u0640/g, '');
+    const hi = a.findIndex(r => r.some(c => /الاسم/.test(T(c)))); if (hi < 0) return { rows: [], col: () => -1 };
+    const hd = a[hi].map(c => T(c).replace(/\s+/g, ''));
+    const col = re => hd.findIndex(h => re.test(h));
+    return { rows: a.slice(hi + 1), col };
+  },
+  _phParse(wb) {
+    const sh = n => wb.SheetNames.find(x => n.test(x));
+    const phN = sh(/دليل|هاتف|تليفون/), bkN = sh(/[بي]نوك|بنك/);
+    if (!phN && !bkN) return toast('الملف مفيهوش شيت «دليل الهاتف» ولا «بنوك»', 'bad');
+    const people = new Map(); // key -> person
+    const keyOf = nm => ofNameKey(nm);
+    const existing = S.of.ph.filter(p => !isVoid(p));
+    if (phN) {
+      const { rows, col } = OFB._phRows(wb.Sheets[phN]);
+      const cN = col(/الاسم/), cP = col(/رقم|هاتف|تليفون/), cT = col(/الصف/), cA = col(/العنوان/), cR = col(/ملاحظ/);
+      (rows || []).forEach(r => {
+        const nm = String(r[cN] || '').trim(), raw = String(r[cP] || '').trim(); if (!nm && !raw) return;
+        const name = nm.replace(/\s*\d+\s*$/, '').trim() || raw; const k = keyOf(name);
+        const P = people.get(k) || { name, title: '', address: '', notes: '', phones: [], banks: [] };
+        raw.split(/[\/،,]|\s{2,}/).map(x => x.trim()).filter(Boolean).forEach(n => { if (!P.phones.some(y => ofDigits(y.n) === ofDigits(n) && ofDigits(n))) P.phones.push({ n, l: P.phones.length ? 'رقم تاني' : 'موبايل' }); });
+        if (!P.title && cT >= 0) P.title = String(r[cT] || '').trim(); if (!P.address && cA >= 0) P.address = String(r[cA] || '').trim(); if (cR >= 0 && r[cR]) P.notes = [P.notes, String(r[cR]).trim()].filter(Boolean).join(' · ');
+        people.set(k, P);
+      });
+    }
+    const banks = [];
+    if (bkN) {
+      const { rows, col } = OFB._phRows(wb.Sheets[bkN]);
+      const cN = col(/الاسم/), cA = col(/الحساب|الأيبان|الايبان/), cB = col(/البنك/), cF = col(/الفرع/), cR = col(/ملاحظ/);
+      (rows || []).forEach(r => {
+        const holder = String(r[cN] || '').trim(), num = String(r[cA] || '').replace(/\s+/g, '').trim(); if (!holder || !num) return;
+        const bank = String(r[cB] || '').trim(), branch = String(r[cF] || '').trim(); const isIban = /^EG/i.test(num);
+        let B = banks.find(b => keyOf(b.holder) === keyOf(holder) && norm(b.bank) === norm(bank) && norm(b.branch) === norm(branch));
+        if (!B) { B = { holder, bank, branch, acct: '', iban: '' }; banks.push(B); }
+        if (isIban) B.iban = B.iban || num; else B.acct = B.acct || num;
+      });
+    }
+    // مطابقة مع الموجود في الدليل: بالاسم أو بأي رقم
+    const plan = [...people.values()].map(P => {
+      const ds = new Set(P.phones.map(x => ofDigits(x.n)).filter(d => d.length >= 5));
+      const ex = existing.find(x => ofNameKey(x.name) === ofNameKey(P.name)) || existing.find(x => ofPhones(x).some(y => ds.has(ofDigits(y.n))));
+      return { P, ex };
+    });
+    const targets = () => [...plan.map((x, i) => ({ v: 'n' + i, t: x.ex ? x.ex.name : x.P.name })), ...existing.filter(x => !plan.some(y => y.ex && y.ex.id === x.id)).map(x => ({ v: 'e' + x.id, t: x.name }))].sort((a, b) => a.t.localeCompare(b.t, 'ar'));
+    banks.forEach(B => { const i = plan.findIndex(x => ofNameKey(x.P.name) === ofNameKey(B.holder) || (x.ex && ofNameKey(x.ex.name) === ofNameKey(B.holder))); const e = existing.find(x => ofNameKey(x.name) === ofNameKey(B.holder)); B.to = i >= 0 ? 'n' + i : e ? 'e' + e.id : 'new'; });
+    window._phImp = { plan, banks };
+    const newN = plan.filter(x => !x.ex).length, mrg = plan.filter(x => x.ex).length, phN2 = plan.reduce((s, x) => s + x.P.phones.length, 0);
+    const T = targets();
+    modal(`<div class="ofm"><div class="ofmh"><i>📥</i><div><b>استيراد دليل التليفون</b><small>راجع قبل ما تحفظ — مفيش حاجة اتحفظت لسه</small></div></div>
+     <div class="oftot"><span>أشخاص جداد <b>${newN}</b></span><span>هيتضافوا على ناس موجودين <b>${mrg}</b></span><span>أرقام <b>${phN2}</b></span><span>حسابات بنك <b>${banks.length}</b></span></div>
+     ${plan.filter(x => x.P.phones.length > 1).length ? `<p class="sm"><b>اتجمعوا في كارت واحد:</b> ${plan.filter(x => x.P.phones.length > 1).map(x => `${esc(x.P.name)} (${x.P.phones.length} أرقام)`).join('، ')}</p>` : ''}
+     ${banks.length ? `<div class="ofsub"><b>🏦 كل حساب يتحط على مين؟</b>${banks.map((B, i) => `<div class="ofline"><span class="grow"><b>${esc(B.holder)}</b><small class="mut" style="display:block">${esc(B.bank)}${B.branch ? ' · ' + esc(B.branch) : ''}${B.acct ? ' · حساب ••••' + esc(B.acct.slice(-4)) : ''}${B.iban ? ' · IBAN ••••' + esc(B.iban.slice(-4)) : ''}</small></span><select onchange="window._phImp.banks[${i}].to=this.value"><option value="new" ${B.to === 'new' ? 'selected' : ''}>شخص جديد باسم «${esc(B.holder)}»</option>${T.map(t => `<option value="${t.v}" ${B.to === t.v ? 'selected' : ''}>${esc(t.t)}</option>`).join('')}</select></div>`).join('')}</div>` : ''}
+     <div class="row ofmf"><span class="grow"></span><a class="btn w" onclick="closeModal()">إلغاء</a><a class="btn p" onclick="App.ofPhImportSave()">💾 استيراد</a></div></div>`);
+  },
+  async ofPhImportSave() {
+    const { plan, banks } = window._phImp; const now = Date.now(); const ops = []; const ids = plan.map(x => x.ex ? x.ex.id : DB.newId('office_ph'));
+    const docs = plan.map(x => x.ex ? { ...x.ex, phones: ofPhones(x.ex).map(y => ({ ...y })), banks: (x.ex.banks || []).map(b => ({ ...b })) } : { name: x.P.name, title: x.P.title, address: x.P.address, cat: '', notes: x.P.notes, phones: [], banks: [] });
+    plan.forEach((x, i) => { const d = docs[i]; x.P.phones.forEach(p => { if (!d.phones.some(y => ofDigits(y.n) === ofDigits(p.n))) d.phones.push(p); }); if (!d.title) d.title = x.P.title; if (!d.address) d.address = x.P.address; if (!d.notes) d.notes = x.P.notes; });
+    const extra = {};
+    banks.forEach(B => {
+      let d; if (B.to === 'new') { const id = DB.newId('office_ph'); d = { name: B.holder, title: '', address: '', cat: '', notes: '', phones: [], banks: [] }; extra[id] = d; }
+      else if (B.to[0] === 'n') d = docs[+B.to.slice(1)];
+      else { const id = B.to.slice(1); d = extra[id] || (extra[id] = (() => { const e = S.of.ph.find(x => x.id === id); return { ...e, phones: ofPhones(e).map(y => ({ ...y })), banks: (e.banks || []).map(b => ({ ...b })) }; })()); }
+      if (!d.banks.some(b => (B.acct && b.acct === B.acct) || (B.iban && b.iban === B.iban))) d.banks.push({ bank: B.bank, branch: B.branch, acct: B.acct, iban: B.iban, holder: B.holder });
+    });
+    const put = (id, d, isNew) => { const data = { name: d.name, title: d.title || '', address: d.address || '', cat: d.cat || '', notes: d.notes || '', phones: d.phones, banks: d.banks, phone: d.phones[0] ? d.phones[0].n : '', phone2: d.phones[1] ? d.phones[1].n : '' }; ops.push(isNew ? { op: 'set', c: 'office_ph', id, data: { ...data, status: 'active', src: 'excel', createdAt: now, createdBy: S.auth.uid } } : { op: 'update', c: 'office_ph', id, data: { ...data, updatedAt: now } }); };
+    plan.forEach((x, i) => put(ids[i], docs[i], !x.ex));
+    Object.entries(extra).forEach(([id, d]) => put(id, d, !S.of.ph.some(x => x.id === id)));
+    try { for (let i = 0; i < ops.length; i += 400) await DB.batch(ops.slice(i, i + 400)); log('of_ph_import', `${plan.length} شخص و ${banks.length} حساب بنك من ملف إكسل`); closeModal(); toast(`✅ اتستورد ${plan.length} شخص و ${banks.length} حساب بنك`, 'ok', 5000); } catch (e) { toast(authErr(e), 'bad'); }
+  },
+
+  // ---- شاشة الدخول وكلمات السر ----
+  togglePw(id, a) { const i = document.getElementById(id); if (!i) return; i.type = i.type === 'password' ? 'text' : 'password'; if (a) a.textContent = i.type === 'password' ? '👁' : '🙈'; },
+  forgotPw() { modal(`<h2>نسيت كلمة السر؟</h2><p>كلّم مدير البرنامج، وهو يقدر يقولك عليها.</p><p class="mut sm">لو مش فاكر اسم المستخدم كمان، المدير بيشوفه في شاشة «المستخدمين».</p><div class="row" style="justify-content:flex-end"><a class="btn p" onclick="closeModal()">تمام</a></div>`); },
+  showPw(uid) { S.pwShow = S.pwShow || {}; S.pwShow[uid] = !S.pwShow[uid]; render(); },
+  async changePass() {
+    const a = $('#np').value, b = $('#np2').value; if (a.length < 6) return toast('كلمة المرور لازم 6 حروف على الأقل', 'bad'); if (a !== b) return toast('الكلمتين مش زي بعض', 'bad');
+    try { await DB.changePassword(a); savePw(a); toast('✅ اتغيرت كلمة المرور', 'ok'); $('#np').value = ''; $('#np2').value = ''; }
+    catch (e) { toast(e && e.code === 'auth/requires-recent-login' ? 'لازم تخرج وتدخل تاني الأول، وبعدين غيّر كلمة السر' : authErr(e), 'bad'); }
+  },
+  async install() {
+    if (isStandalone()) return toast('البرنامج متثبت بالفعل ✅', 'ok');
+    const ev = window._installEvt;
+    if (ev) { ev.prompt(); try { const r = await ev.userChoice; if (r && r.outcome === 'accepted') window._installEvt = null; } catch (e) { } return; }
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    modal(`<h2>⬇ تثبيت البرنامج</h2>${ios ? `<p>على الآيفون من <b>Safari</b>: دوس زرار <b>المشاركة</b> (المربع اللي طالع منه سهم) ← <b>إضافة إلى الشاشة الرئيسية</b>.</p>` : `<p><b>على الكمبيوتر (كروم أو إيدج):</b> في آخر خانة العنوان فوق هتلاقي أيقونة تثبيت 🖥️⬇، دوس عليها ← <b>تثبيت</b>. أو من قايمة كروم <b>⋮</b> ← <b>حفظ ومشاركة</b> ← <b>تثبيت الصفحة كتطبيق</b>.</p><p><b>على الموبايل (كروم):</b> قايمة <b>⋮</b> ← <b>إضافة إلى الشاشة الرئيسية</b> ← <b>تثبيت</b>.</p>`}<p class="mut sm">بعد التثبيت هتلاقي أيقونة «موازن» على سطح المكتب وفي قايمة ابدأ، والبرنامج بيفتح في شباك لوحده.</p><div class="row" style="justify-content:flex-end"><a class="btn p" onclick="closeModal()">تمام</a></div>`);
+  }
+};
+// كلمة السر بتتحفظ عند المدير بس (قاعدة Firestore: صاحبها يكتب، والمدير بس يقرا)
+function savePw(p) { if (!S.auth || !p) return; DB.set('pw', S.auth.uid, { pw: p, username: unameOf(S.auth.email), at: Date.now() }).catch(() => { }); }
+Object.assign(App, OFB);
+
 
 window.App = App; window.S = S; window.closeModal = closeModal; window.render = render; window.renderAuth = renderAuth; window.openDrawer = openDrawer; window.closeDrawer = closeDrawer;
 boot();
