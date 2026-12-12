@@ -7,8 +7,22 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="موازن العقارية">
 <meta name="application-name" content="موازن العقارية">
-<meta name="robots" content="noindex, nofollow">
-<title>MAWAZEN موازن العقارية</title>
+<meta name="robots" content="index, follow">
+<title>موازن العقارية | شقق وأراضي للبيع والإيجار في مدينة بدر — MAWAZEN</title>
+<meta name="description" content="موازن العقارية — أول تطبيق عقاري في مدينة بدر: شقق، أراضي، عمارات، محلات ومصانع للبيع والإيجار بالصور والأسعار في كل أحياء بدر وبيت الوطن والحي المتميز. تواصل واتساب بضغطة.">
+<meta name="keywords" content="شقق للبيع في مدينة بدر, أراضي مدينة بدر, بيت الوطن بدر, الحي المتميز بدر, شقق إيجار بدر, عقارات مدينة بدر, موازن العقارية">
+<link rel="canonical" href="https://mawazenrealestate-bit.github.io/mawazen/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="موازن العقارية">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:url" content="https://mawazenrealestate-bit.github.io/mawazen/">
+<meta property="og:title" content="موازن العقارية — أول تطبيق عقاري في مدينة بدر">
+<meta property="og:description" content="شقق وأراضي وعمارات ومحلات للبيع والإيجار في مدينة بدر بالصور والأسعار — افتح وحمّل التطبيق مجاناً">
+<meta property="og:image" content="https://mawazenrealestate-bit.github.io/mawazen/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"RealEstateAgent","name":"موازن العقارية — MAWAZEN","alternateName":"شركة موازن للتطوير والاستثمار والتسويق العقاري والمقاولات","url":"https://mawazenrealestate-bit.github.io/mawazen/","logo":"https://mawazenrealestate-bit.github.io/mawazen/icon-512.png","image":"https://mawazenrealestate-bit.github.io/mawazen/og.png","telephone":["+201040535353","+201040624442"],"address":{"@type":"PostalAddress","addressLocality":"مدينة بدر","addressRegion":"القاهرة","addressCountry":"EG"},"areaServed":["مدينة بدر","القاهرة الجديدة"],"sameAs":["https://www.facebook.com/profile.php?id=61572497766727"]}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -352,13 +366,19 @@ table.t tr.sel td{background:#fff8e6}
 .xtb a span em{font-style:normal}
 @media (max-width:700px){.xtb a span em{display:none}.xtb a{min-width:44px}.xpubtop .brand img.logo{width:40px;height:40px}.xpubtop .bt b{font-size:10px}.xpubtop .bt b .ar{font-size:13.5px;white-space:nowrap}}
 @media (max-width:430px){.xtb .xqrb{display:none}}
+.xb.gold{background:linear-gradient(90deg,#c09a3e,#e6c66e);color:#14284b;font-weight:800;border:0}
+.xins{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}.xins .card{margin:0}
+@media (max-width:900px){.xins{grid-template-columns:1fr}}
+.xbar{display:inline-block;width:70px;height:8px;background:#eef1f6;border-radius:4px;vertical-align:middle;overflow:hidden}.xbar i{display:block;height:100%;background:var(--gold)}
+.xshare{display:flex;gap:8px;flex-wrap:wrap}.xshare .btn{flex:1;justify-content:center;text-align:center}
+.xpubcta.xlead{background:#fff8e6;border-color:#f0d58a}
 
 </style>
 </head>
 <body>
 <div id="demo" class="demo hidden">⚠️ وضع تجريبي — البيانات محفوظة على الجهاز ده بس</div>
 <div id="conn" class="connbad hidden"></div>
-<div id="app"><div class="empty">جاري التحميل…</div></div>
+<div id="app"><div class="empty">جاري التحميل…</div><noscript><h1>موازن العقارية — أول تطبيق عقاري في مدينة بدر</h1><p>شقق، أراضي، عمارات، محلات ومصانع للبيع والإيجار في مدينة بدر بالصور والأسعار. للتواصل: 01040535353 — 01040624442</p></noscript></div>
 <div id="toasts" class="toasts"></div>
 <div id="print"></div>
 <script>
@@ -366,7 +386,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 </script>
 <script>
 // ================== برنامج وحدات موازن العقارية ==================
-const APP_VERSION = '2026.12.08-1730';
+const APP_VERSION = '2026.12.12-1746';
 const ADMIN_USERNAME = 'khaled';            // حساب المدير: khaled hadawy
 const EMAIL_DOMAIN = 'mowazen-units.app';   // بريد داخلي مخفي: username@mowazen-units.app
 const COMPANY = { name: 'شركة موازن للتطوير والاستثمار والتسويق العقاري والمقاولات', en: 'MAWAZEN', phones: ['01040535353', '01040624442'], fb: 'https://www.facebook.com/profile.php?id=61572497766727' };
@@ -506,7 +526,9 @@ async function makeFirebaseDB(cfg) {
     listenWhere: (c, f, v, cb, err) => F.onSnapshot(F.query(col(c), F.where(f, '==', v)), s => cb(arr(s)), err),
     getWhere: async (c, f, v) => arr(await F.getDocs(F.query(col(c), F.where(f, '==', v)))),
     newId: c => F.doc(col(c)).id,
-    incr: (c, id, fields) => F.setDoc(F.doc(db, c, id), Object.fromEntries(fields.map(f => [f, F.increment(1)])), { merge: true }),
+    incr: (c, id, fields, extra) => F.setDoc(F.doc(db, c, id), { ...(extra || {}), ...Object.fromEntries(fields.map(f => [f, F.increment(1)])) }, { merge: true }),
+    getAll: async c => arr(await F.getDocs(col(c))),
+    getGte: async (c, f, v) => arr(await F.getDocs(F.query(col(c), F.where(f, '>=', v)))),
     listenDoc: (c, id, cb, err) => F.onSnapshot(d(c, id), s => cb(s.exists() ? { id: s.id, ...s.data() } : null), err),
     batch: async ops => { const b = F.writeBatch(db); ops.forEach(o => { if (o.op === 'set') b.set(d(o.c, o.id), clean(o.data), o.merge ? { merge: true } : {}); else if (o.op === 'update') b.update(d(o.c, o.id), clean(o.data)); else b.delete(d(o.c, o.id)); }); await b.commit(); },
     createUnit: (sec, unit, extra, preId) => F.runTransaction(db, async t => {
@@ -548,7 +570,9 @@ function makeLocalDB() {
     listenWhere: (c, f, v, cb) => { const g = () => cb(Object.entries(co(c)).map(([id, x]) => clean({ id, ...x })).filter(x => x[f] === v)); (L[c] = L[c] || []).push(g); setTimeout(g, 0); return () => { L[c] = L[c].filter(x => x !== g); }; },
     getWhere: async (c, f, v) => Object.entries(co(c)).map(([id, x]) => clean({ id, ...x })).filter(x => x[f] === v),
     newId: () => rid(),
-    incr: async (c, id, fields) => { const o = co(c); o[id] = o[id] || {}; fields.forEach(f => o[id][f] = (o[id][f] || 0) + 1); save(); },
+    incr: async (c, id, fields, extra) => { const o = co(c); o[id] = { ...(o[id] || {}), ...(extra || {}) }; fields.forEach(f => o[id][f] = (o[id][f] || 0) + 1); save(); },
+    getAll: async c => Object.entries(co(c)).map(([id, x]) => clean({ id, ...x })),
+    getGte: async (c, f, v) => Object.entries(co(c)).map(([id, x]) => clean({ id, ...x })).filter(x => (x[f] || '') >= v),
     listenDoc: (c, id, cb) => { const k = c + '/' + id; const f = () => { const v = co(c)[id]; cb(v ? clean({ id, ...v }) : null); }; (D[k] = D[k] || []).push(f); setTimeout(f, 0); return () => { D[k] = D[k].filter(x => x !== f); }; },
     batch: async ops => { ops.forEach(o => { if (o.op === 'set') co(o.c)[o.id] = o.merge ? { ...(co(o.c)[o.id] || {}), ...clean(o.data) } : clean(o.data); else if (o.op === 'update') co(o.c)[o.id] = { ...co(o.c)[o.id], ...clean(o.data) }; else delete co(o.c)[o.id]; }); save(); [...new Set(ops.map(o => o.c))].forEach(emit); },
     createUnit: async (sec, unit, extra, preId) => { const cr = co('counters'); const n = (cr[sec] && cr[sec].next) || 1; cr[sec] = { next: n + 1 }; const id = preId || rid(); const code = sec + '-' + String(n).padStart(4, '0'); co('units')[id] = clean({ ...unit, code, seq: n }); if (extra.contacts) co('units_contacts')[id] = clean(extra.contacts); if (extra.comm) co('units_comm')[id] = clean(extra.comm); save(); ['units', 'units_contacts', 'units_comm', 'counters'].forEach(emit); return { id, code }; }
@@ -691,9 +715,18 @@ function resubscribe(force) {
     refresh();
   }, errh, { orderBy: 'at', limit: 200 }));
   if (!isAdmin()) { S.support = []; S.supportLoaded = false; }
+  sub('leads', isAdmin() || S.me?.role === 'employee', () => DB.listen('requests', a => {
+    const fresh = S.leadsLoaded ? a.filter(x => x.status === 'new' && !S.leads.some(y => y.id === x.id)) : [];
+    S.leads = a.sort((x, y) => (y.at || 0) - (x.at || 0)); S.leadsLoaded = true;
+    fresh.forEach(x => { toast(`📩 <b>طلب عميل جديد</b> من ${esc(x.name || '')}<br>${esc(leadWant(x))}`, 'ok', `<a class="btn" onclick="App.go('leads');this.closest('.toast').remove()">فتح</a>`, 15000); beep(); });
+    refresh();
+  }, errh, { orderBy: 'at', limit: 300 }));
+  if (!(isAdmin() || S.me?.role === 'employee')) { S.leads = []; S.leadsLoaded = false; }
 }
 const newUsers = () => S.users.filter(u => u.role === 'viewer' && !u.reviewed && u.active);
 const supportNew = () => (S.support || []).filter(x => x.status === 'new');
+const leadsNew = () => (S.leads || []).filter(x => x.status === 'new');
+const leadWant = x => [x.op, x.type, x.district, x.rooms ? x.rooms + ' غرف' : '', x.budget ? 'ميزانية ' + x.budget : ''].filter(Boolean).join(' · ');
 const adminAlerts = () => isAdmin() ? newUsers().length + supportNew().length + pendingUnits().length : 0;
 function notePending(a) {
   const p = a.filter(u => u.approved === false).map(u => u.id);
@@ -747,7 +780,7 @@ function render() {
   if (!S.me) return;
   S.pending = false; document.title = APP_NAME;
   const v = S.view;
-  const body = v === 'list' ? viewList() : v === 'unit' ? viewUnit() : (v === 'new' || v === 'edit') ? viewForm() : v === 'appts' ? viewAppts() : v === 'settings' ? viewSettings() : v === 'account' ? viewAccount() : v === 'people' ? viewPeople() : viewHome();
+  const body = v === 'list' ? viewList() : v === 'unit' ? viewUnit() : (v === 'new' || v === 'edit') ? viewForm() : v === 'appts' ? viewAppts() : v === 'settings' ? viewSettings() : v === 'account' ? viewAccount() : v === 'people' ? viewPeople() : v === 'leads' ? viewLeads() : viewHome();
   const back = v === 'home' ? '' : backRow();
   $('#app').innerHTML = `<div class="top" id="hdr"></div><div class="wrap v-${v}" id="main">${back}${body}</div>${bottomNav()}`;
   renderHeader();
@@ -772,7 +805,7 @@ function renderHeader() {
     <a onclick="App.openList({})" class="mhide ${S.view === 'list' ? 'on' : ''}">📋<span class="lb">الوحدات</span></a>
     ${can('appts') ? `<a onclick="App.go('appts')" class="${S.view === 'appts' ? 'on' : ''}">🔔${n ? `<span class="badge">${n}</span>` : ''}<span class="lb">المواعيد</span></a>` : ''}
     ${isAdmin() ? `<a onclick="App.openSupport()" title="طلبات المساعدة والحسابات الجديدة">🛟${adminAlerts() ? `<span class="badge">${adminAlerts()}</span>` : ''}<span class="lb">الطلبات</span></a>` : ''}
-    ${isAdmin() || S.me.role === 'employee' ? `<a onclick="App.go('people')" class="${S.view === 'people' ? 'on' : ''}">👥<span class="lb">الأعضاء</span></a>` : ''}
+    ${isAdmin() || S.me.role === 'employee' ? `<a onclick="App.go('leads')" class="${S.view === 'leads' ? 'on' : ''}">📩${leadsNew().length ? `<span class="badge">${leadsNew().length}</span>` : ''}<span class="lb">طلبات العملاء</span></a><a onclick="App.go('people')" class="${S.view === 'people' ? 'on' : ''}">👥<span class="lb">الأعضاء</span></a>` : ''}
     ${isAdmin() ? `<a onclick="App.go('settings')" class="${S.view === 'settings' && S.settingsTab !== 'support' ? 'on' : ''}">⚙️<span class="lb">الإدارة</span></a>` : ''}
     ${canShowInstall() ? `<a onclick="App.install()" title="تثبيت البرنامج كأيقونة على الجهاز">📥<span class="lb">تثبيت</span></a>` : ''}
     ${can('add') ? `<a onclick="App.go('new')" class="mhide xaddnav">+ أضف وحدة</a>` : ''}
@@ -976,6 +1009,7 @@ function viewUnit() {
       : `<div class="mut">${wantPublic(u) ? '🌐 ظاهرة في صفحة العملاء' : '🔒 مش ظاهرة في صفحة العملاء'}</div>`}
     <a class="xb wa" onclick="App.shareWA('${u.id}')">💬 ابعت الوحدة لعميل على واتساب</a>
     ${can('appts') ? `<a class="xb nv" onclick="App.apptDialog('${u.id}')">📅 حدد معاينة / موعد</a>` : ''}
+    <a class="xb gold" onclick="App.adImage('${u.id}')">🖼 صورة إعلان للفيس والواتس</a>
     <div class="xbrow">${can('print') ? `<a class="xb ol" onclick="App.printDialog('${u.id}')">🖨 طباعة</a>` : ''}<a class="xb ol" onclick="App.copyLink('${u.id}')">🔗 نسخ الرابط</a></div>
     <div class="xbrow">${canEditUnit(u) ? `<a class="xb ol" onclick="App.go('edit/${u.id}')">✏️ تعديل</a>` : ''}${can('delete') ? `<a class="xb ol red" onclick="App.delUnit('${u.id}')">🗑 حذف</a>` : ''}</div>
     ${internal ? `<div class="xint"><b>🔒 بيانات داخلية (للموظفين بس)</b>
@@ -1049,7 +1083,8 @@ async function compressImage(file) {
 
 // ================== مشاركة ونشر للعملاء ==================
 const PUB_FIELDS = ['code', 'section', 'type', 'op', 'status', 'city', 'district', 'sub', 'street', 'floor', 'rooms', 'baths', 'kitchens', 'receptions', 'activities', 'area', 'price', 'desc', 'links', 'thumb', 'photoCount', 'createdAt', 'updatedAt'];
-const pubLink = id => location.origin + location.pathname + '?catalog#u/' + id;
+const pubLink = (id, src = 'wa') => location.origin + location.pathname + '?catalog&src=' + src + '#u/' + id;
+const appLink = src => location.origin + location.pathname + (src ? '?src=' + src : '');
 function pubDoc(u, mediaIds) { const d = {}; PUB_FIELDS.forEach(f => { if (u[f] !== undefined) d[f] = u[f]; }); d.mediaIds = mediaIds || u.mediaIds || []; d.srcAt = u.updatedAt || u.createdAt || 0; d.updatedAt = Date.now(); return d; }
 function waText(u, link) {
   const L = [`🏠 *${unitTitle(u)}* — ${OP_BADGE[u.op] || u.op}`, `📍 ${locLine(u)}`];
@@ -1269,6 +1304,19 @@ function setBackup() {
   <div class="card"><h3>معلومات</h3><div class="kv"><div><span>عدد الوحدات</span><span>${S.units.length}</span></div><div><span>عدد المستخدمين</span><span>${S.users.length}</span></div><div><span>عدد المواعيد</span><span>${S.appts.length}</span></div></div></div>`;
 }
 // ===== الأعضاء: إحصائيات (للمدير) + بحث بالاسم عن الشغل اللي كل عضو نشره (للمدير والموظفين) =====
+const LEAD_ST = { new: '🆕 جديد', contacted: '📞 اتكلم معاه', done: '✅ اتقفل' };
+function viewLeads() {
+  if (!(isAdmin() || S.me.role === 'employee')) return '<div class="empty">الصفحة دي للمدير والموظفين بس</div>';
+  const f = S.leadF || 'open', L = (S.leads || []).filter(x => f === 'all' || (f === 'open' ? x.status !== 'done' : x.status === f));
+  const wa = ph => 'https://wa.me/2' + String(ph).replace(/\D/g, '').replace(/^2/, '');
+  return `<h1>📩 طلبات العملاء</h1><p class="mut">العملاء اللي كتبوا طلبهم من صفحة موازن («اطلب وحدتك»). كلّمهم وسجّل الحالة.</p>
+  <div class="row" style="margin-bottom:10px">${[['open', 'المفتوحة'], ['new', 'الجديدة'], ['contacted', 'اتكلمنا معاهم'], ['done', 'المقفولة'], ['all', 'الكل']].map(([k, n]) => `<span class="chip ${f === k ? 'on' : ''}" onclick="App.setLeadF('${k}')">${n}</span>`).join('')}</div>
+  ${L.length ? `<div class="scroll"><table class="t"><tr><th>الوقت</th><th>الاسم</th><th>التليفون</th><th>عايز إيه</th><th>ملاحظات</th><th>جاي منين</th><th>الحالة</th><th></th></tr>
+  ${L.map(x => `<tr><td class="nowrap">${fmtDT(x.at)}</td><td class="nowrap"><b>${esc(x.name)}</b></td><td class="nowrap"><a class="ltr" href="tel:${esc(x.phone)}">${esc(x.phone)}</a> <a class="btn sm g" href="${wa(x.phone)}" target="_blank" rel="noopener">💬</a></td>
+   <td style="min-width:220px">${esc(leadWant(x)) || '—'}${x.unit ? `<br><span class="mut">من صفحة الوحدة ${esc(x.unit)}</span>` : ''}</td><td style="min-width:200px;white-space:pre-wrap">${esc(x.notes || '')}</td><td class="nowrap">${esc(SRC_NAMES[x.src] || '')}</td>
+   <td class="nowrap">${LEAD_ST[x.status] || x.status}${x.handledBy ? `<br><span class="mut">${esc(x.handledBy)}</span>` : ''}</td>
+   <td><div class="row" style="flex-wrap:nowrap">${x.status !== 'contacted' && x.status !== 'done' ? `<a class="btn sm" onclick="App.leadSt('${x.id}','contacted')">📞 كلمته</a>` : ''}${x.status !== 'done' ? `<a class="btn sm g" onclick="App.leadSt('${x.id}','done')">✅ اتقفل</a>` : `<a class="btn sm" onclick="App.leadSt('${x.id}','new')">↩ فتح تاني</a>`}</div></td></tr>`).join('')}</table></div>` : '<div class="empty">مفيش طلبات هنا</div>'}`;
+}
 function viewPeople() {
   if (!(isAdmin() || S.me.role === 'employee')) return '<div class="empty">الصفحة دي للمدير والموظفين بس</div>';
   const q = norm(S.pq || '');
@@ -1294,11 +1342,18 @@ function viewPeople() {
     <div><b>${st.devices ?? '…'}</b><span>أجهزة مختلفة زارت الصفحة</span></div>
   </div>
   ${U.filter(online).length ? `<div class="mut" style="margin:-4px 0 12px">🟢 متصل دلوقتي: ${U.filter(online).map(x => `<b>${esc(x.name)}</b>`).join('، ')}</div>` : ''}` : ''}
+  ${isAdmin() ? peopleInsights() : ''}
   <div class="card"><h3>🔎 بحث بالاسم</h3><input type="search" id="pq" placeholder="اكتب اسم العضو أو الموظف أو الناشر…" value="${esc(S.pq || '')}" oninput="App.setPq(this.value)" style="font-size:16px;padding:10px 12px">
    <div class="mut" style="margin-top:6px">اضغط على أي اسم يظهرلك كل الوحدات اللي نشرها.</div></div>
   <div class="scroll"><table class="t"><tr><th>الاسم</th>${isAdmin() ? '<th>اسم المستخدم</th><th>النوع</th><th>الحالة</th>' : ''}<th>عدد الوحدات</th><th>متاحة</th><th>آخر وحدة</th><th></th></tr>
   ${list.map(g => { const last = [...g.units].sort(byNew)[0]; return `<tr class="${one && one.uid === g.uid ? 'sel' : ''}"><td class="nowrap"><b>${esc(g.name)}</b></td>${isAdmin() ? `<td class="ltr nowrap">${esc(g.user?.username || '')}</td><td class="nowrap">${esc(ROLES[g.user?.role] || '')}</td><td class="nowrap">${g.user ? (online(g.user) ? '🟢 متصل' : g.user.lastSeen ? 'آخر ظهور ' + fmtDT(g.user.lastSeen) : '—') : ''}</td>` : ''}<td><b>${g.units.length}</b></td><td>${g.units.filter(u => u.status === 'available').length}</td><td class="nowrap">${last ? fmtDT(last.createdAt) : '—'}</td><td>${g.units.length ? `<a class="btn sm" onclick="App.pickPerson('${g.uid}')">عرض شغله</a>` : ''}</td></tr>`; }).join('') || `<tr><td colspan="8" class="mut">مفيش حد بالاسم ده</td></tr>`}</table></div>
   ${one ? `<div class="xhrow" style="margin-top:16px"><h2>وحدات ${esc(one.name)} (${one.units.length})</h2></div><div class="xcards">${[...one.units].sort(byNew).map(u => unitCard(u)).join('')}</div>` : ''}`;
+}
+function peopleInsights() {
+  const st = S.stats || {}, src = st.src || [], tot = src.reduce((a, x) => a + x.total, 0) || 1;
+  const top = Object.entries(S.views || {}).map(([id, n]) => ({ u: S.units.find(x => x.id === id), n })).filter(x => x.u).sort((a, b) => b.n - a.n).slice(0, 10);
+  return `<div class="xins"><div class="card"><h3>📊 الزوار جايين منين</h3>${src.length ? `<table class="t"><tr><th>المصدر</th><th>آخر 7 أيام</th><th>الإجمالي</th><th>النسبة</th></tr>${src.map(x => `<tr><td class="nowrap"><b>${SRC_NAMES[x.k]}</b></td><td>${x.week}</td><td>${x.total}</td><td class="nowrap"><span class="xbar"><i style="width:${Math.round(x.total * 100 / tot)}%"></i></span> ${Math.round(x.total * 100 / tot)}%</td></tr>`).join('')}</table>` : '<div class="mut">لسه مفيش بيانات — بتبدأ تتجمع مع أول زوار.</div>'}</div>
+  <div class="card"><h3>👁 أكتر الوحدات مشاهدة</h3>${top.length ? `<table class="t"><tr><th>الكود</th><th>الوحدة</th><th>المشاهدات</th><th></th></tr>${top.map(x => `<tr><td class="ltr nowrap"><b>${esc(x.u.code)}</b></td><td style="min-width:190px">${esc(unitTitle(x.u))}<br><span class="mut">${esc(locLine(x.u))}</span></td><td><b>${x.n}</b></td><td><a class="btn sm" onclick="App.go('unit/${x.u.id}')">فتح</a></td></tr>`).join('')}</table>` : '<div class="mut">لسه مفيش مشاهدات مسجّلة.</div>'}</div></div>`;
 }
 async function loadStats() {
   if (!isAdmin() || DB.kind !== 'firebase') { S.stats = { today: 0, week: 0, total: 0, devices: 0 }; return; }
@@ -1306,16 +1361,89 @@ async function loadStats() {
     const days = [...Array(7)].map((_, i) => dayKey(Date.now() - i * 864e5));
     const [v, ...ds] = await Promise.all([DB.get('stats', 'visits').catch(() => null), ...days.map(d => DB.get('visits_days', d).catch(() => null))]);
     S.stats = { total: v?.n || 0, devices: v?.devices || 0, today: ds[0]?.n || 0, week: ds.reduce((a, x) => a + (x?.n || 0), 0) };
+    const [sc, sd, uv] = await Promise.all([DB.getAll('src_counts').catch(() => []), DB.getGte('src_days', 'd', days[6]).catch(() => []), DB.getAll('unit_views').catch(() => [])]);
+    const wk = {}; sd.forEach(x => wk[x.s] = (wk[x.s] || 0) + (x.n || 0));
+    S.stats.src = Object.keys(SRC_NAMES).map(k => ({ k, total: (sc.find(x => x.id === k) || {}).n || 0, week: wk[k] || 0 })).filter(x => x.total || x.week).sort((a, b) => b.week - a.week || b.total - a.total);
+    S.views = Object.fromEntries(uv.map(x => [x.id, x.n || 0]));
   } catch (e) { S.stats = { today: '؟', week: '؟', total: '؟', devices: '؟' }; }
   if (S.view === 'people') render();
 }
 const dayKey = t => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const SRC_NAMES = { fb: 'فيسبوك', wa: 'واتساب', qr: 'باركود (يافطة / كارت)', google: 'بحث جوجل', share: 'مشاركة من عميل', ig: 'إنستجرام', tt: 'تيك توك', other: 'مواقع تانية', direct: 'مباشر / أيقونة التطبيق' };
+function visitSource() {
+  const p = new URLSearchParams(location.search), r = document.referrer || ''; let s = (p.get('src') || '').toLowerCase();
+  if (!s) s = p.has('fbclid') || /facebook\.|fb\.com|fb\.me/.test(r) ? 'fb' : /instagram\./.test(r) ? 'ig' : /google\./.test(r) ? 'google' : /whatsapp|wa\.me/.test(r) ? 'wa' : /tiktok\./.test(r) ? 'tt' : r && !r.includes(location.host) ? 'other' : 'direct';
+  return SRC_NAMES[s] ? s : 'other';
+}
+function shareSheet(title, text, url) {
+  if (navigator.share) { navigator.share({ title: 'موازن العقارية', text, url }).catch(() => { }); return; }
+  const t = encodeURIComponent(text + '\n' + url);
+  modal(`<h2>${title}</h2><div class="xshare"><a class="btn g" href="https://wa.me/?text=${t}" target="_blank" rel="noopener">💬 واتساب</a><a class="btn xfb" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}" target="_blank" rel="noopener">📘 فيسبوك</a><a class="btn" onclick="navigator.clipboard&&navigator.clipboard.writeText('${url}').then(()=>toast('✅ اتنسخ الرابط','ok'))">🔗 نسخ الرابط</a></div><div class="ltr mut" style="margin-top:8px;word-break:break-all">${esc(url)}</div><div class="row" style="margin-top:10px"><a class="btn" onclick="App.closeModal()">إغلاق</a></div>`);
+}
+const loadImg = src => new Promise(r => { if (!src) return r(null); const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+async function makeAdImage(id) {
+  const u = S.units.find(x => x.id === id); if (!u) return;
+  toast('⏳ بنجهّز صورة الإعلان…', '', '', 2500);
+  const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  try { await Promise.all(['800 60px Cairo', '700 40px Cairo', '400 30px Cairo'].map(f => document.fonts.load(f))); } catch (e) { }
+  const photo = await loadImg((S.mediaFor === id && S.mediaItems && S.mediaItems[0] && S.mediaItems[0].data) || u.thumb);
+  const logo = await loadImg(LOGO_SRC);
+  // الخلفية والصورة
+  x.fillStyle = '#14284b'; x.fillRect(0, 0, W, H);
+  const PH = 820;
+  if (photo) { const r = Math.max(W / photo.width, PH / photo.height), w = photo.width * r, h = photo.height * r; x.drawImage(photo, (W - w) / 2, (PH - h) / 2, w, h); }
+  else { const g = x.createLinearGradient(0, 0, W, PH); g.addColorStop(0, '#1f4a86'); g.addColorStop(1, '#0b1830'); x.fillStyle = g; x.fillRect(0, 0, W, PH); x.font = '220px serif'; x.textAlign = 'center'; x.fillText(catIcon(u), W / 2, PH / 2 + 80); }
+  let g = x.createLinearGradient(0, PH - 330, 0, PH); g.addColorStop(0, 'rgba(11,24,48,0)'); g.addColorStop(1, 'rgba(11,24,48,.96)'); x.fillStyle = g; x.fillRect(0, PH - 330, W, 330);
+  g = x.createLinearGradient(0, 0, 0, 170); g.addColorStop(0, 'rgba(11,24,48,.85)'); g.addColorStop(1, 'rgba(11,24,48,0)'); x.fillStyle = g; x.fillRect(0, 0, W, 170);
+  x.direction = 'rtl'; x.textBaseline = 'alphabetic';
+  // اللوجو والاسم
+  if (logo) x.drawImage(logo, W - 150, 26, 112, 112);
+  x.textAlign = 'right'; x.fillStyle = '#e6c66e'; x.font = '700 30px Cairo'; x.fillText('MAWAZEN', W - 165, 70);
+  x.fillStyle = '#fff'; x.font = '800 44px Cairo'; x.fillText('موازن العقارية', W - 165, 122);
+  // شارة بيع/إيجار
+  const op = OP_BADGE[u.op] || u.op || ''; x.font = '800 40px Cairo'; const ow = x.measureText(op).width + 60;
+  x.fillStyle = '#c09a3e'; roundRect(x, 40, 48, ow, 70, 35); x.fill(); x.fillStyle = '#14284b'; x.textAlign = 'center'; x.fillText(op, 40 + ow / 2, 97);
+  // العنوان والموقع فوق الصورة
+  x.textAlign = 'right'; x.fillStyle = '#fff'; x.font = '800 58px Cairo'; fitText(x, unitTitle(u), W - 60, PH - 120, W - 120, 58);
+  x.fillStyle = '#dbe3f0'; x.font = '700 34px Cairo'; fitText(x, '📍 ' + locLine(u), W - 60, PH - 50, W - 120, 34);
+  // اللوحة السفلية
+  x.fillStyle = '#14284b'; x.fillRect(0, PH, W, H - PH);
+  const price = u.price ? fmt(u.price) + ' جنيه' + (u.op === 'تأجير' ? ' / شهرياً' : '') : 'السعر عند الطلب';
+  x.fillStyle = '#e6c66e'; x.font = '800 70px Cairo'; fitText(x, price, W - 60, PH + 100, 640, 70);
+  const specs = [u.area ? '📐 ' + u.area + ' م²' : '', u.rooms ? '🛏 ' + u.rooms + ' غرف' : '', u.baths ? '🛁 ' + u.baths + ' حمام' : '', u.floor ? '🏢 ' + (/^(أرضي|روف|بدروم|كل الأدوار|أرضي \+ أول)$/.test(u.floor) ? u.floor : 'الدور ' + u.floor) : ''].filter(Boolean);
+  x.fillStyle = '#fff'; x.font = '700 36px Cairo'; fitText(x, specs.join('   '), W - 60, PH + 175, 640, 36);
+  x.fillStyle = '#9fb0cc'; x.font = '700 30px Cairo'; x.fillText('كود الوحدة: ' + (u.code || ''), W - 60, PH + 235);
+  // الباركود
+  const qUrl = wantPublic(u) ? pubLink(id, 'qr') : appLink('qr');
+  try { const q = qrcode(0, 'M'); q.addData(qUrl); q.make(); const n = q.getModuleCount(), S0 = 270, cs = S0 / n, qx = 50, qy = PH + 30;
+    x.fillStyle = '#fff'; roundRect(x, qx - 14, qy - 14, S0 + 28, S0 + 70, 18); x.fill(); x.fillStyle = '#14284b';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) x.fillRect(qx + c * cs, qy + r * cs, Math.ceil(cs), Math.ceil(cs));
+    x.textAlign = 'center'; x.font = '800 26px Cairo'; x.fillText('امسح وشوف الصور', qx + S0 / 2, qy + S0 + 40); } catch (e) { }
+  // شريط التليفونات
+  x.fillStyle = '#c09a3e'; x.fillRect(0, H - 120, W, 120); x.fillStyle = '#14284b'; x.textAlign = 'center'; x.font = '800 46px Cairo';
+  x.direction = 'ltr'; x.fillText('📞 ' + COMPANY.phones.join('   ·   '), W / 2, H - 45); x.direction = 'rtl';
+  const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.92));
+  const file = new File([blob], `اعلان-${u.code || 'وحدة'}.jpg`, { type: 'image/jpeg' });
+  const url = URL.createObjectURL(blob);
+  modal(`<h2>🖼 صورة الإعلان جاهزة</h2><img src="${url}" style="width:100%;max-width:380px;display:block;margin:0 auto;border-radius:10px;border:1px solid #e4e7ec">
+   <div class="row" style="justify-content:center;margin-top:10px">${navigator.canShare && navigator.canShare({ files: [file] }) ? '<a class="btn g" id="ad_share">📤 مشاركة (واتساب / فيسبوك)</a>' : ''}<a class="btn" href="${url}" download="${file.name}">⬇️ تحميل الصورة</a><a class="btn" onclick="App.closeModal()">إغلاق</a></div>
+   <p class="mut" style="text-align:center">اكتب مع الصورة رابط الوحدة أو ابعتها حالة على الواتساب.</p>`);
+  const sb = $('#ad_share'); if (sb) sb.onclick = () => navigator.share({ files: [file], title: unitTitle(u), text: unitTitle(u) + (wantPublic(u) ? '\n' + pubLink(id, 'share') : '') }).catch(() => { });
+}
+function roundRect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
+function fitText(x, t, px, py, maxW, size) { const f = x.font; let s = size; while (s > 18 && x.measureText(t).width > maxW) { s -= 2; x.font = f.replace(/\d+px/, s + 'px'); } x.fillText(t, px, py); x.font = f; }
+function recordUnitView(id) {
+  try { if (DB.kind !== 'firebase' || S.auth || SS.getItem('mwz_uv_' + id)) return; SS.setItem('mwz_uv_' + id, '1'); DB.incr('unit_views', id, ['n']).catch(() => { }); } catch (e) { }
+}
 function recordVisit() {
   try {
     if (DB.kind !== 'firebase' || S.auth || SS.getItem('mwz_v')) return; SS.setItem('mwz_v', '1');
     const newDev = !LS.getItem('mwz_dev'); if (newDev) LS.setItem('mwz_dev', '1');
     DB.incr('stats', 'visits', newDev ? ['n', 'devices'] : ['n']).catch(() => { });
     DB.incr('visits_days', dayKey(Date.now()), ['n']).catch(() => { });
+    const src = visitSource(), d = dayKey(Date.now());
+    DB.incr('src_counts', src, ['n']).catch(() => { });
+    DB.incr('src_days', d + '_' + src, ['n'], { d, s: src }).catch(() => { });
   } catch (e) { }
 }
 function viewAccount() {
@@ -1432,17 +1560,50 @@ const App = {
     try { await DB.add('support', d); pushAdmin(d.kind === 'login' ? '🔐 حد مش عارف يدخل البرنامج' : '🛟 طلب مساعدة', `${d.name}${d.username ? ' (' + d.username + ')' : ''}: ${d.message}`, '#settings'); App.closeModal(); toast('✅ طلبك وصل للمدير، وهيكلمك قريب', 'ok', '', 7000); } catch (x) { e.textContent = authErr(x); $('#h_btn').disabled = false; }
   },
   openSupport() { S.settingsTab = 'support'; go('settings'); },
+  setLeadF(f) { S.leadF = f; render(); },
+  async leadSt(id, st) { try { await DB.update('requests', id, { status: st, handledBy: S.me.name, handledAt: Date.now() }); } catch (x) { toast(authErr(x), 'bad'); } },
+  leadForm(unit) {
+    const types = [...new Set(Object.values(cfg().types || {}).flat().map(t => t.n))];
+    const dists = [...new Set(PC.units.map(u => u.district).filter(Boolean)), ...((cfg().districts || {})['مدينة بدر'] || [])].filter((v, i, a) => a.indexOf(v) === i);
+    modal(`<h2>📩 اطلب وحدتك</h2><p class="mut">اكتب عايز إيه، وفريق موازن هيكلمك في أقرب وقت.</p>
+    <div class="grid">
+     <div><label class="f">الاسم *</label><input id="l_name" maxlength="80"></div>
+     <div><label class="f">رقم الموبايل (واتساب) *</label><input id="l_phone" type="tel" inputmode="tel" maxlength="20" class="ltr"></div>
+     <div><label class="f">عايز</label><select id="l_op"><option>شراء</option><option>إيجار</option></select></div>
+     <div><label class="f">نوع الوحدة</label><select id="l_type"><option value="">أي نوع</option>${types.map(t => `<option>${esc(t)}</option>`).join('')}</select></div>
+     <div><label class="f">المنطقة</label><select id="l_dist"><option value="">أي منطقة في بدر</option>${dists.map(d => `<option>${esc(d)}</option>`).join('')}</select></div>
+     <div><label class="f">عدد الغرف</label><select id="l_rooms"><option value="">مش مهم</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option></select></div>
+     <div style="grid-column:1/-1"><label class="f">الميزانية تقريباً</label><input id="l_budget" maxlength="50" placeholder="مثلاً: لحد 2 مليون، أو مقدم 500 ألف وتقسيط"></div>
+     <div style="grid-column:1/-1"><label class="f">تفاصيل تانية</label><textarea id="l_notes" maxlength="900" rows="3" placeholder="دور معين، تشطيب، قريب من حاجة…"></textarea></div>
+    </div><div class="row" style="margin-top:10px"><a class="btn g" id="l_btn" onclick="App.sendLead('${esc(unit || '')}')">📩 ابعت الطلب</a><a class="btn" onclick="App.closeModal()">إلغاء</a></div>`);
+  },
+  async sendLead(unit) {
+    const v = id => ($('#' + id)?.value || '').trim();
+    const d = { name: v('l_name'), phone: v('l_phone').replace(/[^\d+]/g, ''), op: v('l_op'), type: v('l_type'), district: v('l_dist'), rooms: v('l_rooms'), budget: v('l_budget'), notes: v('l_notes'), src: visitSource(), unit: unit || '', at: Date.now(), status: 'new' };
+    if (!d.name) return toast('اكتب اسمك', 'bad'); if (d.phone.replace(/\D/g, '').length < 10) return toast('اكتب رقم موبايل صحيح', 'bad');
+    const last = +LS.getItem('mwz_lead_at') || 0; if (Date.now() - last < 60000) return toast('طلبك وصل — استنى دقيقة قبل ما تبعت طلب تاني', 'bad');
+    const b = $('#l_btn'); if (b) b.textContent = '⏳ جاري الإرسال…';
+    try { await DB.add('requests', d); LS.setItem('mwz_lead_at', Date.now()); pushAdmin('📩 طلب عميل جديد — ' + d.name, [leadWant(d), d.notes].filter(Boolean).join(' — ') || 'افتح البرنامج للتفاصيل', '#leads'); App.closeModal(); modal(`<h2>✅ طلبك وصل</h2><p>شكراً يا ${esc(d.name)}! فريق موازن هيكلمك على <b class="ltr">${esc(d.phone)}</b> في أقرب وقت.</p><p>لو مستعجل كلمنا: ${COMPANY.phones.map(p => `<a class="ltr" href="tel:${p}">${p}</a>`).join(' · ')}</p><a class="btn g" onclick="App.closeModal()">تمام</a>`); }
+    catch (x) { if (b) b.textContent = '📩 ابعت الطلب'; toast('معرفناش نبعت الطلب — جرّب تاني أو كلمنا واتساب', 'bad'); }
+  },
+  shareUnit(id) {
+    const u = PC.units.find(x => x.id === id) || S.units.find(x => x.id === id); if (!u) return;
+    const url = location.origin + location.pathname + '?src=share#u/' + id, text = `${unitTitle(u)} — ${locLine(u)}${u.price ? ' — ' + fmt(u.price) + ' جنيه' : ''}\nمن موازن العقارية:`;
+    shareSheet('📤 شارك الوحدة', text, url);
+  },
+  shareApp() { shareSheet('📤 شارك تطبيق موازن', 'موازن العقارية — أول تطبيق عقاري في مدينة بدر: شقق وأراضي وعمارات بالصور والأسعار 👇', appLink('share')); },
+  async adImage(id) { try { await makeAdImage(id); } catch (e) { console.warn(e); toast('معرفناش نعمل الصورة — جرّب تاني', 'bad'); } },
   setPq(v) { S.pq = v; S.pSel = null; const p = document.activeElement && document.activeElement.selectionStart; render(); const el = $('#pq'); if (el) { el.focus(); try { el.setSelectionRange(p, p); } catch (e) { } } },
   pickPerson(uid) { S.pSel = uid; render(); setTimeout(() => { const c = document.querySelector('.v-people .xcards'); if (c) c.scrollIntoView({ behavior: 'smooth' }); }, 50); },
   showQR() {
-    const url = location.origin + location.pathname;
+    const url = appLink('qr');
     let svg = ''; try { const q = qrcode(0, 'H'); q.addData(url); q.make(); svg = q.createSvgTag(8, 2); } catch (e) { }
     modal(`<h2>📱 باركود برنامج موازن</h2><p>امسح الباركود بكاميرا الموبايل يفتح صفحة موازن العقارية على طول.</p>
       <div class="xqr" id="xqr">${svg}<img src="${LOGO_SRC}" alt=""></div><div class="ltr mut" style="text-align:center;margin:6px 0 10px">${esc(url)}</div>
       <div class="row" style="justify-content:center"><a class="btn g" onclick="App.dlQR()">⬇️ تحميل الباركود كصورة</a><a class="btn" onclick="App.closeModal()">إغلاق</a></div>`);
   },
   async dlQR() {
-    const url = location.origin + location.pathname, W = 1000;
+    const url = appLink('qr'), W = 1000;
     const q = qrcode(0, 'H'); q.addData(url); q.make(); const n = q.getModuleCount();
     const cv = document.createElement('canvas'); cv.width = W; cv.height = W + 220; const x = cv.getContext('2d');
     x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); const m = 60, cs = (W - 2 * m) / n;
@@ -1777,7 +1938,8 @@ function catRender() {
     <select onchange="App.catF('dist',this.value)"><option value="">كل المناطق</option>${dists.map(d => `<option ${f.dist === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select></div>
   <div class="row" style="margin:6px 0 12px">${chip(!f.op, 'الكل', "App.catF('op','')")}${['بيع', 'تأجير'].map(o => chip(f.op === o, OP_BADGE[o], `App.catF('op','${o}')`)).join('')}<span style="width:10px"></span>${chip(!f.cat, 'كل الأنواع', "App.catF('cat','')")}${CATS.map(c => chip(f.cat === c.k, c.i + ' ' + c.n, `App.catF('cat','${c.k}')`)).join('')}</div>
   ${!S.catOnly && canShowInstall() && !LS.getItem('mwz_inst_x') ? `<div class="xinst"><img src="icon-192.png" alt="" onerror="this.remove()"><div><b>نزّل أيقونة «موازن العقارية» على جهازك</b><br><span class="mut">تفتح الوحدات بضغطة من الكمبيوتر أو الموبايل</span></div><span class="sp"></span><a class="btn g" onclick="App.install()">📥 تثبيت</a><a class="btn sm" onclick="LS.setItem('mwz_inst_x','1');catRender()">×</a></div>` : ''}
-  ${list.length ? `<div class="mut" style="margin-bottom:6px">${list.length} وحدة</div><div class="xcards">${list.map(u => unitCard(u, true)).join('')}</div>` : `<div class="empty">${PC.units.length ? 'مفيش وحدات بالبحث ده — جرّب تغيّر الاختيارات، أو كلمنا وهنساعدك' : 'مفيش وحدات معروضة حالياً — كلمنا وهنساعدك تلاقي اللي يناسبك'}</div>`}
+  ${list.length ? `<div class="mut" style="margin-bottom:6px">${list.length} وحدة</div><div class="xcards">${list.map(u => unitCard(u, true)).join('')}</div>` : `<div class="empty">${PC.units.length ? 'مفيش وحدات بالبحث ده — جرّب تغيّر الاختيارات، أو كلمنا وهنساعدك' : 'مفيش وحدات معروضة حالياً — كلمنا وهنساعدك تلاقي اللي يناسبك'}<br><br><a class="btn g" onclick="App.leadForm()">📩 اطلب وحدتك وإحنا نكلمك</a></div>`}
+  <div class="xpubcta xlead"><b>🔎 مش لاقي اللي بتدور عليه؟</b><span class="mut">قولنا عايز إيه وميزانيتك، وإحنا نكلمك أول ما نلاقيلك الوحدة المناسبة.</span><a class="btn g" onclick="App.leadForm()">📩 اطلب وحدتك</a></div>
   <div class="xpubcta"><b>عايز تعرض وحدتك عند موازن؟</b><span class="mut">اعمل حساب، والمدير يفعّلك كناشر.</span><a class="btn g" onclick="S.authTab='reg';App.goLogin()">✍️ اعمل حساب</a></div>
   ${pubFoot()}</div>${phonesDock()}`;
   recordVisit();
@@ -1786,7 +1948,7 @@ function phonesDock() {
   return `<div class="xdock"><div class="xdh">📞 اتصل بموازن</div>${COMPANY.phones.map(p => `<a href="tel:${p}"><i>📞</i><b class="ltr">${p}</b></a>`).join('')}<a class="xdwa" href="${waCompany('السلام عليكم، عايز أستفسر عن وحدات موازن العقارية')}" target="_blank" rel="noopener"><i>💬</i><b>واتساب</b></a></div>`;
 }
 function pubFoot() {
-  return `<div class="xpubfoot"><b>MAWAZEN موازن العقارية</b> — ${CO_LINE}<br>${COMPANY.phones.map(p => `<a href="tel:${p}" class="ltr">${p}</a>`).join(' · ')}<div class="row" style="justify-content:center;margin-top:8px"><a class="btn g sm" href="${waCompany('السلام عليكم، عايز أستفسر عن وحدات موازن العقارية')}" target="_blank" rel="noopener">💬 واتساب</a>${fbBtn('btn sm xfb')}<a class="btn sm" onclick="App.showQR()">📱 باركود البرنامج</a>${canShowInstall() ? '<a class="btn sm" onclick="App.install()">📥 تحميل التطبيق</a>' : ''}</div></div>`;
+  return `<div class="xpubfoot"><b>MAWAZEN موازن العقارية</b> — ${CO_LINE}<br>${COMPANY.phones.map(p => `<a href="tel:${p}" class="ltr">${p}</a>`).join(' · ')}<div class="row" style="justify-content:center;margin-top:8px"><a class="btn g sm" href="${waCompany('السلام عليكم، عايز أستفسر عن وحدات موازن العقارية')}" target="_blank" rel="noopener">💬 واتساب</a>${fbBtn('btn sm xfb')}<a class="btn sm" onclick="App.showQR()">📱 باركود البرنامج</a><a class="btn sm" onclick="App.shareApp()">📤 شارك التطبيق</a>${canShowInstall() ? '<a class="btn sm" onclick="App.install()">📥 تحميل التطبيق</a>' : ''}</div></div>`;
 }
 App.catF = (k, v) => { PC.f[k] = v; catRender(); };
 async function catUnit(id) {
@@ -1799,8 +1961,9 @@ async function catUnit(id) {
     <div class="xsec"><h3>📍 الموقع</h3><p>${esc([u.city, u.district, u.sub].filter(Boolean).join(' — '))}</p><a class="btn" href="${mapsUrl(u)}" target="_blank" rel="noopener">🗺 فتح على خرائط جوجل</a></div></div>
   <aside class="xside"><div class="xbig">${priceHTML(u, true)}</div>${!(u.op === 'تأجير') && u.area && u.price ? `<div class="xrow"><span>سعر المتر</span><b>${fmt(Math.round(u.price / u.area))} ج</b></div>` : ''}
     <a class="xb wa" href="${waCompany(msg)}" target="_blank" rel="noopener">💬 كلمنا واتساب عن الوحدة دي</a>${COMPANY.phones.map(p => `<a class="xb nv" href="tel:${p}">📞 اتصل: <span class="ltr">${p}</span></a>`).join('')}${fbBtn('xb fb')}
-    <a class="xb ol" onclick="navigator.clipboard&&navigator.clipboard.writeText(location.href).then(()=>toast('✅ اتنسخ الرابط','ok'))">🔗 نسخ رابط الوحدة</a><div class="mut" style="margin-top:8px">كود الوحدة: <b class="ltr">${esc(u.code)}</b> — اذكره لما تتواصل معانا</div></aside></div>${pubFoot()}</div>
+    <a class="xb ol" onclick="App.shareUnit('${u.id}')">📤 شارك الوحدة مع حد</a><a class="xb ol" onclick="App.leadForm('${esc(u.code)}')">📩 عايز زيها؟ اطلب وإحنا نكلمك</a><div class="mut" style="margin-top:8px">كود الوحدة: <b class="ltr">${esc(u.code)}</b> — اذكره لما تتواصل معانا</div></aside></div>${pubFoot()}</div>
   <div class="xubar"><a class="xb wa" href="${waCompany(msg)}" target="_blank" rel="noopener">💬 واتساب</a><a class="xb nv" href="tel:${COMPANY.phones[0]}">📞 اتصال</a>${COMPANY.fb ? `<a class="xb fb" href="${esc(COMPANY.fb)}" target="_blank" rel="noopener" style="flex:0 0 auto">📘</a>` : ''}</div>`;
+  recordUnitView(id);
   const ids = u.mediaIds || [];
   if (ids.length) {
     const items = (await Promise.all(ids.map(i => PC.media[i] ? Promise.resolve(PC.media[i]) : DB.get('units_media', i).catch(() => null)))).filter(Boolean);

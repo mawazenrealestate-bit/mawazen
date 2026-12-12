@@ -111,6 +111,38 @@ service cloud.firestore {
       allow create: if d.size() == 10 && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1;
       allow update: if request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == resource.data.n + 1;
     }
+    // طلبات العملاء («اطلب وحدتك»): أي زائر يبعت طلب، والمدير والموظفين بيشوفوه ويتابعوه
+    match /requests/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['name','phone','op','type','district','budget','rooms','notes','src','unit','at','status'])
+        && request.resource.data.status == 'new'
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() < 100
+        && request.resource.data.phone is string && request.resource.data.phone.size() >= 8 && request.resource.data.phone.size() < 30
+        && request.resource.data.get('notes', '') is string && request.resource.data.get('notes', '').size() < 1000
+        && request.resource.data.get('budget', '') is string && request.resource.data.get('budget', '').size() < 80;
+      allow read: if isAdmin() || (active() && role() == 'employee');
+      allow update: if (isAdmin() || (active() && role() == 'employee'))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'handledBy', 'handledAt']);
+      allow delete: if isAdmin();
+    }
+    // الزوار جايين منين + مشاهدات الوحدات (كل زيارة تزوّد 1 بس)
+    match /src_counts/{s} {
+      allow read: if isAdmin();
+      allow create: if s in ['fb','wa','qr','google','share','ig','tt','other','direct'] && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1;
+      allow update: if request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == resource.data.n + 1;
+    }
+    match /src_days/{id} {
+      allow read: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['n', 'd', 's']) && request.resource.data.n == 1
+        && request.resource.data.s in ['fb','wa','qr','google','share','ig','tt','other','direct'] && request.resource.data.d is string && request.resource.data.d.size() == 10
+        && id == request.resource.data.d + '_' + request.resource.data.s;
+      allow update: if request.resource.data.keys().hasOnly(['n', 'd', 's']) && request.resource.data.n == resource.data.n + 1
+        && request.resource.data.d == resource.data.d && request.resource.data.s == resource.data.s;
+    }
+    match /unit_views/{id} {
+      allow read: if isAdmin() || (active() && role() == 'employee');
+      allow create: if exists(/databases/$(database)/documents/public_units/$(id)) && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1;
+      allow update: if request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == resource.data.n + 1;
+    }
     // عداد الأكواد
     match /counters/{sec} {
       allow read: if active();
