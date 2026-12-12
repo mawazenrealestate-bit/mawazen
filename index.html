@@ -386,7 +386,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 </script>
 <script>
 // ================== برنامج وحدات موازن العقارية ==================
-const APP_VERSION = '2026.12.12-1746';
+const APP_VERSION = '2026.12.12-1807';
 const ADMIN_USERNAME = 'khaled';            // حساب المدير: khaled hadawy
 const EMAIL_DOMAIN = 'mowazen-units.app';   // بريد داخلي مخفي: username@mowazen-units.app
 const COMPANY = { name: 'شركة موازن للتطوير والاستثمار والتسويق العقاري والمقاولات', en: 'MAWAZEN', phones: ['01040535353', '01040624442'], fb: 'https://www.facebook.com/profile.php?id=61572497766727' };
@@ -1567,13 +1567,13 @@ const App = {
     const dists = [...new Set(PC.units.map(u => u.district).filter(Boolean)), ...((cfg().districts || {})['مدينة بدر'] || [])].filter((v, i, a) => a.indexOf(v) === i);
     modal(`<h2>📩 اطلب وحدتك</h2><p class="mut">اكتب عايز إيه، وفريق موازن هيكلمك في أقرب وقت.</p>
     <div class="grid">
-     <div><label class="f">الاسم *</label><input id="l_name" maxlength="80"></div>
+     <div><label class="f">الاسم *</label><input type="text" id="l_name" maxlength="80"></div>
      <div><label class="f">رقم الموبايل (واتساب) *</label><input id="l_phone" type="tel" inputmode="tel" maxlength="20" class="ltr"></div>
      <div><label class="f">عايز</label><select id="l_op"><option>شراء</option><option>إيجار</option></select></div>
      <div><label class="f">نوع الوحدة</label><select id="l_type"><option value="">أي نوع</option>${types.map(t => `<option>${esc(t)}</option>`).join('')}</select></div>
      <div><label class="f">المنطقة</label><select id="l_dist"><option value="">أي منطقة في بدر</option>${dists.map(d => `<option>${esc(d)}</option>`).join('')}</select></div>
      <div><label class="f">عدد الغرف</label><select id="l_rooms"><option value="">مش مهم</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option></select></div>
-     <div style="grid-column:1/-1"><label class="f">الميزانية تقريباً</label><input id="l_budget" maxlength="50" placeholder="مثلاً: لحد 2 مليون، أو مقدم 500 ألف وتقسيط"></div>
+     <div style="grid-column:1/-1"><label class="f">الميزانية تقريباً</label><input type="text" id="l_budget" maxlength="50" placeholder="مثلاً: لحد 2 مليون، أو مقدم 500 ألف وتقسيط"></div>
      <div style="grid-column:1/-1"><label class="f">تفاصيل تانية</label><textarea id="l_notes" maxlength="900" rows="3" placeholder="دور معين، تشطيب، قريب من حاجة…"></textarea></div>
     </div><div class="row" style="margin-top:10px"><a class="btn g" id="l_btn" onclick="App.sendLead('${esc(unit || '')}')">📩 ابعت الطلب</a><a class="btn" onclick="App.closeModal()">إلغاء</a></div>`);
   },
