@@ -829,6 +829,17 @@ table.qkt{width:100%;border-collapse:collapse;font-size:13.5px;background:rgba(2
 .qkproj a:hover{border-color:#c9a227}.qkproj a.on{background:#0b5a4f;border-color:#0b5a4f;color:#fff}
 .qkproj select{width:auto;min-width:170px;padding:8px 12px;border-radius:12px;font-size:13.5px}
 .qkhint{color:var(--mut);font-size:12px}
+
+/* ===== ربط الحسابات بالمشاريع ===== */
+.pjcard.acc{border-style:dashed;border-color:#c9a227}
+.actag{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;background:#fffbea;border:1px solid #f3e3a6;color:#7a5d00;font-weight:800;font-size:12px}
+.acbanner{margin:0 0 14px;padding:11px 16px;border-radius:14px;background:linear-gradient(90deg,#fffbea,#fff);border:1px solid #f3e3a6;color:#5b4a12;font-size:13.5px}
+.acsum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.acsum>div{background:#f7f9fb;border:1px solid #e7ebf0;border-radius:14px;padding:10px 14px}
+.acsum small{display:block;color:var(--mut);font-size:12px;font-weight:700}.acsum b{font-family:Cairo;font-size:17px;font-weight:900}
+.acsum .g,.acsum b.g{color:#0a7a4c}.acsum .r,.acsum b.r{color:#c0392b}
+tr.acrow{cursor:pointer}tr.acrow:hover td{background:#fffbea}
+@media (max-width:700px){.acsum{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -836,6 +847,6 @@ table.qkt{width:100%;border-collapse:collapse;font-size:13.5px;background:rgba(2
 <div id="app"><div class="auth"><div class="card" style="text-align:center"><img src="logo.png" style="width:80px"><p>جاري التحميل…</p></div></div></div>
 <div id="toasts"></div>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
-<script src="app.js?v=2026.12.10-4"></script>
+<script src="app.js?v=2026.12.16-1"></script>
 </body>
 </html>

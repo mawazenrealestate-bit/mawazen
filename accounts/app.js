@@ -1,6 +1,6 @@
 // ================== MAWAZEN — برنامج الحسابات (نسخة الويب من برنامج الأكسس) ==================
 'use strict';
-const APP_VERSION = '2026.12.10-4';
+const APP_VERSION = '2026.12.16-1';
 const ADMIN_USERNAME = 'khaled';
 const EMAIL_DOMAIN = 'mowazen-accounts.app';
 const CO_NAME = 'شركة موازن للتطوير والاستثمار والتسويق العقاري والمقاولات';
@@ -831,10 +831,10 @@ const plN = v => (v === null || v === undefined || v === '') ? 0 : +v;
 const plRows = t => ((S.pl[t] && S.pl[t].rows) || []).filter(r => !r._void);
 let PLK = '', PLC_ = null;
 function PLC() {
-  const key = PL_TABLES.map(t => (S.pl[t] && S.pl[t].at) || 0).join('|'); if (key === PLK && PLC_) return PLC_; PLK = key;
+  const key = PL_TABLES.map(t => (S.pl[t] && S.pl[t].at) || 0).join('|') + '|' + acKey(); if (key === PLK && PLC_) return PLC_; PLK = key;
   const P = {}; plRows('tblPlots').forEach(p => P[p.PlotID] = p);
   const PT = plRows('tblPartners'), PN = {}; PT.forEach(p => PN[p.PartnerID] = p);
-  const pays = plRows('tblPayments'), exps = plRows('tblExpenses'), sales = plRows('tblSales'), dist = plRows('tblDist'), splits = plRows('tblExpSplit');
+  const pays = plRows('tblPayments'), exps = acMergeExps(plRows('tblExpenses')), sales = acMergeSales(plRows('tblSales')), dist = plRows('tblDist'), splits = plRows('tblExpSplit');
   // qryPayLines: الدفعة نفسها + سالب للشريك اللي استلمها (PaidTo)
   const lines = pays.map(y => ({ y, PlotID: y.PlotID, PartnerID: y.PartnerID, Amount: plN(y.Amount), PayFor: y.PayFor || '' }));
   pays.forEach(y => { if (y.PaidTo) PT.filter(r => r.PlotID === y.PlotID && r.PartnerName === y.PaidTo).forEach(r => lines.push({ y, recv: true, PlotID: y.PlotID, PartnerID: r.PartnerID, Amount: -plN(y.Amount), PayFor: y.PayFor || '' })); });
@@ -1232,21 +1232,23 @@ function vProjects() {
   const c = PLC(), all = Object.values(c.P).sort((a, b) => plN(b.PlotID) - plN(a.PlotID));
   const f = F('pjF', ''), q = norm(F('pjQ', ''));
   const list = all.filter(p => (!f || p.PlotStatus === f) && (!q || norm([p.PlotNo, p.Location, p.Notes, ...c.PT.filter(x => x.PlotID === p.PlotID).map(x => x.PartnerName)].join(' ')).includes(q)));
-  const sum = k => all.reduce((a, p) => a + (c.T[p.PlotID][k] || 0), 0);
-  const cnt = s => all.filter(p => p.PlotStatus === s).length;
+  const VA = acVirtual(), V = VA.filter(v => (!f || v.s.status === f) && (!q || norm(v.main).includes(q)));
+  const vk = { TotalCost: 'cost', SalesTotal: 'sales', AtBuyers: 'atBuyers', Profit: 'profit', NetProfit: 'profit' };
+  const sum = k => all.reduce((a, p) => a + (c.T[p.PlotID][k] || 0), 0) + VA.reduce((a, v) => a + (v.s[vk[k]] || 0), 0);
+  const cnt = s => all.filter(p => p.PlotStatus === s).length + VA.filter(v => v.s.status === s).length;
   const partners = new Set(c.PT.map(p => p.PartnerName)).size;
   return `<div class="pj">
   <section class="pjhero"><div class="pjhero-in">
-    <div class="pjhero-t"><span class="pjkick">MAWAZEN · PROJECTS</span><h1>المشاريع</h1><p>قطع الشراكة والعماير اللي الشركة داخلة فيها مع الشركاء — منفصلة تمامًا عن الحسابات.</p>
+    <div class="pjhero-t"><span class="pjkick">MAWAZEN · PROJECTS</span><h1>المشاريع</h1><p>قطع الشراكة والعماير، ومعاها كل القطع اللي في برنامج الحسابات (📒) — المشاريع بتقرا من الحسابات بس ومش بتغيّر فيها حاجة.</p>
      <div class="pjhero-b"><a class="pjbtn gold" onclick="App.plEdit('tblPlots')">＋ مشروع جديد</a><a class="pjbtn ghost" href="#plotp">📄 كشف حساب شريك</a><a class="pjbtn ghost" href="#plots">📋 جدول كل القطع</a><a class="pjbtn ghost" onclick="App.plEdit('tblAmanat')">🤝 أمانة</a><a class="pjbtn ghost" onclick="App.pjLockSettings()">${pjLockDoc() && pjLockDoc().hash ? '🔒 الرقم السري' : '🔓 اعمل رقم سري'}</a>${pjLockDoc() && pjLockDoc().hash ? '<a class="pjbtn ghost" onclick="App.pjLockNow()">قفل الآن</a>' : ''}</div></div>
-    <div class="pjstats"><div><small>مشاريع</small><b>${all.length}</b><span>${cnt('شغالة')} شغالة · ${cnt('بتتباع')} بتتباع · ${cnt('اتباعت بالكامل')} اتباعت</span></div>
+    <div class="pjstats"><div><small>مشاريع</small><b>${all.length + VA.length}</b><span>${cnt('شغالة')} شغالة · ${cnt('بتتباع')} بتتباع · ${cnt('اتباعت بالكامل')} اتباعت</span></div>
      <div><small>إجمالي الاستثمار</small><b>${pjShort(sum('TotalCost'))}</b><span>${partners} شريك</span></div>
      <div><small>المبيعات</small><b>${pjShort(sum('SalesTotal'))}</b><span>عند المشترين ${pjShort(sum('AtBuyers'))}</span></div>
      <div class="g"><small>الأرباح</small><b>${pjShort(sum('Profit'))}</b><span>بعد الإدارة ${pjShort(sum('NetProfit'))}</span></div></div>
   </div></section>
-  <div class="pjbar"><div class="pjchips">${[['', 'الكل', all.length], ...PL_STATUS.map(s => [s, s, cnt(s)])].map(([k, n, x]) => `<a class="${f === k ? 'on' : ''}" onclick="App.setF('pjF','${k}')">${n} <em>${x}</em></a>`).join('')}</div>
+  <div class="pjbar"><div class="pjchips">${[['', 'الكل', all.length + VA.length], ...PL_STATUS.map(s => [s, s, cnt(s)])].map(([k, n, x]) => `<a class="${f === k ? 'on' : ''}" onclick="App.setF('pjF','${k}')">${n} <em>${x}</em></a>`).join('')}</div>
    <label class="pjsearch"><i>🔎</i><input placeholder="دوّر برقم القطعة أو المكان أو اسم شريك…" value="${esc(F('pjQ', ''))}" oninput="App.setF('pjQ',this.value,1)"></label></div>
-  <div class="pjgrid">${list.map(p => pjCard(c, p)).join('')}<a class="pjcard add" onclick="App.plEdit('tblPlots')"><i>＋</i><b>مشروع جديد</b><span>ضيف قطعة أو عمارة جديدة</span></a></div>
+  <div class="pjgrid">${list.map(p => pjCard(c, p)).join('')}${V.map(acCard).join('')}<a class="pjcard add" onclick="App.plEdit('tblPlots')"><i>＋</i><b>مشروع جديد</b><span>ضيف قطعة أو عمارة جديدة</span></a></div>
   </div>`;
 }
 function pjCard(c, p) {
@@ -1268,23 +1270,25 @@ function vProject() {
   if (!isAdmin()) return '<div class="empty">الشاشة دي للمدير بس.</div>';
   if (!S.pl.tblPlots) return plEmpty();
   if (pjLocked()) return vPjLock();
+  if (/^a/.test(String(S.arg || ''))) { const [ac, tb] = String(S.arg).slice(1).split('/'); return vAcctProject(ac, tb); }
   const [pid, tab0] = String(S.arg || '').split('/'); const c = PLC(), p = c.P[pid]; if (!p) return '<div class="empty">المشروع مش موجود</div>';
   const tab = tab0 || 'over', t = c.T[pid], cls = PJ_STATUS_CLS(p.PlotStatus);
   const bs = Object.values(c.B).filter(b => b.PlotID === pid).sort((a, b) => b.Shares - a.Shares);
-  const add = (tb, n) => `<a class="pjbtn sm" onclick="App.plEdit('${tb}',null,{PlotID:'${pid}'})">＋ ${n}</a>`;
-  const body = { over: pjOver, partners: pjPartners, pays: pjPays, exps: pjExps, sales: pjSales, dist: pjDist, units: pjUnits, groups: pjGroups }[tab] || pjOver;
+  const LK = acLinkOf(p);
+  const add = (tb, n) => LK && (tb === 'tblSales' || tb === 'tblExpenses') ? `<span class="actag">📒 بتتسجل من الحسابات</span>` : `<a class="pjbtn sm" onclick="App.plEdit('${tb}',null,{PlotID:'${pid}'})">＋ ${n}</a>`;
+  const body = { over: pjOver, partners: pjPartners, pays: pjPays, exps: pjExps, sales: pjSales, dist: pjDist, units: pjUnits, groups: pjGroups, acct: pjAcctTab }[tab] || pjOver;
   return `<div class="pj">
   <section class="pjhero sm ${cls}"><div class="pjhero-in">
    <div class="pjhero-t"><a class="pjback" href="#projects">→ كل المشاريع</a><span class="pjkick">قطعة ${esc(p.PlotNo)}</span><h1>${esc(p.Location || 'قطعة ' + p.PlotNo)}</h1>
     <div class="pjmeta"><span class="pjst ${cls}">${esc(p.PlotStatus || '')}</span><span>${plN(p.TotalShares)} سهم</span><span>${bs.length} شريك</span>${t.MgmtPct ? `<span>إدارة ${t.MgmtPct}%</span>` : ''}</div>
-    <div class="pjhero-b"><a class="pjbtn gold" onclick="App.plEdit('tblPayments',null,{PlotID:'${pid}'})">＋ دفعة شريك</a><a class="pjbtn ghost" onclick="App.plEdit('tblExpenses',null,{PlotID:'${pid}'})">＋ مصروف</a><a class="pjbtn ghost" onclick="App.plEdit('tblSales',null,{PlotID:'${pid}'})">＋ بيع وحدة</a><a class="pjbtn ghost" onclick="App.plEdit('tblDist',null,{PlotID:'${pid}'})">＋ توزيع</a><a class="pjbtn ghost" onclick="App.plEdit('tblPlots','${pid}')">✏️ بيانات المشروع</a><a class="pjbtn ghost" href="#plot/${pid}">🖨️ تقرير للطباعة</a></div></div>
+    <div class="pjhero-b"><a class="pjbtn gold" onclick="App.plEdit('tblPayments',null,{PlotID:'${pid}'})">＋ دفعة شريك</a>${LK ? `<a class="pjbtn ghost" href="#project/${pid}/acct">📒 من الحسابات</a>` : `<a class="pjbtn ghost" onclick="App.plEdit('tblExpenses',null,{PlotID:'${pid}'})">＋ مصروف</a><a class="pjbtn ghost" onclick="App.plEdit('tblSales',null,{PlotID:'${pid}'})">＋ بيع وحدة</a>`}<a class="pjbtn ghost" onclick="App.plEdit('tblDist',null,{PlotID:'${pid}'})">＋ توزيع</a><a class="pjbtn ghost" onclick="App.plEdit('tblPlots','${pid}')">✏️ بيانات المشروع</a><a class="pjbtn ghost" href="#plot/${pid}">🖨️ تقرير للطباعة</a></div></div>
    <div class="pjstats"><div><small>إجمالي التكلفة</small><b>${pjShort(t.TotalCost)}</b><span>شراء ${pjShort(t.PurchasePrice)} + مصروفات ${pjShort(t.ExpTotal)}</span></div>
     <div><small>اتدفع من الشركاء</small><b>${pjShort(t.PaidTotal)}</b><span>${t.TotalCost ? Math.round(t.PaidTotal / t.TotalCost * 100) : 0}% من التكلفة</span></div>
     <div><small>المبيعات</small><b>${t.SalesTotal ? pjShort(t.SalesTotal) : '—'}</b><span>${t.SalesTotal ? 'عند المشترين ' + pjShort(t.AtBuyers) : 'لسه ما اتباعش'}</span></div>
     <div class="${t.Profit < 0 ? 'r' : 'g'}"><small>${pjProfitLbl(p, t)}</small><b>${t.SalesTotal || t.RentTotal ? pjShort(t.Profit) : t.ExpProfit != null ? pjShort(t.ExpProfit) : '—'}</b><span>${t.MgmtFee ? 'بعد الإدارة ' + pjShort(t.NetProfit) : t.Commission ? 'عمولة موازن ' + pjShort(t.Commission) : '&nbsp;'}</span></div></div>
   </div></section>
-  <nav class="pjtabs">${PJ_TABS.map(([k, n]) => `<a class="${tab === k ? 'on' : ''}" href="#project/${pid}/${k}">${n}</a>`).join('')}</nav>
-  <div class="pjbody">${body(c, p, t, bs, add)}</div></div>`;
+  <nav class="pjtabs">${(LK ? [...PJ_TABS, ['acct', '📒 من الحسابات']] : PJ_TABS).map(([k, n]) => `<a class="${tab === k ? 'on' : ''}" href="#project/${pid}/${k}">${n}</a>`).join('')}</nav>
+  <div class="pjbody">${LK && tab === 'over' ? acBanner(LK) : ''}${body(c, p, t, bs, add)}</div></div>`;
 }
 const pjTable = (head, rows, empty) => rows.length ? `<div class="pjtw"><table class="pjt"><thead><tr>${head.map(h => `<th class="${h[1] || ''}">${h[0]}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>` : `<div class="pjempty">${empty}</div>`;
 const pjSec = (title, btn, inner) => `<div class="pjsec"><div class="pjsec-h"><h3>${title}</h3>${btn || ''}</div>${inner}</div>`;
@@ -1323,11 +1327,11 @@ function pjPays(c, p, t, bs, add) {
 function pjExps(c, p, t, bs, add) {
   const E = c.exps.filter(e => e.PlotID === p.PlotID).sort((a, b) => (b.ExpDate || '').localeCompare(a.ExpDate || ''));
   const to = e => c.splits.filter(s => s.ExpID === e.ExpID).map(s => (c.PN[s.PartnerID] || {}).PartnerName).join(' + ');
-  return pjSec(`المصروفات <em>${pjM(t.ExpTotal)}</em>`, add('tblExpenses', 'مصروف'), pjTable([['التاريخ'], ['البند'], ['المبلغ', 'n'], ['على مين'], ['ملاحظات', 'w']], E.map(e => `<tr onclick="App.plEdit('tblExpenses','${e.ExpID}')"><td class="nw">${pjD(e.ExpDate)}</td><td><b>${esc(e.Item || '')}</b></td><td class="n">${pjM(e.Amount)}</td><td class="nw">${to(e) ? `<span class="pjtag gold">${esc(to(e))}</span>` : '<span class="mut">كل الشركاء</span>'}</td><td class="w">${esc(e.Notes || '')}</td></tr>`), 'لسه مفيش مصروفات'));
+  return pjSec(`المصروفات <em>${pjM(t.ExpTotal)}</em>`, add('tblExpenses', 'مصروف'), pjTable([['التاريخ'], ['البند'], ['المبلغ', 'n'], ['على مين'], ['ملاحظات', 'w']], E.map(e => `<tr ${e._acct ? acRow(e._acct, e._eid) : `onclick="App.plEdit('tblExpenses','${e.ExpID}')"`}><td class="nw">${pjD(e.ExpDate)}</td><td><b>${esc(e.Item || '')}</b></td><td class="n">${pjM(e.Amount)}</td><td class="nw">${to(e) ? `<span class="pjtag gold">${esc(to(e))}</span>` : '<span class="mut">كل الشركاء</span>'}</td><td class="w">${esc(e.Notes || '')}</td></tr>`), 'لسه مفيش مصروفات'));
 }
 function pjSales(c, p, t, bs, add) {
   const L = c.sales.filter(s => s.PlotID === p.PlotID).sort((a, b) => (b.SaleDate || '').localeCompare(a.SaleDate || ''));
-  return pjSec(`المبيعات <em>${pjM(t.SalesTotal)}</em>`, add('tblSales', 'بيع وحدة'), pjTable([['التاريخ'], ['الوحدة'], ['المشتري'], ['السعر', 'n'], ['المحصّل', 'n'], ['الباقي', 'n'], ['ملاحظات', 'w']], L.map(s => `<tr onclick="App.plEdit('tblSales','${s.SaleID}')"><td class="nw">${pjD(s.SaleDate)}</td><td><b>${esc(s.Unit || '')}</b></td><td>${esc(s.Buyer || '')}</td><td class="n">${pjM(s.SalePrice)}</td><td class="n g">${pjM(s.Collected)}</td><td class="n ${plN(s.SalePrice) - plN(s.Collected) > 0 ? 'r' : ''}">${pjM(plN(s.SalePrice) - plN(s.Collected))}</td><td class="w">${esc(s.Notes || '')}</td></tr>`), 'لسه ما اتباعش حاجة'));
+  return pjSec(`المبيعات <em>${pjM(t.SalesTotal)}</em>`, add('tblSales', 'بيع وحدة'), pjTable([['التاريخ'], ['الوحدة'], ['المشتري'], ['السعر', 'n'], ['المحصّل', 'n'], ['الباقي', 'n'], ['ملاحظات', 'w']], L.map(s => `<tr ${s._acct ? acRow(s._acct, s._eid) : `onclick="App.plEdit('tblSales','${s.SaleID}')"`}><td class="nw">${pjD(s.SaleDate)}</td><td><b>${esc(s.Unit || '')}</b></td><td>${esc(s.Buyer || '')}</td><td class="n">${pjM(s.SalePrice)}</td><td class="n g">${pjM(s.Collected)}</td><td class="n ${plN(s.SalePrice) - plN(s.Collected) > 0 ? 'r' : ''}">${pjM(plN(s.SalePrice) - plN(s.Collected))}</td><td class="w">${esc(s.Notes || '')}</td></tr>`), 'لسه ما اتباعش حاجة'));
 }
 function pjDist(c, p, t, bs, add) {
   const L = c.dist.filter(x => x.PlotID === p.PlotID).sort((a, b) => (b.DistDate || '').localeCompare(a.DistDate || ''));
@@ -1421,6 +1425,109 @@ function vQuick() {
     ${delta ? `<div class="qkwal"><span>رصيد المحفظة</span><b>${pjN(fmt(wb))}</b><i>←</i><b class="${delta > 0 ? 'g' : 'r'}">${pjN(fmt(wb + delta))}</b></div>` : ''}</div>
    <div class="qktip">💡 <b>مش محتاج تفكر في المدين والدائن.</b> «فلوس داخلة» يعني المحفظة زادت، و«فلوس خارجة» يعني المحفظة نقصت. والمشروع اللي تختاره هو اللي الحركة بتتسجل تحته في الكشوفات.</div></aside></div>
   </div>`;
+}
+
+// ================== المرحلة العاشرة: ربط قطع الحسابات بالمشاريع (قراية بس — المشاريع ما بتكتبش في الحسابات أبدًا) ==================
+const AC_EXP = ['مصروفات', 'مدفوعات'];
+const acPlotMains = () => (S.accounts || []).filter(a => a.main && !a.sub && a.cls === 'أصول');
+const acNum = s => { const m = String(s || '').match(/\d+/); return m ? m[0] : null; };
+function acLinkOf(p) {
+  if (!p) return null; if (p.AcctMain) return p.AcctMain;
+  const no = String(p.PlotNo || '').trim(); const hit = acPlotMains().find(a => acNum(a.main) === no);
+  return hit ? hit.main : null;
+}
+const acKey = () => (S.entries || []).length + ':' + (S.entries || []).reduce((m, e) => Math.max(m, +e.updatedAt || +e.createdAt || 0), 0) + ':' + (S.accounts || []).length;
+let ACK_ = '', ACC_ = {};
+function ACS(main) {
+  const k = acKey(); if (k !== ACK_) { ACK_ = k; ACC_ = {}; }
+  if (ACC_[main]) return ACC_[main];
+  const W = 'محفظة الشركة';
+  const ents = (S.entries || []).filter(e => !isVoid(e) && e.lines.some(l => l.main === main)).sort((a, b) => (a.date || '').localeCompare(b.date || '') || a.qn - b.qn);
+  const L = []; ents.forEach(e => e.lines.forEach(l => { if (l.main === main) L.push({ e, l, dr: +l.dr || 0, cr: +l.cr || 0 }); }));
+  const sumBy = (f, k) => L.filter(f).reduce((a, x) => a + x[k], 0);
+  const purchase = sumBy(x => x.l.sub === 'شراء', 'dr') - sumBy(x => x.l.sub === 'شراء', 'cr');
+  const expenses = sumBy(x => AC_EXP.includes(x.l.sub), 'dr') - sumBy(x => AC_EXP.includes(x.l.sub), 'cr');
+  // المبيعات: كل سطر دائن على «مبيعات»، والمشتري هو الطرف المدين في نفس القيد
+  const saleRows = [];
+  ents.forEach(e => e.lines.forEach((l, i) => { if (l.main === main && l.sub === 'مبيعات' && (+l.cr || 0) > 0) { const b = e.lines.find(x => x.main === main && x.sub !== 'مبيعات' && (+x.dr || 0) > 0); saleRows.push({ e, q: e.qn, eid: e.id, date: l.date || e.date, unit: (l.memo || e.memo || '').trim(), buyer: b ? b.sub : '', price: +l.cr, collected: 0, i }); } }));
+  // المحصّل من كل مشتري = كل اللي اتسجل دائن على حسابه تحت القطعة، ويتوزع على وحداته بالترتيب
+  const paid = {}; L.forEach(x => { if (saleRows.some(s => s.buyer === x.l.sub) && x.cr > 0) paid[x.l.sub] = (paid[x.l.sub] || 0) + x.cr; });
+  saleRows.forEach(s => { const left = paid[s.buyer] || 0; s.collected = Math.min(s.price, left); paid[s.buyer] = left - s.collected; });
+  const sales = saleRows.reduce((a, s) => a + s.price, 0), collected = saleRows.reduce((a, s) => a + s.collected, 0);
+  const expRows = [], buyRows = [];
+  ents.forEach(e => { const ex = e.lines.filter(l => l.main === main && AC_EXP.includes(l.sub)).reduce((a, l) => a + (+l.dr || 0) - (+l.cr || 0), 0); if (ex) expRows.push({ e, q: e.qn, eid: e.id, date: e.date, item: (e.memo || '').trim(), amount: ex });
+    const by = e.lines.filter(l => l.main === main && l.sub === 'شراء').reduce((a, l) => a + (+l.dr || 0) - (+l.cr || 0), 0); if (by) buyRows.push({ e, q: e.qn, eid: e.id, date: e.date, item: (e.memo || '').trim(), amount: by }); });
+  const wIn = sumBy(x => x.l.sub === W, 'dr'), wOut = sumBy(x => x.l.sub === W, 'cr');
+  const cost = purchase + expenses, profit = sales ? sales - cost : 0;
+  const status = !sales ? 'شغالة' : (sales - collected < 1 ? 'اتباعت بالكامل' : 'بتتباع');
+  return ACC_[main] = { main, ents, L, purchase, expenses, cost, sales, collected, atBuyers: sales - collected, profit, saleRows, expRows, buyRows, wIn, wOut, status };
+}
+// القطع المربوطة: مبيعاتها ومصروفاتها بتيجي من الحسابات (واللي متسجل يدوي ليها في المشاريع بيستخبى علشان ما يتحسبش مرتين)
+function acLinkedMap() { const m = {}; plRows('tblPlots').forEach(p => { const a = acLinkOf(p); if (a) m[p.PlotID] = a; }); return m; }
+function acMergeSales(rows) {
+  const M = acLinkedMap(); const out = rows.filter(r => !M[r.PlotID]);
+  Object.entries(M).forEach(([pid, main]) => ACS(main).saleRows.forEach(s => out.push({ SaleID: 'a' + s.q + '_' + s.i, PlotID: pid, SaleDate: s.date, Unit: s.unit, Buyer: s.buyer, SalePrice: s.price, Collected: s.collected, Notes: 'من الحسابات — قيد ' + s.q, _acct: s.q, _eid: s.eid })));
+  return out;
+}
+function acMergeExps(rows) {
+  const M = acLinkedMap(); const out = rows.filter(r => !M[r.PlotID]);
+  Object.entries(M).forEach(([pid, main]) => ACS(main).expRows.forEach(x => out.push({ ExpID: 'a' + x.q, PlotID: pid, ExpDate: x.date, Item: x.item, Amount: x.amount, Notes: 'من الحسابات — قيد ' + x.q, _acct: x.q, _eid: x.eid })));
+  return out;
+}
+// القطع اللي في الحسابات ومش مربوطة بمشروع شراكة: بتظهر ككروت «من الحسابات» لوحدها
+function acVirtual() {
+  const linked = new Set(Object.values(acLinkedMap()));
+  return acPlotMains().filter(a => !linked.has(a.main)).map(a => ({ code: String(a.code || a.id), main: a.main, s: ACS(a.main) }));
+}
+const acByCode = code => acPlotMains().find(a => String(a.code || a.id) === String(code));
+function acCard(v) {
+  const s = v.s, cls = PJ_STATUS_CLS(s.status), selling = s.sales > 0;
+  const prog = selling ? (s.sales ? s.collected / s.sales : 0) : 0;
+  return `<a class="pjcard ${cls} acc" href="#project/a${esc(v.code)}">
+   <div class="pjc-top"><div class="pjc-no"><small>قطعة</small><b>${esc(acNum(v.main) || v.main)}</b></div><span class="pjst ${cls}">${esc(s.status)}</span></div>
+   <div class="pjc-loc">📒 ${esc(v.main)}</div>
+   <div class="pjc-nums"><div><small>التكلفة</small><b>${pjShort(s.cost)}</b></div><div><small>المبيعات</small><b>${selling ? pjShort(s.sales) : '—'}</b></div><div class="${s.profit < 0 ? 'r' : 'g'}"><small>الربح</small><b>${selling ? pjShort(s.profit) : '—'}</b></div></div>
+   <div class="pjc-prog"><div class="lbl"><span>${selling ? 'المحصّل من المبيعات' : 'لسه ما اتباعش'}</span><b>${selling ? Math.round(prog * 100) + '%' : ''}</b></div><div class="bar"><i style="width:${Math.max(2, Math.min(100, prog * 100))}%"></i></div></div>
+   <div class="pjc-foot"><span class="actag">من برنامج الحسابات</span><span class="mut">${s.ents.length} قيد</span></div></a>`;
+}
+// ---- جداول «من الحسابات» ----
+const acRow = (q, eid) => `onclick="location.hash='entry/${esc(eid)}'" class="acrow" title="افتح القيد ${q}"`;
+function acSections(s, only) {
+  const T = (h, r, em) => pjTable(h, r, em);
+  const secs = {
+    buy: () => pjSec(`الشراء <em>${pjM(s.purchase)}</em>`, '', T([['التاريخ'], ['القيد', 'n'], ['البيان'], ['المبلغ', 'n']], s.buyRows.map(x => `<tr ${acRow(x.q, x.eid)}><td class="nw">${pjD(x.date)}</td><td class="n">${x.q}</td><td class="w"><b>${esc(x.item)}</b></td><td class="n">${pjM(x.amount)}</td></tr>`), 'مفيش قيود شراء')),
+    sales: () => pjSec(`المبيعات <em>${pjM(s.sales)}</em>`, '', T([['التاريخ'], ['القيد', 'n'], ['الوحدة'], ['المشتري'], ['السعر', 'n'], ['المحصّل', 'n'], ['الباقي', 'n']], s.saleRows.map(x => `<tr ${acRow(x.q, x.eid)}><td class="nw">${pjD(x.date)}</td><td class="n">${x.q}</td><td class="w"><b>${esc(x.unit)}</b></td><td class="nw">${esc(x.buyer)}</td><td class="n">${pjM(x.price)}</td><td class="n g">${pjM(x.collected)}</td><td class="n ${x.price - x.collected > 0 ? 'r' : ''}">${pjM(x.price - x.collected)}</td></tr>`), 'لسه ما اتباعش حاجة')),
+    exps: () => pjSec(`المصروفات <em>${pjM(s.expenses)}</em>`, '', T([['التاريخ'], ['القيد', 'n'], ['البيان'], ['المبلغ', 'n']], [...s.expRows].reverse().map(x => `<tr ${acRow(x.q, x.eid)}><td class="nw">${pjD(x.date)}</td><td class="n">${x.q}</td><td class="w"><b>${esc(x.item)}</b></td><td class="n">${pjM(x.amount)}</td></tr>`), 'مفيش مصروفات')),
+    moves: () => pjSec(`كل القيود <em>${s.ents.length} قيد</em>`, '', T([['التاريخ'], ['القيد', 'n'], ['البيان'], ['الحساب الفرعي'], ['مدين', 'n'], ['دائن', 'n']], [...s.L].reverse().map(x => `<tr ${acRow(x.e.qn, x.e.id)}><td class="nw">${pjD(x.l.date || x.e.date)}</td><td class="n">${x.e.qn}</td><td class="w">${esc((x.l.memo || x.e.memo || '').trim())}</td><td class="nw"><b>${esc(x.l.sub)}</b></td><td class="n">${x.dr ? pjM(x.dr) : ''}</td><td class="n">${x.cr ? pjM(x.cr) : ''}</td></tr>`), 'مفيش قيود'))
+  };
+  return (only || ['buy', 'sales', 'exps']).map(k => secs[k]()).join('');
+}
+function acSummary(s) {
+  return `<div class="pjsec"><div class="pjsec-h"><h3>الملخص من برنامج الحسابات</h3></div><div class="acsum">
+   <div><small>الشراء</small><b>${pjM(s.purchase)}</b></div><div><small>المصروفات</small><b>${pjM(s.expenses)}</b></div><div><small>إجمالي التكلفة</small><b>${pjM(s.cost)}</b></div>
+   <div><small>المبيعات</small><b>${s.sales ? pjM(s.sales) : '—'}</b></div><div><small>المحصّل</small><b class="g">${s.sales ? pjM(s.collected) : '—'}</b></div><div><small>عند المشترين</small><b class="${s.atBuyers > 0 ? 'r' : ''}">${s.sales ? pjM(s.atBuyers) : '—'}</b></div>
+   <div><small>دخل الخزنة من القطعة</small><b>${pjM(s.wIn)}</b></div><div><small>خرج من الخزنة على القطعة</small><b>${pjM(s.wOut)}</b></div><div class="${s.profit < 0 ? 'r' : 'g'}"><small>الربح</small><b>${s.sales ? pjM(s.profit) : '—'}</b></div></div></div>`;
+}
+function acBanner(main) { return `<div class="acbanner">📒 المشروع ده مربوط بحساب «<b>${esc(main)}</b>» في برنامج الحسابات — المبيعات والمصروفات بتيجي من هناك لوحدها، وأي قيد جديد بيظهر هنا على طول.</div>`; }
+function pjAcctTab(c, p) { const m = acLinkOf(p); return m ? acBanner(m) + acSummary(ACS(m)) + acSections(ACS(m), ['buy', 'sales', 'exps', 'moves']) : '<div class="pjempty">المشروع ده مش مربوط بحساب في برنامج الحسابات</div>'; }
+// ---- صفحة قطعة «من الحسابات» بس (مش شراكة) ----
+function vAcctProject(code, tab) {
+  const a = acByCode(code); if (!a) return '<div class="empty">القطعة دي مش موجودة في الحسابات</div>';
+  const s = ACS(a.main), cls = PJ_STATUS_CLS(s.status); tab = tab || 'over';
+  const tabs = [['over', 'نظرة عامة'], ['sales', 'المبيعات'], ['exps', 'المصروفات'], ['buy', 'الشراء'], ['moves', 'كل القيود']];
+  const body = tab === 'over' ? acSummary(s) + acSections(s, ['sales']) : acSections(s, [tab]);
+  return `<div class="pj">
+  <section class="pjhero sm ${cls}"><div class="pjhero-in">
+   <div class="pjhero-t"><a class="pjback" href="#projects">→ كل المشاريع</a><span class="pjkick">قطعة ${esc(acNum(a.main) || '')} · من الحسابات</span><h1>${esc(a.main)}</h1>
+    <div class="pjmeta"><span class="pjst ${cls}">${esc(s.status)}</span><span>${s.ents.length} قيد</span><span>كل الأرقام من برنامج الحسابات</span></div>
+    <div class="pjhero-b"><a class="pjbtn gold" href="#quick">＋ تسجيل حركة</a><a class="pjbtn ghost" href="#entry">قيد متقدم</a></div></div>
+   <div class="pjstats"><div><small>إجمالي التكلفة</small><b>${pjShort(s.cost)}</b><span>شراء ${pjShort(s.purchase)} + مصروفات ${pjShort(s.expenses)}</span></div>
+    <div><small>المبيعات</small><b>${s.sales ? pjShort(s.sales) : '—'}</b><span>${s.sales ? 'عند المشترين ' + pjShort(s.atBuyers) : 'لسه ما اتباعش'}</span></div>
+    <div><small>المحصّل</small><b>${s.sales ? pjShort(s.collected) : '—'}</b><span>${s.sales ? Math.round(s.collected / s.sales * 100) + '% من المبيعات' : '&nbsp;'}</span></div>
+    <div class="${s.profit < 0 ? 'r' : 'g'}"><small>الربح</small><b>${s.sales ? pjShort(s.profit) : '—'}</b><span>المبيعات − التكلفة</span></div></div>
+  </div></section>
+  <nav class="pjtabs">${tabs.map(([k, n]) => `<a class="${tab === k ? 'on' : ''}" href="#project/a${esc(code)}/${k}">${n}</a>`).join('')}</nav>
+  <div class="pjbody">${acBanner(a.main)}${body}</div></div>`;
 }
 
 // ================== Actions ==================
@@ -2320,6 +2427,7 @@ const OFR = {
   }
 };
 Object.assign(App, OFR);
+{ const _plE = App.plEdit; App.plEdit = function (table, id, pre) { if (id && /^a\d/.test(String(id)) && (table === 'tblSales' || table === 'tblExpenses')) { const c = PLC(), r = (table === 'tblSales' ? c.sales : c.exps).find(x => (x.SaleID || x.ExpID) === id); if (r && r._eid) { location.hash = 'entry/' + r._eid; return; } } return _plE.apply(this, arguments); }; }
 
 
 
