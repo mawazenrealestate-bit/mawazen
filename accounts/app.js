@@ -1,6 +1,6 @@
 // ================== MAWAZEN — برنامج الحسابات (نسخة الويب من برنامج الأكسس) ==================
 'use strict';
-const APP_VERSION = '2026.12.17-1';
+const APP_VERSION = '2026.12.17-2';
 const ADMIN_USERNAME = 'khaled';
 const EMAIL_DOMAIN = 'mowazen-accounts.app';
 const CO_NAME = 'شركة موازن للتطوير والاستثمار والتسويق العقاري والمقاولات';
@@ -58,6 +58,8 @@ async function makeFirebaseDB(cfg) {
     signUp: async (e, p) => { const r = await AU.createUserWithEmailAndPassword(auth, e, p); return { uid: r.user.uid, email: r.user.email }; },
     signOut: () => AU.signOut(auth),
     changePassword: p => AU.updatePassword(auth.currentUser, p),
+    reauth: p => AU.reauthenticateWithCredential(auth.currentUser, AU.EmailAuthProvider.credential(auth.currentUser.email, p)),
+    getAll: async c => arr(await F.getDocs(col(c))),
     get: async (c, id) => { const s = await F.getDoc(d(c, id)); return s.exists() ? { id: s.id, ...s.data() } : null; },
     set: (c, id, data, merge) => F.setDoc(d(c, id), clean(data), merge ? { merge: true } : {}),
     update: (c, id, data) => F.updateDoc(d(c, id), clean(data)),
@@ -98,6 +100,8 @@ function makeLocalDB() {
     signUp: async (e, p) => { if (st.acc[e]) { const x = new Error(); x.code = 'auth/email-already-in-use'; throw x; } if (p.length < 6) { const x = new Error(); x.code = 'auth/weak-password'; throw x; } const uid = rid(); st.acc[e] = { uid, p }; st.cur = { uid, email: e }; save(); fireAuth(); return st.cur; },
     signOut: async () => { st.cur = null; save(); fireAuth(); },
     changePassword: async p => { st.acc[st.cur.email].p = p; save(); },
+    reauth: async p => { if (!st.cur || st.acc[st.cur.email].p !== p) { const x = new Error(); x.code = 'auth/invalid-credential'; throw x; } },
+    getAll: async c => Object.entries(co(c)).map(([id, v]) => clean({ id, ...v })),
     get: async (c, id) => { const v = co(c)[id]; return v ? clean({ id, ...v }) : null; },
     set: async (c, id, data, merge) => { co(c)[id] = merge ? { ...(co(c)[id] || {}), ...clean(data) } : clean(data); save(); emit(c); },
     update: async (c, id, data) => { co(c)[id] = { ...co(c)[id], ...clean(data) }; save(); emit(c); },
@@ -213,12 +217,13 @@ async function createProfile(u, extra) {
   return me;
 }
 function subscribe() {
-  ['entries', 'accounts', 'users', 'pw', 'logs', 'meta', 'inst', 'pays', 'recs', 'obl', 'pl', 'oftx', 'ofemp', 'ofdocs', 'ofpay', 'ofph'].forEach(k => { if (S.subs[k]) { S.subs[k](); delete S.subs[k]; } });
+  ['entries', 'accounts', 'users', 'pw', 'logs', 'meta', 'inst', 'pays', 'recs', 'obl', 'pl', 'oftx', 'ofemp', 'ofdocs', 'ofpay', 'ofph', 'priv', 'metaAuto'].forEach(k => { if (S.subs[k]) { S.subs[k](); delete S.subs[k]; } });
   if (!canRead()) return;
   const err = e => toast(authErr(e), 'bad');
   S.subs.entries = DB.listen('entries', a => { S.entries = a; S.ready.entries = true; refresh(); }, err);
   S.subs.accounts = DB.listen('accounts', a => { S.accounts = a.filter(x => !x.hidden); S.ready.accounts = true; refresh(); }, err);
   S.subs.meta = DB.listenDoc('meta', 'backup', d => { S.meta.backup = d; }, () => { });
+  S.subs.metaAuto = DB.listenDoc('meta', 'autobackup', d => { S.meta.auto = d; }, () => { });
   S.subs.inst = DB.listen('installments', a => { S.inst = a; S.ready.inst = true; refresh(); setTimeout(instAlert, 600); }, err);
   S.subs.pays = DB.listen('instPayments', a => { S.pays = a; refresh(); }, err);
   S.subs.recs = DB.listen('receipts', a => { S.recs = a; refresh(); }, err);
@@ -242,7 +247,9 @@ function subscribe() {
 }
 async function log(action, details, ref) { try { if (!S.auth) return; await DB.add('logs', { at: Date.now(), uid: S.auth.uid, name: (S.me && S.me.name) || unameOf(S.auth.email), action, details: details || '', ref: ref || '' }); } catch (e) { } }
 function backupReminder() {
-  if (!isAdmin()) return; const last = S.meta.backup && S.meta.backup.at;
+  if (!isAdmin()) return; const au = S.meta.auto && S.meta.auto.at;
+  if (au) { if (Date.now() - au > 2 * 86400000 || S.meta.auto.ok === false) toast(`⚠️ <b>النسخة التلقائية اليومية واقفة</b> من ${fmtDT(au)}<br><a class="btn sm g" style="margin-top:8px" onclick="location.hash='backup'">افتح النسخ الاحتياطية</a>`, 'bad', 12000); return; }
+  const last = S.meta.backup && S.meta.backup.at;
   if (!last || Date.now() - last > 7 * 86400000) toast(`💾 <b>${last ? 'عدى أكتر من أسبوع من غير نسخة احتياطية' : 'لسه ما اتعملتش نسخة احتياطية'}</b><br><a class="btn sm g" style="margin-top:8px" onclick="location.hash='backup'">اعمل نسخة دلوقتي</a>`, '', 12000);
 }
 
@@ -275,7 +282,7 @@ function renderAuth() {
 // ================== Routing / layout (نفس ترتيب وأسماء برنامج الأكسس) ==================
 function route() { const h = (location.hash || '#home').slice(1).split('/'); S.view = h[0] || 'home'; S.arg = h.slice(1).join('/') || null; if (S.view === 'entry') S.draft = null; if (S.view === 'accounts') S.accCur = S.arg || null; render(); window.scrollTo(0, 0); }
 let rT = null; function refresh() { clearTimeout(rT); rT = setTimeout(() => { if (S.view === 'entry' && S.draft && S.draft.dirty) return renderTotalsOnly(); if (S.view === 'accounts' && S.accDirty) return; render(); }, 60); }
-const TITLES = { home: 'الشاشة الرئيسية', entry: 'تسجيل قيد', journal: 'اليومية', search: 'بحث', accounts: 'الحسابات', statement: 'كشف حساب', detail: 'كشف حساب تفصيلى', trial: 'ميزان مراجعة', backup: 'نسخة احتياطية', users: 'المستخدمين', log: 'سجل العمليات', me: 'حسابي', inst: 'الأقساط وكشف حساب العملاء', receipt: 'سند قبض', reports: 'التقارير', rpt: 'تقرير', oblig: 'الالتزامات اللي علينا', classify: 'تصنيف الحسابات الفرعية', plots: 'قطع الشراكة', plot: 'قطعة', plotp: 'كشف حساب شريك — قطع الشراكة', projects: 'المشاريع', project: 'المشروع', quick: 'تسجيل حركة', me: 'حسابي الخاص', office: 'خزنة المكتب', ofemp: 'الموظفين', ofpay: 'المرتبات', ofph: 'دليل التليفون', ofrpt: 'كشف خزنة المكتب', ofsearch: 'بحث — حساب المكتب' };
+const TITLES = { home: 'الشاشة الرئيسية', entry: 'تسجيل قيد', journal: 'اليومية', search: 'بحث', accounts: 'الحسابات', statement: 'كشف حساب', detail: 'كشف حساب تفصيلى', trial: 'ميزان مراجعة', backup: 'نسخة احتياطية', users: 'المستخدمين', log: 'سجل العمليات', me: 'حسابي', inst: 'الأقساط وكشف حساب العملاء', receipt: 'سند قبض', reports: 'التقارير', rpt: 'تقرير', oblig: 'الالتزامات اللي علينا', classify: 'تصنيف الحسابات الفرعية', plots: 'قطع الشراكة', plot: 'قطعة', plotp: 'كشف حساب شريك — قطع الشراكة', projects: 'المشاريع', project: 'المشروع', quick: 'تسجيل حركة', priv: 'حسابي الخاص', office: 'خزنة المكتب', ofemp: 'الموظفين', ofpay: 'المرتبات', ofph: 'دليل التليفون', ofrpt: 'كشف خزنة المكتب', ofsearch: 'بحث — حساب المكتب' };
 function closeDrawer() { }
 function openDrawer() { location.hash = 'home'; }
 function shell(body) {
@@ -293,9 +300,9 @@ function render() {
   if (!S.auth) return renderAuth();
   if (!S.me) return;
   if (S.me.role === 'pending' || !S.me.active) { $('#app').innerHTML = `<div class="auth"><div class="orb a"></div><div class="orb b"></div><div class="card" style="text-align:center"><img src="${LOGO}" style="width:90px"><h2>أهلاً ${esc(S.me.name)}</h2><p style="line-height:1.9">حسابك اتعمل باسم المستخدم <b class="ltr">${esc(S.me.username)}</b>.<br>${S.me.active ? 'مستني المدير يوافق ويحدد صلاحيتك. أول ما يوافق هتلاقي البرنامج اتفتح لوحده.' : 'الحساب ده موقوف. كلّم مدير البرنامج.'}</p><button class="btn w" onclick="App.logout()">خروج</button></div></div>`; return; }
-  const V = { home: vHome, entry: vEntry, journal: vJournal, search: vSearch, accounts: vAccounts, statement: () => vStatement(false), detail: () => vStatement(true), trial: vTrial, backup: vBackup, users: vUsers, log: vLog, me: vMe, inst: vInst, receipt: vReceipt, reports: vReports, rpt: vRpt, oblig: vOblig, classify: vClassify, plots: vPlots, plot: vPlot, plotp: vPlotPartner, projects: vProjects, project: vProject, quick: vQuick, me: vMe, office: vOffice, ofemp: vOfEmp, ofpay: vOfPay, ofph: vOfPh, ofrpt: vOfRpt, ofsearch: vOfSearch }[S.view] || vHome;
+  const V = { home: vHome, entry: vEntry, journal: vJournal, search: vSearch, accounts: vAccounts, statement: () => vStatement(false), detail: () => vStatement(true), trial: vTrial, backup: vBackup, users: vUsers, log: vLog, me: vMe, inst: vInst, receipt: vReceipt, reports: vReports, rpt: vRpt, oblig: vOblig, classify: vClassify, plots: vPlots, plot: vPlot, plotp: vPlotPartner, projects: vProjects, project: vProject, quick: vQuick, priv: vPriv, office: vOffice, ofemp: vOfEmp, ofpay: vOfPay, ofph: vOfPh, ofrpt: vOfRpt, ofsearch: vOfSearch }[S.view] || vHome;
   if ((['backup', 'users', 'log', 'office', 'ofemp', 'ofpay', 'ofph', 'ofrpt', 'ofsearch'].includes(S.view) && !isAdmin())) { location.hash = 'home'; return; }
-  const loading = (!(S.ready.entries && S.ready.accounts) && !['me', 'users', 'log', 'office', 'ofemp', 'ofpay', 'ofph', 'ofrpt', 'ofsearch'].includes(S.view)) || (['inst', 'receipt', 'rpt', 'oblig', 'reports'].includes(S.view) && !(S.ready.inst && S.ready.obl));
+  const loading = (!(S.ready.entries && S.ready.accounts) && !['me', 'priv', 'users', 'log', 'office', 'ofemp', 'ofpay', 'ofph', 'ofrpt', 'ofsearch'].includes(S.view)) || (['inst', 'receipt', 'rpt', 'oblig', 'reports'].includes(S.view) && !(S.ready.inst && S.ready.obl));
   $('#app').innerHTML = shell(loading ? '<div class="empty"><div class="big">⏳</div>جاري تحميل البيانات…</div>' : V());
   if (S.view === 'entry' && !loading) renderTotalsOnly();
 }
@@ -308,7 +315,7 @@ function vHome() {
   const dueN = dueList().length; setTimeout(instAlert, 300);
   const side = [
     { n: `الأقساط${dueN ? ` <span class="badge">${dueN}</span>` : ''}`, k: 'inst' }, { n: 'سند قبض', k: 'receipt' },
-    { n: 'نسخة احتياطية', k: 'backup', admin: true }, { n: 'التقارير', k: 'reports' }, { n: '🏗️ المشاريع', k: 'projects', admin: true }, { n: '🔐 حسابي الخاص', k: 'me' }, { n: '💰 خزنة المكتب والموظفين', k: 'office', admin: true }
+    { n: 'نسخة احتياطية', k: 'backup', admin: true }, { n: 'التقارير', k: 'reports' }, { n: '🏗️ المشاريع', k: 'projects', admin: true }, { n: '🔐 حسابي الخاص', k: 'priv' }, { n: '💰 خزنة المكتب والموظفين', k: 'office', admin: true }
   ].filter(b => !b.admin || isAdmin());
   const bottom = [{ n: 'اليومية', k: 'journal', i: '📒' }, { n: 'الحسابات', k: 'accounts', i: '🗂️' }, { n: 'كشف حساب', k: 'statement', i: '📄' }, { n: 'بحث', k: 'search', i: '🔎' }, canAdd() ? { n: 'التسجيل اليومي', k: 'quick', i: '✍️', main: true } : null].filter(Boolean);
   return `<div class="splash">
@@ -482,10 +489,11 @@ function vTrial() {
 // ---------- النسخ الاحتياطي ----------
 function vBackup() {
   const last = S.meta.backup && S.meta.backup.at; const empty = S.entries.length === 0;
-  return `<div class="grid2"><div class="card"><h2><span class="dot"></span>نسخة احتياطية</h2><p style="line-height:1.9">بتنزّل ملفين على جهازك: <b>Excel</b> فيه كل القيود والحسابات تقدر تفتحه وتقراه، وملف <b>JSON</b> يقدر يرجّع البرنامج زي ما هو. حطهم بعدها على Google Drive أو فلاشة.</p>
-    <p class="mut">آخر نسخة: ${last ? fmtDT(last) : 'لسه ما اتعملتش'}</p><div class="row"><a class="btn p" onclick="App.backupNow()">💾 اعمل نسخة دلوقتي</a></div></div>
+  return `<div class="grid2"><div class="card"><h2><span class="dot"></span>نسخة احتياطية</h2><p style="line-height:1.9">بتنزّل <b>نسخة كاملة من كل البرنامج</b> في ملفين على جهازك: القيود والحسابات والأقساط والسندات والالتزامات وقطع الشراكة والمشاريع وخزنة المكتب والموظفين والمرتبات ودليل التليفون وسجل التعديلات.<br>• <b>Excel</b>: شيت لكل جزء، تقدر تفتحه وتقراه.<br>• <b>JSON</b>: يرجّع البرنامج زي ما هو بالظبط.<br>حطهم بعدها على Google Drive أو فلاشة.</p>
+    <p class="mut">آخر نسخة: ${last ? fmtDT(last) : 'لسه ما اتعملتش'}</p><div class="row"><a class="btn p" onclick="App.backupNow()">💾 اعمل نسخة كاملة دلوقتي</a></div></div>
+   ${isAdmin() ? autoBackupCard() : ''}
    ${isAdmin() ? `<div class="card"><h2><span class="dot" style="background:#7c3aed"></span>ملف للأكسس</h2><p style="line-height:1.9">بينزّل ملف Excel اسمه <b>Mowazen_ToAccess</b> فيه بيانات الويب بنفس جداول برنامج الأكسس (القيود، والحسابات، والأقساط، والدفعات، والسندات، والالتزامات)، والقيود الملغية مش بتتنقل. ده الملف اللي زرار «تحديث من الويب» في الأكسس هيقرا منه.</p><div class="row"><a class="btn g" onclick="App.toAccess()">⬇️ ملف للأكسس</a></div></div>` : ''}
-   <div class="card"><h2><span class="dot" style="background:var(--gold)"></span>بيانات الأكسس</h2>${empty ? `<p style="line-height:1.9">البرنامج لسه فاضي. اختار ملف <b>mowazen_data.json</b> اللي اتعمل من برنامج الأكسس عشان كل القيود والحسابات تتنقل.</p><input type="file" accept=".json,application/json" onchange="App.importFile(this.files[0])">` : `<p style="line-height:1.9">البيانات اتنقلت من الأكسس ${S.meta.import ? 'يوم ' + fmtDT(S.meta.import.at) : ''}. الاستيراد مقفول عشان البيانات ما تتكررش.</p>`}</div></div>`;
+   <div class="card"><h2><span class="dot" style="background:var(--gold)"></span>بيانات الأكسس</h2>${empty ? `<p style="line-height:1.9">البرنامج لسه فاضي. اختار ملف <b>نسخة كاملة</b> (JSON) علشان البرنامج يرجع زي ما كان، أو ملف <b>mowazen_data.json</b> اللي اتعمل من برنامج الأكسس.</p><input type="file" accept=".json,application/json" onchange="App.importFile(this.files[0])">` : `<p style="line-height:1.9">البيانات اتنقلت من الأكسس ${S.meta.import ? 'يوم ' + fmtDT(S.meta.import.at) : ''}. الاستيراد مقفول عشان البيانات ما تتكررش.</p>`}</div></div>`;
 }
 
 // ---------- المستخدمين ----------
@@ -1222,7 +1230,7 @@ function vPjLock() {
   return `<div class="pjlock"><div class="pjlock-card"><div class="pjlock-ic">🔒</div><h2>المشاريع محمية</h2><p>اكتب الرقم السري علشان تفتح المشاريع وقطع الشراكة</p>
    <div class="pjdots" id="pjDots">${'<i></i>'.repeat(4)}</div><input id="pjPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••" onkeydown="if(event.key==='Enter')App.pjUnlock()" oninput="App._pjDots(this.value)">
    <div class="pjkeys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '⌫', 0, '✓'].map(k => `<a onclick="App._pjKey('${k}')" class="${k === '✓' ? 'ok' : ''}">${k}</a>`).join('')}</div>
-   <div id="pjErr" class="err" style="min-height:22px;margin-top:8px"></div><small class="mut">بتتقفل لوحدها بعد 15 دقيقة من غير استخدام</small></div></div>`;
+   <div id="pjErr" class="err" style="min-height:22px;margin-top:8px">${tryBlockedMsg('pj')}</div><small class="mut">بتتقفل لوحدها بعد 15 دقيقة من غير استخدام</small>${forgotPinHtml('pj')}</div></div>`;
 }
 
 // ---- صفحة المشاريع ----
@@ -1534,24 +1542,27 @@ function vAcctProject(code, tab) {
 // ================== المرحلة 11: «حسابي الخاص» — مصروفاتي والفلوس اللي معايا والسلف اللي ليا عند الناس ==================
 // مستند واحد لكل مستخدم في priv/{uid} — محدش يقدر يقراه غير صاحبه، ومالوش أي علاقة بالحسابات
 const ME_CATS = ['أكل وشرب', 'مواصلات وبنزين', 'البيت', 'فواتير وتليفون', 'علاج', 'لبس', 'تحويلات للأهل', 'أخرى'];
-const ME_T = { in: ['💵', 'فلوس دخلت', 'g'], exp: ['🧾', 'مصروف', 'r'], lend: ['🤝', 'سلفة لحد', 'o'], back: ['↩️', 'رجعلي من سلفة', 'b'], open: ['🏁', 'رصيد بداية', 'g'] };
+const ME_T = { in: ['💵', 'فلوس دخلت', 'g'], exp: ['🧾', 'مصروف', 'r'], lend: ['🤝', 'سلفة لحد', 'o'], back: ['↩️', 'رجعلي من سلفة', 'b'], dep: ['📥', 'أمانة سابها حد عندي', 'p'], ret: ['📤', 'رجّعت أمانة', 'v'], open: ['🏁', 'رصيد بداية', 'g'] };
 const ME_IDLE = 10 * 60000;
 const meRows = () => ((S.priv && S.priv.rows) || []).filter(r => !r._void);
 const meCur = () => (S.priv && S.priv.cur) || 'جنيه';
 const meF3 = v => (+v || 0).toLocaleString('en-US', { maximumFractionDigits: 3 });
 const meM = v => pjN(meF3(v)) + ' <span class="mecur">' + esc(meCur()) + '</span>';
 function meCalc() {
-  const R = meRows(); let cash = 0; const ppl = {};
+  const R = meRows(); let cash = 0; const ppl = {}, dpl = {};
   R.forEach(r => { const a = +r.amount || 0;
-    if (r.t === 'in' || r.t === 'back' || r.t === 'open') cash += a; else cash -= a;
+    if (r.t === 'in' || r.t === 'back' || r.t === 'open' || r.t === 'dep') cash += a; else cash -= a;
+    if (r.t === 'dep' || r.t === 'ret') { const p = dpl[r.person] = dpl[r.person] || { name: r.person, lent: 0, back: 0, last: '' }; if (r.t === 'dep') p.lent += a; else p.back += a; if ((r.date || '') > p.last) p.last = r.date || ''; }
     if (r.t === 'lend' || r.t === 'back') { const p = ppl[r.person] = ppl[r.person] || { name: r.person, lent: 0, back: 0, last: '' }; if (r.t === 'lend') p.lent += a; else p.back += a; if ((r.date || '') > p.last) p.last = r.date || ''; } });
   const people = Object.values(ppl).map(p => ({ ...p, rest: p.lent - p.back })).sort((a, b) => b.rest - a.rest || (b.last || '').localeCompare(a.last || ''));
   const m = todayISO().slice(0, 7);
   const monthExp = R.filter(r => r.t === 'exp' && (r.date || '').slice(0, 7) === m).reduce((a, r) => a + (+r.amount || 0), 0);
-  return { R, cash, people, owed: people.reduce((a, p) => a + Math.max(0, p.rest), 0), monthExp };
+  const deps = Object.values(dpl).map(p => ({ ...p, rest: p.lent - p.back })).sort((a, b) => b.rest - a.rest || (b.last || '').localeCompare(a.last || ''));
+  const held = deps.reduce((a, p) => a + Math.max(0, p.rest), 0);
+  return { R, cash, people, owed: people.reduce((a, p) => a + Math.max(0, p.rest), 0), monthExp, deps, held, mine: cash - held };
 }
 const meOpen = () => S.meUntil && Date.now() < S.meUntil;
-function vMe() {
+function vPriv() {
   if (!S.ready.priv) return '<div class="empty">جاري التحميل…</div>';
   if (!S.priv || !S.priv.pin) return vMeSetup();
   if (!meOpen()) return vMeLock();
@@ -1562,19 +1573,22 @@ function vMe() {
     .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.at || 0) - (a.at || 0));
   const months = [...new Set(c.R.map(r => (r.date || '').slice(0, 7)).filter(Boolean))].sort().reverse();
   return `<div class="me">
-  <section class="mehero"><div class="mehero-t"><span class="pjkick">🔐 خاص بيك بس</span><h1>حسابي الخاص</h1><p>مصروفاتك، والفلوس اللي معاك، والسلف اللي ليك عند الناس. ومالوش أي علاقة بحسابات الشركة.</p>
+  <section class="mehero"><div class="mehero-t"><span class="pjkick">🔐 خاص بيك بس</span><h1>حسابي الخاص</h1><p>مصروفاتك، والفلوس اللي معاك، والسلف اللي ليك عند الناس، والأمانات اللي الناس سايباها عندك. ومالوش أي علاقة بحسابات الشركة.</p>
     <div class="mebtns">${Object.entries(ME_T).filter(([k]) => k !== 'open').map(([k, [i, n]]) => `<a class="mebtn ${k}" onclick="App.meNew('${k}')"><i>${i}</i>${n}</a>`).join('')}</div></div>
-   <div class="mestats"><div class="big"><small>الفلوس اللي معايا دلوقتي</small><b class="${c.cash < 0 ? 'r' : ''}">${meM(c.cash)}</b></div>
+   <div class="mestats"><div class="big"><small>الفلوس اللي معايا دلوقتي</small><b class="${c.cash < 0 ? 'r' : ''}">${meM(c.cash)}</b>${c.held ? `<span>منها أمانات لناس ${pjN(meF3(c.held))} — والباقي بتاعك ${pjN(meF3(c.mine))}</span>` : ''}</div>
     <div><small>سلف ليا عند الناس</small><b class="o">${meM(c.owed)}</b><span>${c.people.filter(p => p.rest > 0).length} شخص</span></div>
+    <div><small>أمانات عندي لناس</small><b class="p">${meM(c.held)}</b><span>${c.deps.filter(p => p.rest > 0).length} شخص</span></div>
     <div><small>مصروفات الشهر ده</small><b class="r">${meM(c.monthExp)}</b></div>
     <a class="pjbtn ghost sm melock" onclick="App.meLock()">🔒 قفل</a><a class="pjbtn ghost sm" onclick="App.meSettings()">⚙️ الإعدادات</a></div></section>
   <div class="pjsec"><div class="pjsec-h"><h3>🤝 السلف اللي ليا عند الناس</h3><em>${meM(c.owed)}</em></div>
    ${c.people.length ? `<div class="meppl">${c.people.map(p => `<a class="meper ${p.rest <= 0 ? 'done' : ''}" onclick="App.mePerson('${esc(p.name)}')"><span class="pjavb">${esc(String(p.name).trim().slice(0, 1))}</span><div><b>${esc(p.name)}</b><small>اتسلف ${pjN(meF3(p.lent))} · رجّع ${pjN(meF3(p.back))}</small></div><em>${p.rest > 0 ? meM(p.rest) : '✓ خالص'}</em></a>`).join('')}</div>` : '<div class="pjempty">مفيش سلف متسجلة — دوس «🤝 سلفة لحد»</div>'}</div>
+  <div class="pjsec"><div class="pjsec-h"><h3>📥 أمانات عندي لناس</h3><em>${meM(c.held)}</em></div>
+   ${c.deps.length ? `<div class="meppl">${c.deps.map(p => `<a class="meper dep ${p.rest <= 0 ? 'done' : ''}" onclick="App.mePerson('${esc(p.name)}','dep')"><span class="pjavb">${esc(String(p.name).trim().slice(0, 1))}</span><div><b>${esc(p.name)}</b><small>ساب ${pjN(meF3(p.lent))} · رجّعتله ${pjN(meF3(p.back))}</small></div><em>${p.rest > 0 ? meM(p.rest) : '✓ اترجعت'}</em></a>`).join('')}</div>` : '<div class="pjempty">مفيش أمانات متسجلة — دوس «📥 أمانة سابها حد عندي»</div>'}</div>
   <div class="pjsec"><div class="pjsec-h"><h3>📋 كل الحركات</h3><em>${list.length} حركة</em></div>
    <div class="mefil"><select onchange="App.meF('t',this.value)"><option value="">كل الأنواع</option>${Object.entries(ME_T).map(([k, [i, n]]) => `<option value="${k}" ${f.t === k ? 'selected' : ''}>${i} ${n}</option>`).join('')}</select>
     <select onchange="App.meF('m',this.value)"><option value="">كل الشهور</option>${months.map(m => `<option value="${m}" ${f.m === m ? 'selected' : ''}>${m.slice(5)}/${m.slice(0, 4)}</option>`).join('')}</select>
     <div class="qkpick"><i>🔎</i><input placeholder="دوّر باسم أو بند أو ملاحظة…" value="${esc(f.q)}" oninput="App.meF('q',this.value,1)"></div></div>
-   ${list.length ? `<div class="pjtbl"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>التفاصيل</th><th class="n">المبلغ</th></tr></thead><tbody>${list.map(r => { const [i, n, cl] = ME_T[r.t] || ['', r.t, '']; const plus = ['in', 'back', 'open'].includes(r.t);
+   ${list.length ? `<div class="pjtbl"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>التفاصيل</th><th class="n">المبلغ</th></tr></thead><tbody>${list.map(r => { const [i, n, cl] = ME_T[r.t] || ['', r.t, '']; const plus = ['in', 'back', 'open', 'dep'].includes(r.t);
      return `<tr onclick="App.meEdit('${r.id}')"><td class="nw">${pjD(r.date)}</td><td class="nw"><span class="metag ${cl}">${i} ${n}</span></td><td class="w"><b>${esc(r.person || r.cat || '')}</b>${r.note ? `<small class="mut"> — ${esc(r.note)}</small>` : ''}</td><td class="n ${plus ? 'g' : 'r'}">${plus ? '+' : '−'} ${meM(r.amount)}</td></tr>`; }).join('')}</tbody></table></div>` : '<div class="pjempty">مفيش حركات</div>'}</div></div>`;
 }
 function vMeSetup() {
@@ -1587,12 +1601,49 @@ function vMeSetup() {
 function vMeLock() {
   return `<div class="pjlock"><div class="pjlock-card"><div class="pjlock-ic">🔒</div><h2>حسابي الخاص</h2><p>اكتب الرقم السري</p>
    <input id="mePin" type="password" inputmode="numeric" maxlength="8" placeholder="••••" onkeydown="if(event.key==='Enter')App.meUnlock()" autofocus>
-   <a class="pjbtn gold" onclick="App.meUnlock()">فتح</a></div></div>`;
+   <a class="pjbtn gold" onclick="App.meUnlock()">فتح</a>${forgotPinHtml('me')}</div></div>`;
 }
 async function meSave(fn) {
   const uid = S.auth.uid, now = Date.now();
   await DB.txn(async t => { const x = await t.get('priv', uid); const d = x ? { ...x } : { rows: [] }; delete d.id; d.rows = [...(d.rows || [])]; fn(d); t.set('priv', uid, { ...d, at: now }); });
 }
+
+// ================== التأمين: محاولات غلط + نسيت الرقم السري + نسخة كاملة ==================
+const BK_COLS = ['entries', 'accounts', 'installments', 'instPayments', 'receipts', 'obligations', 'plotsdb', 'office_tx', 'office_emp', 'office_docs', 'office_pay', 'office_ph', 'entries_hist', 'counters', 'meta'];
+const BK_NAMES = { entries: 'القيود', accounts: 'الحسابات', installments: 'الأقساط', instPayments: 'دفعات الأقساط', receipts: 'سندات القبض', obligations: 'الالتزامات', plotsdb: 'قطع الشراكة والمشاريع', office_tx: 'خزنة المكتب', office_emp: 'الموظفين', office_docs: 'مستندات الموظفين', office_pay: 'المرتبات', office_ph: 'دليل التليفون', entries_hist: 'سجل التعديلات', counters: 'العدادات', meta: 'إعدادات' };
+Object.assign(ACT, { pin_lock: 'رقم سري اتكتب غلط 5 مرات', pin_reset: 'رقم سري جديد (نسيت الرقم)', restore: 'استرجاع نسخة كاملة' });
+const TRY_MAX = 5, TRY_WAIT = 5 * 60000;
+function tryState(k) { try { return JSON.parse(LS.getItem('tries_' + k) || 'null') || { n: 0, until: 0 }; } catch (e) { return { n: 0, until: 0 }; } }
+function tryBlockedMsg(k) { const s = tryState(k); if (s.until && Date.now() < s.until) { const m = Math.ceil((s.until - Date.now()) / 60000); return `الرقم السري اتكتب غلط ${TRY_MAX} مرات. استنى ${m} دقيقة وجرّب تاني`; } return ''; }
+function tryFail(k, label) {
+  const s = tryState(k); if (s.until && Date.now() >= s.until) { s.n = 0; s.until = 0; }
+  s.n++; let msg;
+  if (s.n >= TRY_MAX) { s.until = Date.now() + TRY_WAIT; s.n = 0; msg = `اتكتب غلط ${TRY_MAX} مرات، فاتقفل 5 دقايق`; if (label) log('pin_lock', label); }
+  else msg = `الرقم السري غلط، فاضل ${TRY_MAX - s.n} ${TRY_MAX - s.n > 2 ? 'محاولات' : 'محاولة'}`;
+  try { LS.setItem('tries_' + k, JSON.stringify(s)); } catch (e) { } return msg;
+}
+function tryOk(k) { try { LS.removeItem('tries_' + k); } catch (e) { } }
+const meTryKey = () => 'me_' + (S.auth ? S.auth.uid : '');
+
+function bkSheet(wb, name, rows, used) {
+  if (!rows || !rows.length) return;
+  const flat = rows.map(r => { const o = {}; Object.entries(r).forEach(([k, v]) => { if (v == null || k === '_void') return; if (typeof v === 'object') v = JSON.stringify(v); if (typeof v === 'string' && v.length > 500) v = v.slice(0, 40) + '… (صورة أو ملف — موجود كامل في ملف JSON)'; o[k] = v; }); return o; });
+  const keys = Object.keys(flat.reduce((a, o) => Object.assign(a, o), {}));
+  const ws = XLSX.utils.json_to_sheet(flat, { header: keys });
+  ws['!cols'] = keys.map(k => ({ wch: Math.min(60, Math.max(10, k.length + 2, ...flat.slice(0, 300).map(o => String(o[k] == null ? '' : o[k]).length + 2))) }));
+  let n = name.replace(/[\[\]:*?\/\\]/g, ' ').slice(0, 31), i = 2; while (used.has(n)) n = (name.slice(0, 27) + ' ' + i++).slice(0, 31); used.add(n);
+  XLSX.utils.book_append_sheet(wb, ws, n);
+}
+function forgotPinHtml(kind) { return `<a class="pjforgot" onclick="App.forgotPin('${kind}')">نسيت الرقم السري؟</a>`; }
+function autoBackupCard() {
+  const a = S.meta.auto;
+  if (!a || !a.at) return `<div class="card"><h2><span class="dot" style="background:#0ea5e9"></span>النسخة التلقائية اليومية</h2><p style="line-height:1.9">لسه ما اتفعلتش. أول ما تتفعل، هتتعمل نسخة كاملة كل يوم لوحدها وتتحفظ في مستودع خاص على GitHub.</p></div>`;
+  const age = Date.now() - a.at, ok = a.ok !== false && age < 2 * 86400000;
+  return `<div class="card"><h2><span class="dot" style="background:${ok ? '#16a34a' : '#dc2626'}"></span>النسخة التلقائية اليومية</h2>
+   <div class="kv"><span>آخر نسخة</span><b>${fmtDT(a.at)}</b><span>الحالة</span><b style="color:${ok ? '#16a34a' : '#dc2626'}">${ok ? '✅ شغالة' : '⚠️ واقفة — لازم تتراجع'}</b>${a.docs ? `<span>اتحفظ</span><b>${plf(a.docs)} سجل</b>` : ''}</div>
+   <p class="mut sm" style="margin-top:8px">بتتعمل لوحدها كل يوم الفجر، وبتتحفظ في مستودع خاص على GitHub اسمه mawazen-backup. كل يوم بيتحفظ لوحده.</p></div>`;
+}
+
 
 // ================== Actions ==================
 const App = {
@@ -1991,7 +2042,7 @@ const App = {
     try { const now = Date.now(); await DB.batch(PL_TABLES.map(t => ({ op: 'set', c: 'plotsdb', id: t, data: { rows: j.tables[t] || [], at: now, importedAt: now, exportedAt: j.exportedAt || '', by: S.auth.uid } }))); log('pl_import', `${n('tblPlots')} قطعة — ${n('tblPartners')} شريك`); toast('✅ اتنقلت بيانات قطع الشراكة', 'ok'); } catch (e) { toast(authErr(e), 'bad'); }
   },
   // ---- backup / import ----
-  async backupNow() {
+  async backupNowOld() {
     const d = D(); const stamp = fmtDate(Date.now()).replace(/\//g, '-');
     const all = { app: 'mowazen-accounts', version: APP_VERSION, at: Date.now(), entries: S.entries, accounts: S.accounts, installments: S.inst, instPayments: S.pays, receipts: S.recs, obligations: S.obl };
     download(`نسخة موازن الحسابات ${stamp}.json`, JSON.stringify(all), 'application/json');
@@ -2012,6 +2063,7 @@ const App = {
   async importFile(file) {
     if (!file) return; if (S.entries.length) return toast('البرنامج فيه بيانات، الاستيراد مقفول', 'bad');
     let data; try { data = JSON.parse(await file.text()); } catch (e) { return toast('الملف ده مش ملف بيانات صحيح', 'bad'); }
+    if (data.format === 2 && data.collections) return App.restoreFull(data);
     if (!data.entries || !data.accounts) return toast('الملف ده مش ملف بيانات الأكسس', 'bad');
     const dr = r2(data.entries.reduce((s, e) => s + e.lines.reduce((a, l) => a + l.dr, 0), 0)), cr = r2(data.entries.reduce((s, e) => s + e.lines.reduce((a, l) => a + l.cr, 0), 0));
     if (!await confirmD(`هيتنقل: <b>${data.entries.length}</b> قيد، و<b>${data.accounts.length}</b> حساب، و<b>${(data.installments || []).length}</b> قسط.<br>إجمالي المدين <b class="num">${fmt(dr)}</b> والدائن <b class="num">${fmt(cr)}</b>.<br>أكمل؟`, 'انقل البيانات')) return;
@@ -2428,9 +2480,10 @@ const OFQ = {
   _pjKey(k) { const i = $('#pjPin'); if (!i) return; if (k === '⌫') i.value = i.value.slice(0, -1); else if (k === '✓') return App.pjUnlock(); else if (i.value.length < 8) i.value += k; OFQ._pjDots(i.value); if (i.value.length >= 4 && pjLockDoc() && i.value.length === (pjLockDoc().len || 4)) App.pjUnlock(); },
   async pjUnlock() {
     const i = $('#pjPin'), d = pjLockDoc(); if (!i || !d) return;
+    const bl = tryBlockedMsg('pj'); if (bl) { $('#pjErr').textContent = bl; i.value = ''; OFQ._pjDots(''); return; }
     const h = await pjHash(i.value, d.salt);
-    if (h === d.hash) { try { sessionStorage.setItem('pjUnlock', Date.now()); } catch (e) { } render(); }
-    else { $('#pjErr').textContent = 'الرقم السري غلط'; i.value = ''; OFQ._pjDots(''); const c = $('.pjlock-card'); if (c) { c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); } }
+    if (h === d.hash) { tryOk('pj'); try { sessionStorage.setItem('pjUnlock', Date.now()); } catch (e) { } render(); }
+    else { $('#pjErr').textContent = tryFail('pj', 'المشاريع'); i.value = ''; OFQ._pjDots(''); const c = $('.pjlock-card'); if (c) { c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); } }
   },
   pjLockNow() { try { sessionStorage.removeItem('pjUnlock'); } catch (e) { } render(); },
   pjLockSettings() {
@@ -2491,6 +2544,65 @@ const OFR = {
   }
 };
 Object.assign(App, OFR);
+const OFS = {
+  forgotPin(kind) {
+    if (kind === 'pj' && !isAdmin()) return toast('ده للمدير بس', 'bad');
+    modal(`<div class="ofm"><div class="ofmh"><i>🔑</i><div><b>نسيت الرقم السري؟</b><small>اكتب باسوورد دخولك للبرنامج، وبعدين اعمل رقم سري جديد</small></div></div>
+     <label class="f"><span>باسوورد الدخول بتاعك (اللي بتدخل بيه البرنامج)</span><div class="pwbox"><input id="fpPw" type="password" autocomplete="current-password"><a class="eye" onclick="App.togglePw('fpPw',this)">👁</a></div></label>
+     <div class="ofgrid"><label class="f"><span>الرقم السري الجديد (4 لـ 8 أرقام)</span><input id="fpN1" type="password" inputmode="numeric" maxlength="8"></label><label class="f"><span>اكتبه تاني</span><input id="fpN2" type="password" inputmode="numeric" maxlength="8"></label></div>
+     <p class="mut sm">${kind === 'me' ? 'كل حركاتك وأرصدتك هتفضل زي ما هي، والرقم السري بس هو اللي هيتغير.' : 'المشاريع وبياناتها هتفضل زي ما هي، والرقم السري بس هو اللي هيتغير.'}</p>
+     <div class="row ofmf"><span class="grow"></span><a class="btn w" onclick="closeModal()">رجوع</a><a class="btn p" id="fpGo" onclick="App.fpSave('${kind}')">💾 حفظ الرقم الجديد</a></div></div>`);
+    setTimeout(() => { const i = $('#fpPw'); if (i) i.focus(); }, 50);
+  },
+  async fpSave(kind) {
+    const pw = $('#fpPw').value, a = ($('#fpN1').value || '').trim(), b = ($('#fpN2').value || '').trim();
+    if (!pw) return toast('اكتب باسوورد الدخول بتاعك', 'bad');
+    if (!/^\d{4,8}$/.test(a)) return toast('الرقم السري لازم يكون من 4 لـ 8 أرقام', 'bad'); if (a !== b) return toast('الرقمين مش زي بعض', 'bad');
+    if (kind === 'pj' && !isAdmin()) return toast('ده للمدير بس', 'bad');
+    const btn = $('#fpGo'); if (btn) btn.style.pointerEvents = 'none';
+    try { await DB.reauth(pw); }
+    catch (e) { if (btn) btn.style.pointerEvents = ''; const c = (e && e.code) || ''; return toast(/invalid-credential|wrong-password|invalid-login|user-mismatch/.test(c) ? 'باسوورد الدخول غلط' : /too-many/.test(c) ? 'محاولات كتير غلط، استنى شوية وجرّب تاني' : authErr(e), 'bad'); }
+    const salt = Math.random().toString(36).slice(2) + Date.now().toString(36), h = await pjHash(a, salt);
+    try {
+      if (kind === 'pj') { await DB.set('plotsdb', 'zLock', { hash: h, salt, len: a.length, at: Date.now(), by: S.auth.uid }); tryOk('pj'); try { sessionStorage.setItem('pjUnlock', Date.now()); } catch (e) { } log('pin_reset', 'المشاريع'); }
+      else { await meSave(d => { d.pin = { h, salt }; }); tryOk(meTryKey()); S.meUntil = Date.now() + ME_IDLE; }
+      closeModal(); toast('✅ اتعمل رقم سري جديد', 'ok'); render();
+    } catch (e) { if (btn) btn.style.pointerEvents = ''; toast(authErr(e), 'bad'); }
+  },
+  async backupNow() {
+    if (!isAdmin()) return toast('النسخة الكاملة للمدير بس', 'bad');
+    const t = toast('⏳ جاري تجهيز نسخة كاملة من كل البرنامج…', '', 0); const cols = {}; let n = 0; const miss = [];
+    try { for (const c of BK_COLS) { try { cols[c] = await DB.getAll(c); n += cols[c].length; } catch (e) { miss.push(BK_NAMES[c] || c); } } } finally { t.remove(); }
+    const stamp = fmtDate(Date.now()).replace(/\//g, '-');
+    download(`نسخة كاملة موازن الحسابات ${stamp}.json`, JSON.stringify({ app: 'mowazen-accounts', format: 2, version: APP_VERSION, at: Date.now(), by: S.me && S.me.username, collections: cols }), 'application/json');
+    if (window.XLSX) {
+      const wb = XLSX.utils.book_new(), used = new Set();
+      const acts = (cols.entries || S.entries).filter(e => e.status !== 'void' && !e._void);
+      const rows = []; [...acts].sort((a, b) => (a.date || '').localeCompare(b.date || '') || a.qn - b.qn).forEach(e => (e.lines || []).forEach(l => rows.push({ 'رقم القيد': e.qn, 'التاريخ': fmtDate(l.date || e.date), 'الحساب الرئيسي': l.main, 'الحساب الفرعي': l.sub, 'البيان': l.memo || e.memo || '', 'مدين': +l.dr || 0, 'دائن': +l.cr || 0, 'طريقة الدفع': l.pay || e.pay || '' })));
+      bkSheet(wb, 'القيود', rows, used);
+      bkSheet(wb, 'الحسابات', (cols.accounts || S.accounts).map(a => ({ 'الكود': a.code, 'الحساب الرئيسي': a.main || '', 'الحساب الفرعي': a.sub || '', 'التصنيف': a.cls || '', 'المنطقة': a.area || '' })), used);
+      ['installments', 'instPayments', 'receipts', 'obligations'].forEach(c => bkSheet(wb, BK_NAMES[c], (cols[c] || []).filter(x => !x._void), used));
+      (cols.plotsdb || []).forEach(d => { if (Array.isArray(d.rows)) bkSheet(wb, 'قطع ' + d.id, d.rows.filter(r => !r._void), used); });
+      ['office_tx', 'office_emp', 'office_pay', 'office_ph'].forEach(c => bkSheet(wb, BK_NAMES[c], (cols[c] || []).filter(x => !x._void), used));
+      bkSheet(wb, 'سجل التعديلات', (cols.entries_hist || []).map(h => ({ 'رقم القيد': h.qn, 'الوقت': fmtDT(h.at), 'مين': h.name || '', 'السبب': h.why || '' })), used);
+      wb.Workbook = { Views: [{ RTL: true }] }; XLSX.writeFile(wb, `نسخة كاملة موازن الحسابات ${stamp}.xlsx`);
+    }
+    try { await DB.set('meta', 'backup', { at: Date.now(), by: S.auth.uid, entries: (cols.entries || []).length, docs: n }); log('backup', `نسخة كاملة: ${n} سجل`); } catch (e) { }
+    toast(`✅ نزلت نسخة كاملة (${plf(n)} سجل) في ملفين: JSON وExcel. حطهم على Google Drive أو فلاشة.${miss.length ? '<br>⚠️ ما اتنزلش: ' + miss.join('، ') : ''}`, miss.length ? 'bad' : 'ok', 9000);
+  },
+  async restoreFull(data) {
+    if (!isAdmin()) return toast('للمدير بس', 'bad');
+    if (S.entries.length) return toast('البرنامج فيه بيانات، والاسترجاع بيشتغل على برنامج فاضي بس', 'bad');
+    const cols = data.collections || {}; const list = Object.entries(cols).filter(([c, a]) => Array.isArray(a) && a.length);
+    if (!await confirmD(`هيترجع البرنامج من نسخة يوم <b>${fmtDT(data.at)}</b>:<br>${list.map(([c, a]) => `${BK_NAMES[c] || c}: <b>${plf(a.length)}</b>`).join('<br>')}`, 'رجّع النسخة')) return;
+    const ops = []; list.forEach(([c, a]) => a.forEach(x => { const { id, ...d } = x; if (id) ops.push({ op: 'set', c, id, data: d }); }));
+    const t = toast('⏳ جاري الاسترجاع…', '', 0);
+    try { await DB.batch(ops); t.remove(); log('restore', `${ops.length} سجل من نسخة ${fmtDT(data.at)}`); toast(`✅ اترجع ${plf(ops.length)} سجل. راجع ميزان المراجعة.`, 'ok', 9000); location.hash = 'trial'; }
+    catch (e) { t.remove(); toast(authErr(e), 'bad'); }
+  }
+};
+Object.assign(App, OFS);
+
 const OFM = {
   async meSetPin() {
     const a = ($('#mePin1').value || '').trim(), b = ($('#mePin2').value || '').trim();
@@ -2500,7 +2612,8 @@ const OFM = {
   },
   async meUnlock() {
     const v = ($('#mePin').value || '').trim(), p = S.priv && S.priv.pin; if (!p) return;
-    if (await pjHash(v, p.salt) === p.h) { S.meUntil = Date.now() + ME_IDLE; render(); } else { toast('الرقم السري غلط', 'bad'); const i = $('#mePin'); if (i) { i.value = ''; i.focus(); } }
+    const bl = tryBlockedMsg(meTryKey()); if (bl) { $('#mePin').value = ''; return toast(bl, 'bad'); }
+    if (await pjHash(v, p.salt) === p.h) { tryOk(meTryKey()); S.meUntil = Date.now() + ME_IDLE; render(); } else { toast(tryFail(meTryKey()), 'bad'); const i = $('#mePin'); if (i) { i.value = ''; i.focus(); } }
   },
   meLock() { S.meUntil = 0; render(); },
   meF(k, v, quiet) { S.meF = S.meF || {}; S.meF[k] = v; if (quiet) { clearTimeout(window._meT); window._meT = setTimeout(() => { const f = document.activeElement && document.activeElement.selectionStart; render(); const i = document.querySelector('.mefil input'); if (i) { i.focus(); try { i.setSelectionRange(f, f); } catch (e) { } } }, 350); } else render(); },
@@ -2512,18 +2625,20 @@ const OFM = {
     d.date = $('#meDt').value; d.note = ($('#meN').value || '').trim();
     if ($('#meP')) d.person = ($('#meP').value || '').trim(); if ($('#meC')) d.cat = $('#meC').value;
     if (!(a > 0)) return toast('اكتب المبلغ', 'bad'); if (!d.date) return toast('اختار التاريخ', 'bad');
-    if ((d.t === 'lend' || d.t === 'back') && !d.person) return toast('اكتب اسم الشخص', 'bad');
+    const isPer = ['lend', 'back', 'dep', 'ret'].includes(d.t);
+    if (isPer && !d.person) return toast('اكتب اسم الشخص', 'bad');
     if (d.t === 'exp' && !d.cat) return toast('اختار البند', 'bad');
-    const row = { id: d.id || ('m' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)), t: d.t, amount: a, date: d.date, person: (d.t === 'lend' || d.t === 'back') ? d.person : '', cat: d.t === 'exp' ? d.cat : '', note: d.note, at: d.at || Date.now() };
+    const row = { id: d.id || ('m' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)), t: d.t, amount: a, date: d.date, person: isPer ? d.person : '', cat: d.t === 'exp' ? d.cat : '', note: d.note, at: d.at || Date.now() };
     try { await meSave(x => { const i = x.rows.findIndex(z => z.id === row.id); if (i >= 0) x.rows[i] = { ...x.rows[i], ...row, edAt: Date.now() }; else x.rows.push(row); }); closeModal(); toast('اتحفظ ✓'); } catch (e) { toast(authErr(e), 'bad'); }
   },
   async meDel(id) { if (!confirm('تمسح الحركة دي؟')) return; try { await meSave(x => { const r = x.rows.find(z => z.id === id); if (r) r._void = Date.now(); }); closeModal(); toast('اتمسحت'); } catch (e) { toast(authErr(e), 'bad'); } },
-  mePerson(name) {
-    const R = meRows().filter(r => r.person === name && (r.t === 'lend' || r.t === 'back')).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-    let bal = 0; const rows = R.map(r => { bal += r.t === 'lend' ? +r.amount : -r.amount; return `<tr onclick="App.meEdit('${r.id}')"><td class="nw">${pjD(r.date)}</td><td>${r.t === 'lend' ? '🤝 اتسلف' : '↩️ رجّع'}${r.note ? ` <small class="mut">— ${esc(r.note)}</small>` : ''}</td><td class="n ${r.t === 'lend' ? 'r' : 'g'}">${pjN(meF3(r.amount))}</td><td class="n"><b>${pjN(meF3(bal))}</b></td></tr>`; }).join('');
-    modal(`<div class="ofm"><div class="ofmh"><i>🤝</i><div><b>${esc(name)}</b><small>كشف السلف — الباقي عنده ${meM(bal)}</small></div></div>
-     <div class="pjtbl"><table><thead><tr><th>التاريخ</th><th>الحركة</th><th class="n">المبلغ</th><th class="n">الباقي عنده</th></tr></thead><tbody>${rows}</tbody></table></div>
-     <div class="row ofmf"><a class="btn w" onclick="closeModal()">رجوع</a><span class="grow"></span><a class="btn" onclick="App.meNew('lend',{person:'${esc(name)}'})">🤝 سلفة تانية</a><a class="btn p" onclick="App.meNew('back',{person:'${esc(name)}'})">↩️ رجعلي</a></div></div>`);
+  mePerson(name, kind) {
+    const dep = kind === 'dep', A = dep ? 'dep' : 'lend', Bk = dep ? 'ret' : 'back';
+    const R = meRows().filter(r => r.person === name && (r.t === A || r.t === Bk)).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+    let bal = 0; const rows = R.map(r => { bal += r.t === A ? +r.amount : -r.amount; return `<tr onclick="App.meEdit('${r.id}')"><td class="nw">${pjD(r.date)}</td><td>${r.t === A ? (dep ? '📥 ساب عندي' : '🤝 اتسلف') : (dep ? '📤 رجّعتله' : '↩️ رجّع')}${r.note ? ` <small class="mut">— ${esc(r.note)}</small>` : ''}</td><td class="n ${(r.t === A) !== dep ? 'r' : 'g'}">${pjN(meF3(r.amount))}</td><td class="n"><b>${pjN(meF3(bal))}</b></td></tr>`; }).join('');
+    modal(`<div class="ofm"><div class="ofmh"><i>${dep ? '📥' : '🤝'}</i><div><b>${esc(name)}</b><small>${dep ? 'كشف الأمانات — الباقي عندي ليه' : 'كشف السلف — الباقي عنده'} ${meM(bal)}</small></div></div>
+     <div class="pjtbl"><table><thead><tr><th>التاريخ</th><th>الحركة</th><th class="n">المبلغ</th><th class="n">${dep ? 'الباقي عندي ليه' : 'الباقي عنده'}</th></tr></thead><tbody>${rows}</tbody></table></div>
+     <div class="row ofmf"><a class="btn w" onclick="closeModal()">رجوع</a><span class="grow"></span>${dep ? `<a class="btn" onclick="App.meNew('dep',{person:'${esc(name)}'})">📥 أمانة تانية</a><a class="btn p" onclick="App.meNew('ret',{person:'${esc(name)}'})">📤 رجّعتله</a>` : `<a class="btn" onclick="App.meNew('lend',{person:'${esc(name)}'})">🤝 سلفة تانية</a><a class="btn p" onclick="App.meNew('back',{person:'${esc(name)}'})">↩️ رجعلي</a>`}</div></div>`);
   },
   meSettings() {
     modal(`<div class="ofm"><div class="ofmh"><i>⚙️</i><div><b>إعدادات حسابي الخاص</b><small>الرقم السري والعملة ورصيد البداية</small></div></div>
@@ -2541,12 +2656,12 @@ const OFM = {
 };
 function meForm() {
   const d = S.meD, people = [...new Set(meRows().map(r => r.person).filter(Boolean))];
-  const isP = d.t === 'lend' || d.t === 'back';
+  const isP = ['lend', 'back', 'dep', 'ret'].includes(d.t);
   modal(`<div class="ofm me-f"><div class="ofmh"><i>${ME_T[d.t][0]}</i><div><b>${d.id ? 'تعديل حركة' : ME_T[d.t][1]}</b><small>حسابي الخاص — مالوش علاقة بحسابات الشركة</small></div></div>
    <div class="metypes">${Object.entries(ME_T).map(([k, [i, n]]) => `<a class="${d.t === k ? 'on ' + k : ''}" onclick="App.meD_keep();App.meT('${k}')">${i} ${n}</a>`).join('')}</div>
    <div class="qkf"><span class="qkl">المبلغ</span><div class="qkamt"><input id="meA" inputmode="decimal" placeholder="0" value="${esc(fmtAmt(d.amount))}" oninput="this.value=fmtAmt(parseAmt(this.value))||(this.value.endsWith('.')?this.value:'')"><em>${esc(meCur())}</em></div></div>
    <div class="ofgrid"><label class="f"><span>التاريخ</span><input id="meDt" type="date" value="${esc(d.date)}"></label>
-   ${isP ? `<label class="f"><span>${d.t === 'lend' ? 'اتسلف مين؟' : 'رجّع مين؟'}</span><input id="meP" list="meDL" value="${esc(d.person)}" placeholder="اسم الشخص"><datalist id="meDL">${people.map(p => `<option value="${esc(p)}">`).join('')}</datalist></label>` : ''}
+   ${isP ? `<label class="f"><span>${{ lend: 'اتسلف مين؟', back: 'رجّع مين؟', dep: 'مين ساب الأمانة؟', ret: 'رجّعت الأمانة لمين؟' }[d.t]}</span><input id="meP" list="meDL" value="${esc(d.person)}" placeholder="اسم الشخص"><datalist id="meDL">${people.map(p => `<option value="${esc(p)}">`).join('')}</datalist></label>` : ''}
    ${d.t === 'exp' ? `<label class="f"><span>البند</span><select id="meC"><option value="">اختار…</option>${ME_CATS.map(c => `<option ${c === d.cat ? 'selected' : ''}>${c}</option>`).join('')}</select></label>` : ''}</div>
    <label class="f"><span>ملاحظة <small class="mut">(اختياري)</small></span><input id="meN" value="${esc(d.note)}"></label>
    <div class="row ofmf">${d.id ? `<a class="btn w" style="color:#c0392b" onclick="App.meDel('${d.id}')">🗑 مسح</a>` : ''}<span class="grow"></span><a class="btn w" onclick="closeModal()">رجوع</a><a class="btn p" onclick="App.meSaveRow()">💾 حفظ</a></div></div>`);
@@ -2554,7 +2669,7 @@ function meForm() {
 }
 OFM.meD_keep = function () { const d = S.meD; if (!d) return; const a = $('#meA'); if (a) d.amount = parseAmt(a.value); const dt = $('#meDt'); if (dt) d.date = dt.value; const n = $('#meN'); if (n) d.note = n.value; const p = $('#meP'); if (p) d.person = p.value; const c = $('#meC'); if (c) d.cat = c.value; };
 Object.assign(App, OFM);
-setInterval(() => { if (S.meUntil && Date.now() > S.meUntil && S.view === 'me') { S.meUntil = 0; render(); } }, 30000);
+setInterval(() => { if (S.meUntil && Date.now() > S.meUntil && S.view === 'priv') { S.meUntil = 0; render(); } }, 30000);
 
 { const _plE = App.plEdit; App.plEdit = function (table, id, pre) { if (id && /^a\d/.test(String(id)) && (table === 'tblSales' || table === 'tblExpenses')) { const c = PLC(), r = (table === 'tblSales' ? c.sales : c.exps).find(x => (x.SaleID || x.ExpID) === id); if (r && r._eid) { location.hash = 'entry/' + r._eid; return; } } return _plE.apply(this, arguments); }; }
 
