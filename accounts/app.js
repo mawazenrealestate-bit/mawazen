@@ -1,6 +1,6 @@
 // ================== MAWAZEN — برنامج الحسابات (نسخة الويب من برنامج الأكسس) ==================
 'use strict';
-const APP_VERSION = '2026.12.16-1';
+const APP_VERSION = '2026.12.17-1';
 const ADMIN_USERNAME = 'khaled';
 const EMAIL_DOMAIN = 'mowazen-accounts.app';
 const CO_NAME = 'شركة موازن للتطوير والاستثمار والتسويق العقاري والمقاولات';
@@ -106,7 +106,7 @@ function makeLocalDB() {
     listen: (c, cb, err, o) => { const f = () => { let a = Object.entries(co(c)).map(([id, v]) => clean({ id, ...v })); if (o && o.orderBy) a = a.sort((x, y) => (y[o.orderBy] || 0) - (x[o.orderBy] || 0)).slice(0, o.limit || 500); cb(a); }; (L[c] = L[c] || []).push(f); setTimeout(f, 0); return () => { L[c] = L[c].filter(x => x !== f); }; },
     listenDoc: (c, id, cb) => { const k = c + '/' + id; const f = () => { const v = co(c)[id]; cb(v ? clean({ id, ...v }) : null); }; (D[k] = D[k] || []).push(f); setTimeout(f, 0); return () => { D[k] = D[k].filter(x => x !== f); }; },
     batch: async ops => { ops.forEach(o => { co(o.c)[o.id] = o.op === 'set' && !o.merge ? clean(o.data) : { ...(co(o.c)[o.id] || {}), ...clean(o.data) }; }); save(); [...new Set(ops.map(o => o.c))].forEach(emit); },
-    txn: async fn => { const r = await fn({ get: async (c, id) => { const v = co(c)[id]; return v ? clean({ id, ...v }) : null; }, set: (c, id, data) => { co(c)[id] = clean(data); }, update: (c, id, data) => { co(c)[id] = { ...co(c)[id], ...clean(data) }; } }); save(); ['entries', 'receipts', 'instPayments', 'installments', 'counters', 'plotsdb'].forEach(emit); return r; },
+    txn: async fn => { const r = await fn({ get: async (c, id) => { const v = co(c)[id]; return v ? clean({ id, ...v }) : null; }, set: (c, id, data) => { co(c)[id] = clean(data); }, update: (c, id, data) => { co(c)[id] = { ...co(c)[id], ...clean(data) }; } }); save(); ['entries', 'receipts', 'instPayments', 'installments', 'counters', 'plotsdb', 'priv'].forEach(emit); return r; },
     createEntry: async (data, fb) => { const cr = co('counters'); const n = (cr.entries && cr.entries.next) || fb; cr.entries = { next: n + 1 }; const id = rid(); co('entries')[id] = clean({ ...data, qn: n }); save(); emit('entries'); return { id, qn: n }; }
   };
   // تجهيز نسخة المعاينة ببيانات الأكسس (للتجربة على الجهاز فقط)
@@ -222,6 +222,7 @@ function subscribe() {
   S.subs.inst = DB.listen('installments', a => { S.inst = a; S.ready.inst = true; refresh(); setTimeout(instAlert, 600); }, err);
   S.subs.pays = DB.listen('instPayments', a => { S.pays = a; refresh(); }, err);
   S.subs.recs = DB.listen('receipts', a => { S.recs = a; refresh(); }, err);
+  S.subs.priv = DB.listenDoc('priv', S.auth.uid, d => { S.priv = d; S.ready.priv = true; refresh(); }, err);
   S.subs.obl = DB.listen('obligations', a => { S.obl = a; S.ready.obl = true; refresh(); }, err);
   if (isAdmin()) { // حساب المكتب — للمدير بس
     const got = new Set(); const ok = k => { got.add(k); if (got.size >= 5 && !S.ready.of) { S.ready.of = true; } refresh(); };
@@ -274,7 +275,7 @@ function renderAuth() {
 // ================== Routing / layout (نفس ترتيب وأسماء برنامج الأكسس) ==================
 function route() { const h = (location.hash || '#home').slice(1).split('/'); S.view = h[0] || 'home'; S.arg = h.slice(1).join('/') || null; if (S.view === 'entry') S.draft = null; if (S.view === 'accounts') S.accCur = S.arg || null; render(); window.scrollTo(0, 0); }
 let rT = null; function refresh() { clearTimeout(rT); rT = setTimeout(() => { if (S.view === 'entry' && S.draft && S.draft.dirty) return renderTotalsOnly(); if (S.view === 'accounts' && S.accDirty) return; render(); }, 60); }
-const TITLES = { home: 'الشاشة الرئيسية', entry: 'تسجيل قيد', journal: 'اليومية', search: 'بحث', accounts: 'الحسابات', statement: 'كشف حساب', detail: 'كشف حساب تفصيلى', trial: 'ميزان مراجعة', backup: 'نسخة احتياطية', users: 'المستخدمين', log: 'سجل العمليات', me: 'حسابي', inst: 'الأقساط وكشف حساب العملاء', receipt: 'سند قبض', reports: 'التقارير', rpt: 'تقرير', oblig: 'الالتزامات اللي علينا', classify: 'تصنيف الحسابات الفرعية', plots: 'قطع الشراكة', plot: 'قطعة', plotp: 'كشف حساب شريك — قطع الشراكة', projects: 'المشاريع', project: 'المشروع', quick: 'تسجيل حركة', office: 'خزنة المكتب', ofemp: 'الموظفين', ofpay: 'المرتبات', ofph: 'دليل التليفون', ofrpt: 'كشف خزنة المكتب', ofsearch: 'بحث — حساب المكتب' };
+const TITLES = { home: 'الشاشة الرئيسية', entry: 'تسجيل قيد', journal: 'اليومية', search: 'بحث', accounts: 'الحسابات', statement: 'كشف حساب', detail: 'كشف حساب تفصيلى', trial: 'ميزان مراجعة', backup: 'نسخة احتياطية', users: 'المستخدمين', log: 'سجل العمليات', me: 'حسابي', inst: 'الأقساط وكشف حساب العملاء', receipt: 'سند قبض', reports: 'التقارير', rpt: 'تقرير', oblig: 'الالتزامات اللي علينا', classify: 'تصنيف الحسابات الفرعية', plots: 'قطع الشراكة', plot: 'قطعة', plotp: 'كشف حساب شريك — قطع الشراكة', projects: 'المشاريع', project: 'المشروع', quick: 'تسجيل حركة', me: 'حسابي الخاص', office: 'خزنة المكتب', ofemp: 'الموظفين', ofpay: 'المرتبات', ofph: 'دليل التليفون', ofrpt: 'كشف خزنة المكتب', ofsearch: 'بحث — حساب المكتب' };
 function closeDrawer() { }
 function openDrawer() { location.hash = 'home'; }
 function shell(body) {
@@ -292,7 +293,7 @@ function render() {
   if (!S.auth) return renderAuth();
   if (!S.me) return;
   if (S.me.role === 'pending' || !S.me.active) { $('#app').innerHTML = `<div class="auth"><div class="orb a"></div><div class="orb b"></div><div class="card" style="text-align:center"><img src="${LOGO}" style="width:90px"><h2>أهلاً ${esc(S.me.name)}</h2><p style="line-height:1.9">حسابك اتعمل باسم المستخدم <b class="ltr">${esc(S.me.username)}</b>.<br>${S.me.active ? 'مستني المدير يوافق ويحدد صلاحيتك. أول ما يوافق هتلاقي البرنامج اتفتح لوحده.' : 'الحساب ده موقوف. كلّم مدير البرنامج.'}</p><button class="btn w" onclick="App.logout()">خروج</button></div></div>`; return; }
-  const V = { home: vHome, entry: vEntry, journal: vJournal, search: vSearch, accounts: vAccounts, statement: () => vStatement(false), detail: () => vStatement(true), trial: vTrial, backup: vBackup, users: vUsers, log: vLog, me: vMe, inst: vInst, receipt: vReceipt, reports: vReports, rpt: vRpt, oblig: vOblig, classify: vClassify, plots: vPlots, plot: vPlot, plotp: vPlotPartner, projects: vProjects, project: vProject, quick: vQuick, office: vOffice, ofemp: vOfEmp, ofpay: vOfPay, ofph: vOfPh, ofrpt: vOfRpt, ofsearch: vOfSearch }[S.view] || vHome;
+  const V = { home: vHome, entry: vEntry, journal: vJournal, search: vSearch, accounts: vAccounts, statement: () => vStatement(false), detail: () => vStatement(true), trial: vTrial, backup: vBackup, users: vUsers, log: vLog, me: vMe, inst: vInst, receipt: vReceipt, reports: vReports, rpt: vRpt, oblig: vOblig, classify: vClassify, plots: vPlots, plot: vPlot, plotp: vPlotPartner, projects: vProjects, project: vProject, quick: vQuick, me: vMe, office: vOffice, ofemp: vOfEmp, ofpay: vOfPay, ofph: vOfPh, ofrpt: vOfRpt, ofsearch: vOfSearch }[S.view] || vHome;
   if ((['backup', 'users', 'log', 'office', 'ofemp', 'ofpay', 'ofph', 'ofrpt', 'ofsearch'].includes(S.view) && !isAdmin())) { location.hash = 'home'; return; }
   const loading = (!(S.ready.entries && S.ready.accounts) && !['me', 'users', 'log', 'office', 'ofemp', 'ofpay', 'ofph', 'ofrpt', 'ofsearch'].includes(S.view)) || (['inst', 'receipt', 'rpt', 'oblig', 'reports'].includes(S.view) && !(S.ready.inst && S.ready.obl));
   $('#app').innerHTML = shell(loading ? '<div class="empty"><div class="big">⏳</div>جاري تحميل البيانات…</div>' : V());
@@ -307,7 +308,7 @@ function vHome() {
   const dueN = dueList().length; setTimeout(instAlert, 300);
   const side = [
     { n: `الأقساط${dueN ? ` <span class="badge">${dueN}</span>` : ''}`, k: 'inst' }, { n: 'سند قبض', k: 'receipt' },
-    { n: 'نسخة احتياطية', k: 'backup', admin: true }, { n: 'التقارير', k: 'reports' }, { n: '🏗️ المشاريع', k: 'projects', admin: true }, { n: '💰 خزنة المكتب والموظفين', k: 'office', admin: true }
+    { n: 'نسخة احتياطية', k: 'backup', admin: true }, { n: 'التقارير', k: 'reports' }, { n: '🏗️ المشاريع', k: 'projects', admin: true }, { n: '🔐 حسابي الخاص', k: 'me' }, { n: '💰 خزنة المكتب والموظفين', k: 'office', admin: true }
   ].filter(b => !b.admin || isAdmin());
   const bottom = [{ n: 'اليومية', k: 'journal', i: '📒' }, { n: 'الحسابات', k: 'accounts', i: '🗂️' }, { n: 'كشف حساب', k: 'statement', i: '📄' }, { n: 'بحث', k: 'search', i: '🔎' }, canAdd() ? { n: 'التسجيل اليومي', k: 'quick', i: '✍️', main: true } : null].filter(Boolean);
   return `<div class="splash">
@@ -1209,7 +1210,7 @@ const PJ_TABS = [['over', 'نظرة عامة'], ['partners', 'الشركاء'], 
 const PJ_STATUS_CLS = s => s === 'اتباعت بالكامل' ? 'done' : s === 'بتتباع' ? 'sell' : 'act';
 const pjN = v => `<span class="ltrn">${v}</span>`;
 const pjM = v => pjN(plf(v));
-const pjShort = v => { v = +v || 0; const a = Math.abs(v); return a >= 1e6 ? pjN((v / 1e6).toLocaleString('en-US', { maximumFractionDigits: 2 })) + ' مليون' : a >= 1e3 ? pjN(Math.round(v / 1e3).toLocaleString('en-US')) + ' ألف' : pjN(plf(v)); };
+const pjShort = v => pjN(plf(Math.round(+v || 0)));
 const pjProfitLbl = (p, t) => !(t.SalesTotal || t.RentTotal) ? 'الربح المتوقع' : p.PlotStatus === 'اتباعت بالكامل' ? 'الربح' : 'الربح لحد دلوقتي';
 const pjIni = n => esc(String(n || '?').trim().replace(/^(ال|م\/|د\/)/, '').slice(0, 1));
 // ---- القفل: رقم سري للمشاريع ----
@@ -1528,6 +1529,69 @@ function vAcctProject(code, tab) {
   </div></section>
   <nav class="pjtabs">${tabs.map(([k, n]) => `<a class="${tab === k ? 'on' : ''}" href="#project/a${esc(code)}/${k}">${n}</a>`).join('')}</nav>
   <div class="pjbody">${acBanner(a.main)}${body}</div></div>`;
+}
+
+// ================== المرحلة 11: «حسابي الخاص» — مصروفاتي والفلوس اللي معايا والسلف اللي ليا عند الناس ==================
+// مستند واحد لكل مستخدم في priv/{uid} — محدش يقدر يقراه غير صاحبه، ومالوش أي علاقة بالحسابات
+const ME_CATS = ['أكل وشرب', 'مواصلات وبنزين', 'البيت', 'فواتير وتليفون', 'علاج', 'لبس', 'تحويلات للأهل', 'أخرى'];
+const ME_T = { in: ['💵', 'فلوس دخلت', 'g'], exp: ['🧾', 'مصروف', 'r'], lend: ['🤝', 'سلفة لحد', 'o'], back: ['↩️', 'رجعلي من سلفة', 'b'], open: ['🏁', 'رصيد بداية', 'g'] };
+const ME_IDLE = 10 * 60000;
+const meRows = () => ((S.priv && S.priv.rows) || []).filter(r => !r._void);
+const meCur = () => (S.priv && S.priv.cur) || 'جنيه';
+const meF3 = v => (+v || 0).toLocaleString('en-US', { maximumFractionDigits: 3 });
+const meM = v => pjN(meF3(v)) + ' <span class="mecur">' + esc(meCur()) + '</span>';
+function meCalc() {
+  const R = meRows(); let cash = 0; const ppl = {};
+  R.forEach(r => { const a = +r.amount || 0;
+    if (r.t === 'in' || r.t === 'back' || r.t === 'open') cash += a; else cash -= a;
+    if (r.t === 'lend' || r.t === 'back') { const p = ppl[r.person] = ppl[r.person] || { name: r.person, lent: 0, back: 0, last: '' }; if (r.t === 'lend') p.lent += a; else p.back += a; if ((r.date || '') > p.last) p.last = r.date || ''; } });
+  const people = Object.values(ppl).map(p => ({ ...p, rest: p.lent - p.back })).sort((a, b) => b.rest - a.rest || (b.last || '').localeCompare(a.last || ''));
+  const m = todayISO().slice(0, 7);
+  const monthExp = R.filter(r => r.t === 'exp' && (r.date || '').slice(0, 7) === m).reduce((a, r) => a + (+r.amount || 0), 0);
+  return { R, cash, people, owed: people.reduce((a, p) => a + Math.max(0, p.rest), 0), monthExp };
+}
+const meOpen = () => S.meUntil && Date.now() < S.meUntil;
+function vMe() {
+  if (!S.ready.priv) return '<div class="empty">جاري التحميل…</div>';
+  if (!S.priv || !S.priv.pin) return vMeSetup();
+  if (!meOpen()) return vMeLock();
+  S.meUntil = Date.now() + ME_IDLE;
+  const c = meCalc(), f = S.meF = S.meF || { t: '', q: '', m: '' };
+  const q = norm(f.q || '');
+  const list = [...c.R].filter(r => (!f.t || r.t === f.t) && (!f.m || (r.date || '').slice(0, 7) === f.m) && (!q || norm([r.person, r.cat, r.note].join(' ')).includes(q)))
+    .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.at || 0) - (a.at || 0));
+  const months = [...new Set(c.R.map(r => (r.date || '').slice(0, 7)).filter(Boolean))].sort().reverse();
+  return `<div class="me">
+  <section class="mehero"><div class="mehero-t"><span class="pjkick">🔐 خاص بيك بس</span><h1>حسابي الخاص</h1><p>مصروفاتك، والفلوس اللي معاك، والسلف اللي ليك عند الناس. ومالوش أي علاقة بحسابات الشركة.</p>
+    <div class="mebtns">${Object.entries(ME_T).filter(([k]) => k !== 'open').map(([k, [i, n]]) => `<a class="mebtn ${k}" onclick="App.meNew('${k}')"><i>${i}</i>${n}</a>`).join('')}</div></div>
+   <div class="mestats"><div class="big"><small>الفلوس اللي معايا دلوقتي</small><b class="${c.cash < 0 ? 'r' : ''}">${meM(c.cash)}</b></div>
+    <div><small>سلف ليا عند الناس</small><b class="o">${meM(c.owed)}</b><span>${c.people.filter(p => p.rest > 0).length} شخص</span></div>
+    <div><small>مصروفات الشهر ده</small><b class="r">${meM(c.monthExp)}</b></div>
+    <a class="pjbtn ghost sm melock" onclick="App.meLock()">🔒 قفل</a><a class="pjbtn ghost sm" onclick="App.meSettings()">⚙️ الإعدادات</a></div></section>
+  <div class="pjsec"><div class="pjsec-h"><h3>🤝 السلف اللي ليا عند الناس</h3><em>${meM(c.owed)}</em></div>
+   ${c.people.length ? `<div class="meppl">${c.people.map(p => `<a class="meper ${p.rest <= 0 ? 'done' : ''}" onclick="App.mePerson('${esc(p.name)}')"><span class="pjavb">${esc(String(p.name).trim().slice(0, 1))}</span><div><b>${esc(p.name)}</b><small>اتسلف ${pjN(meF3(p.lent))} · رجّع ${pjN(meF3(p.back))}</small></div><em>${p.rest > 0 ? meM(p.rest) : '✓ خالص'}</em></a>`).join('')}</div>` : '<div class="pjempty">مفيش سلف متسجلة — دوس «🤝 سلفة لحد»</div>'}</div>
+  <div class="pjsec"><div class="pjsec-h"><h3>📋 كل الحركات</h3><em>${list.length} حركة</em></div>
+   <div class="mefil"><select onchange="App.meF('t',this.value)"><option value="">كل الأنواع</option>${Object.entries(ME_T).map(([k, [i, n]]) => `<option value="${k}" ${f.t === k ? 'selected' : ''}>${i} ${n}</option>`).join('')}</select>
+    <select onchange="App.meF('m',this.value)"><option value="">كل الشهور</option>${months.map(m => `<option value="${m}" ${f.m === m ? 'selected' : ''}>${m.slice(5)}/${m.slice(0, 4)}</option>`).join('')}</select>
+    <div class="qkpick"><i>🔎</i><input placeholder="دوّر باسم أو بند أو ملاحظة…" value="${esc(f.q)}" oninput="App.meF('q',this.value,1)"></div></div>
+   ${list.length ? `<div class="pjtbl"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>التفاصيل</th><th class="n">المبلغ</th></tr></thead><tbody>${list.map(r => { const [i, n, cl] = ME_T[r.t] || ['', r.t, '']; const plus = ['in', 'back', 'open'].includes(r.t);
+     return `<tr onclick="App.meEdit('${r.id}')"><td class="nw">${pjD(r.date)}</td><td class="nw"><span class="metag ${cl}">${i} ${n}</span></td><td class="w"><b>${esc(r.person || r.cat || '')}</b>${r.note ? `<small class="mut"> — ${esc(r.note)}</small>` : ''}</td><td class="n ${plus ? 'g' : 'r'}">${plus ? '+' : '−'} ${meM(r.amount)}</td></tr>`; }).join('')}</tbody></table></div>` : '<div class="pjempty">مفيش حركات</div>'}</div></div>`;
+}
+function vMeSetup() {
+  return `<div class="pjlock"><div class="pjlock-card"><div class="pjlock-ic">🔐</div><h2>حسابي الخاص</h2><p>اعمل رقم سري لحسابك الخاص. الحساب ده بيبان ليك انت بس، ومالوش أي علاقة بحسابات الشركة.</p>
+   <input id="mePin1" type="password" inputmode="numeric" maxlength="8" placeholder="الرقم السري (4 أرقام أو أكتر)">
+   <input id="mePin2" type="password" inputmode="numeric" maxlength="8" placeholder="اكتبه تاني للتأكيد">
+   <label class="f"><span>العملة</span><select id="meCur"><option>جنيه</option><option>دينار</option><option>ريال</option><option>دولار</option></select></label>
+   <a class="pjbtn gold" onclick="App.meSetPin()">حفظ وافتح الحساب</a></div></div>`;
+}
+function vMeLock() {
+  return `<div class="pjlock"><div class="pjlock-card"><div class="pjlock-ic">🔒</div><h2>حسابي الخاص</h2><p>اكتب الرقم السري</p>
+   <input id="mePin" type="password" inputmode="numeric" maxlength="8" placeholder="••••" onkeydown="if(event.key==='Enter')App.meUnlock()" autofocus>
+   <a class="pjbtn gold" onclick="App.meUnlock()">فتح</a></div></div>`;
+}
+async function meSave(fn) {
+  const uid = S.auth.uid, now = Date.now();
+  await DB.txn(async t => { const x = await t.get('priv', uid); const d = x ? { ...x } : { rows: [] }; delete d.id; d.rows = [...(d.rows || [])]; fn(d); t.set('priv', uid, { ...d, at: now }); });
 }
 
 // ================== Actions ==================
@@ -2427,6 +2491,71 @@ const OFR = {
   }
 };
 Object.assign(App, OFR);
+const OFM = {
+  async meSetPin() {
+    const a = ($('#mePin1').value || '').trim(), b = ($('#mePin2').value || '').trim();
+    if (!/^\d{4,8}$/.test(a)) return toast('الرقم السري لازم يكون من 4 لـ 8 أرقام', 'bad'); if (a !== b) return toast('الرقمين مش زي بعض', 'bad');
+    const salt = Math.random().toString(36).slice(2), h = await pjHash(a, salt), cur = $('#meCur').value;
+    try { await meSave(d => { d.pin = { h, salt }; d.cur = cur; }); S.meUntil = Date.now() + ME_IDLE; toast('اتعمل الرقم السري ✓'); render(); } catch (e) { toast(authErr(e), 'bad'); }
+  },
+  async meUnlock() {
+    const v = ($('#mePin').value || '').trim(), p = S.priv && S.priv.pin; if (!p) return;
+    if (await pjHash(v, p.salt) === p.h) { S.meUntil = Date.now() + ME_IDLE; render(); } else { toast('الرقم السري غلط', 'bad'); const i = $('#mePin'); if (i) { i.value = ''; i.focus(); } }
+  },
+  meLock() { S.meUntil = 0; render(); },
+  meF(k, v, quiet) { S.meF = S.meF || {}; S.meF[k] = v; if (quiet) { clearTimeout(window._meT); window._meT = setTimeout(() => { const f = document.activeElement && document.activeElement.selectionStart; render(); const i = document.querySelector('.mefil input'); if (i) { i.focus(); try { i.setSelectionRange(f, f); } catch (e) { } } }, 350); } else render(); },
+  meNew(t, pre) { if (!meOpen()) return render(); S.meD = { id: null, t, amount: '', date: todayISO(), person: '', cat: '', note: '', ...(pre || {}) }; meForm(); },
+  meEdit(id) { const r = meRows().find(x => x.id === id); if (!r) return; S.meD = { ...r }; meForm(); },
+  meT(t) { S.meD.t = t; meForm(); },
+  async meSaveRow() {
+    const d = S.meD, a = +parseAmt($('#meA').value) || 0;
+    d.date = $('#meDt').value; d.note = ($('#meN').value || '').trim();
+    if ($('#meP')) d.person = ($('#meP').value || '').trim(); if ($('#meC')) d.cat = $('#meC').value;
+    if (!(a > 0)) return toast('اكتب المبلغ', 'bad'); if (!d.date) return toast('اختار التاريخ', 'bad');
+    if ((d.t === 'lend' || d.t === 'back') && !d.person) return toast('اكتب اسم الشخص', 'bad');
+    if (d.t === 'exp' && !d.cat) return toast('اختار البند', 'bad');
+    const row = { id: d.id || ('m' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)), t: d.t, amount: a, date: d.date, person: (d.t === 'lend' || d.t === 'back') ? d.person : '', cat: d.t === 'exp' ? d.cat : '', note: d.note, at: d.at || Date.now() };
+    try { await meSave(x => { const i = x.rows.findIndex(z => z.id === row.id); if (i >= 0) x.rows[i] = { ...x.rows[i], ...row, edAt: Date.now() }; else x.rows.push(row); }); closeModal(); toast('اتحفظ ✓'); } catch (e) { toast(authErr(e), 'bad'); }
+  },
+  async meDel(id) { if (!confirm('تمسح الحركة دي؟')) return; try { await meSave(x => { const r = x.rows.find(z => z.id === id); if (r) r._void = Date.now(); }); closeModal(); toast('اتمسحت'); } catch (e) { toast(authErr(e), 'bad'); } },
+  mePerson(name) {
+    const R = meRows().filter(r => r.person === name && (r.t === 'lend' || r.t === 'back')).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+    let bal = 0; const rows = R.map(r => { bal += r.t === 'lend' ? +r.amount : -r.amount; return `<tr onclick="App.meEdit('${r.id}')"><td class="nw">${pjD(r.date)}</td><td>${r.t === 'lend' ? '🤝 اتسلف' : '↩️ رجّع'}${r.note ? ` <small class="mut">— ${esc(r.note)}</small>` : ''}</td><td class="n ${r.t === 'lend' ? 'r' : 'g'}">${pjN(meF3(r.amount))}</td><td class="n"><b>${pjN(meF3(bal))}</b></td></tr>`; }).join('');
+    modal(`<div class="ofm"><div class="ofmh"><i>🤝</i><div><b>${esc(name)}</b><small>كشف السلف — الباقي عنده ${meM(bal)}</small></div></div>
+     <div class="pjtbl"><table><thead><tr><th>التاريخ</th><th>الحركة</th><th class="n">المبلغ</th><th class="n">الباقي عنده</th></tr></thead><tbody>${rows}</tbody></table></div>
+     <div class="row ofmf"><a class="btn w" onclick="closeModal()">رجوع</a><span class="grow"></span><a class="btn" onclick="App.meNew('lend',{person:'${esc(name)}'})">🤝 سلفة تانية</a><a class="btn p" onclick="App.meNew('back',{person:'${esc(name)}'})">↩️ رجعلي</a></div></div>`);
+  },
+  meSettings() {
+    modal(`<div class="ofm"><div class="ofmh"><i>⚙️</i><div><b>إعدادات حسابي الخاص</b><small>الرقم السري والعملة ورصيد البداية</small></div></div>
+     <div class="ofgrid"><label class="f"><span>العملة</span><select id="meCur2">${['جنيه', 'دينار', 'ريال', 'دولار'].map(c => `<option ${c === meCur() ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
+     <label class="f"><span>رقم سري جديد (اختياري)</span><input id="mePinN" type="password" inputmode="numeric" maxlength="8" placeholder="سيبه فاضي لو مش عاوز تغيّره"></label></div>
+     <p class="mut sm">لو معاك فلوس قبل ما تبدأ تسجل، سجلها كـ«رصيد بداية».</p>
+     <div class="row ofmf"><a class="btn w" onclick="closeModal()">رجوع</a><a class="btn" onclick="closeModal();App.meNew('open')">🏁 رصيد بداية</a><span class="grow"></span><a class="btn p" onclick="App.meSaveSet()">حفظ</a></div></div>`);
+  },
+  async meSaveSet() {
+    const cur = $('#meCur2').value, np = ($('#mePinN').value || '').trim();
+    if (np && !/^\d{4,8}$/.test(np)) return toast('الرقم السري لازم يكون من 4 لـ 8 أرقام', 'bad');
+    let pin = null; if (np) { const salt = Math.random().toString(36).slice(2); pin = { h: await pjHash(np, salt), salt }; }
+    try { await meSave(d => { d.cur = cur; if (pin) d.pin = pin; }); closeModal(); toast('اتحفظ ✓'); } catch (e) { toast(authErr(e), 'bad'); }
+  }
+};
+function meForm() {
+  const d = S.meD, people = [...new Set(meRows().map(r => r.person).filter(Boolean))];
+  const isP = d.t === 'lend' || d.t === 'back';
+  modal(`<div class="ofm me-f"><div class="ofmh"><i>${ME_T[d.t][0]}</i><div><b>${d.id ? 'تعديل حركة' : ME_T[d.t][1]}</b><small>حسابي الخاص — مالوش علاقة بحسابات الشركة</small></div></div>
+   <div class="metypes">${Object.entries(ME_T).map(([k, [i, n]]) => `<a class="${d.t === k ? 'on ' + k : ''}" onclick="App.meD_keep();App.meT('${k}')">${i} ${n}</a>`).join('')}</div>
+   <div class="qkf"><span class="qkl">المبلغ</span><div class="qkamt"><input id="meA" inputmode="decimal" placeholder="0" value="${esc(fmtAmt(d.amount))}" oninput="this.value=fmtAmt(parseAmt(this.value))||(this.value.endsWith('.')?this.value:'')"><em>${esc(meCur())}</em></div></div>
+   <div class="ofgrid"><label class="f"><span>التاريخ</span><input id="meDt" type="date" value="${esc(d.date)}"></label>
+   ${isP ? `<label class="f"><span>${d.t === 'lend' ? 'اتسلف مين؟' : 'رجّع مين؟'}</span><input id="meP" list="meDL" value="${esc(d.person)}" placeholder="اسم الشخص"><datalist id="meDL">${people.map(p => `<option value="${esc(p)}">`).join('')}</datalist></label>` : ''}
+   ${d.t === 'exp' ? `<label class="f"><span>البند</span><select id="meC"><option value="">اختار…</option>${ME_CATS.map(c => `<option ${c === d.cat ? 'selected' : ''}>${c}</option>`).join('')}</select></label>` : ''}</div>
+   <label class="f"><span>ملاحظة <small class="mut">(اختياري)</small></span><input id="meN" value="${esc(d.note)}"></label>
+   <div class="row ofmf">${d.id ? `<a class="btn w" style="color:#c0392b" onclick="App.meDel('${d.id}')">🗑 مسح</a>` : ''}<span class="grow"></span><a class="btn w" onclick="closeModal()">رجوع</a><a class="btn p" onclick="App.meSaveRow()">💾 حفظ</a></div></div>`);
+  setTimeout(() => { const i = $('#meA'); if (i && !d.amount) i.focus(); }, 50);
+}
+OFM.meD_keep = function () { const d = S.meD; if (!d) return; const a = $('#meA'); if (a) d.amount = parseAmt(a.value); const dt = $('#meDt'); if (dt) d.date = dt.value; const n = $('#meN'); if (n) d.note = n.value; const p = $('#meP'); if (p) d.person = p.value; const c = $('#meC'); if (c) d.cat = c.value; };
+Object.assign(App, OFM);
+setInterval(() => { if (S.meUntil && Date.now() > S.meUntil && S.view === 'me') { S.meUntil = 0; render(); } }, 30000);
+
 { const _plE = App.plEdit; App.plEdit = function (table, id, pre) { if (id && /^a\d/.test(String(id)) && (table === 'tblSales' || table === 'tblExpenses')) { const c = PLC(), r = (table === 'tblSales' ? c.sales : c.exps).find(x => (x.SaleID || x.ExpID) === id); if (r && r._eid) { location.hash = 'entry/' + r._eid; return; } } return _plE.apply(this, arguments); }; }
 
 

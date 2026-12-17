@@ -840,6 +840,35 @@ table.qkt{width:100%;border-collapse:collapse;font-size:13.5px;background:rgba(2
 .acsum .g,.acsum b.g{color:#0a7a4c}.acsum .r,.acsum b.r{color:#c0392b}
 tr.acrow{cursor:pointer}tr.acrow:hover td{background:#fffbea}
 @media (max-width:700px){.acsum{grid-template-columns:1fr 1fr}}
+
+/* ===== حسابي الخاص ===== */
+.me{max-width:1100px;margin:0 auto}
+.mehero{display:flex;flex-wrap:wrap;justify-content:space-between;gap:18px;padding:24px 28px;border-radius:24px;color:#fff;margin-bottom:16px;background:radial-gradient(600px 260px at 0% 0%,rgba(201,162,39,.2),transparent 60%),linear-gradient(135deg,#1b0f2e,#2a1846 55%,#13233b)}
+.mehero h1{font-family:Cairo;font-size:30px;font-weight:900;margin:2px 0 4px;color:#fff}.mehero p{margin:0 0 12px;color:rgba(255,255,255,.7);max-width:460px}
+.mebtns{display:flex;flex-wrap:wrap;gap:8px}
+.mebtn{display:inline-flex;align-items:center;gap:6px;padding:11px 16px;border-radius:14px;font-weight:800;cursor:pointer;background:#fff;color:#1b0f2e}
+.mebtn i{font-style:normal;font-size:18px}.mebtn.in{background:#d9f7e8}.mebtn.exp{background:#fde3e3}.mebtn.lend{background:#fff1d6}.mebtn.back{background:#dcecff}
+.mestats{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;min-width:320px}
+.mestats>div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px 16px}
+.mestats>div.big{grid-column:span 2}.mestats>div>small{display:block;color:rgba(255,255,255,.65);font-size:12.5px;font-weight:700}
+.mestats b{display:block;font-family:Cairo;font-size:22px;font-weight:900}.mestats .big b{font-size:32px;color:#ffe08a}.mestats b.o{color:#ffd28a}.mestats b.r{color:#ff9b8f}.mestats>div>span{font-size:12px;color:rgba(255,255,255,.55)}
+.mestats .pjbtn{justify-content:center}
+.mecur{font-size:.55em;opacity:.75;font-weight:700;display:inline!important;margin-right:4px}
+.meppl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.meper{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid #e7ebf0;cursor:pointer}
+.meper:hover{border-color:#c9a227}.meper>div{flex:1}.meper b{display:block;font-family:Cairo}.meper small{color:var(--mut);font-size:12px}
+.meper em{font-style:normal;font-family:Cairo;font-weight:900;color:#b45309;white-space:nowrap}.meper.done{opacity:.6}.meper.done em{color:#0a7a4c}
+.mefil{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.mefil select{width:auto;min-width:150px}.mefil .qkpick{flex:1;min-width:200px}
+.metag{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:800;background:#f1f4f7}
+.metag.g{background:#e6f7ee;color:#0a7a4c}.metag.r{background:#fdeaea;color:#b4232f}.metag.o{background:#fff1d6;color:#92400e}.metag.b{background:#dcecff;color:#1d4ed8}
+.metypes{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.metypes a{padding:8px 12px;border-radius:12px;border:1.5px solid #e1e6ec;font-weight:800;font-size:13px;cursor:pointer}
+.metypes a.on{border-color:#2a1846;background:#2a1846;color:#fff}
+.me-f .qkamt input{font-size:26px}
+@media (max-width:700px){.mestats{min-width:0;width:100%}.mehero{padding:18px}.mehero h1{font-size:24px}}
+/* أرقام المشاريع كاملة */
+.pjc-nums b{font-size:14.5px;white-space:nowrap}
+.pjstats b{font-size:23px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -847,6 +876,6 @@ tr.acrow{cursor:pointer}tr.acrow:hover td{background:#fffbea}
 <div id="app"><div class="auth"><div class="card" style="text-align:center"><img src="logo.png" style="width:80px"><p>جاري التحميل…</p></div></div></div>
 <div id="toasts"></div>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
-<script src="app.js?v=2026.12.16-1"></script>
+<script src="app.js?v=2026.12.17-1"></script>
 </body>
 </html>
