@@ -1,12 +1,13 @@
 // ================== MAWAZEN — برنامج الحسابات (نسخة الويب من برنامج الأكسس) ==================
 'use strict';
-const APP_VERSION = '2026.12.17-2';
+const APP_VERSION = '2026.12.19-1';
 const ADMIN_USERNAME = 'khaled';
 const EMAIL_DOMAIN = 'mowazen-accounts.app';
 const CO_NAME = 'شركة موازن للتطوير والاستثمار والتسويق العقاري والمقاولات';
 const LOGO = 'logo.png';
 const ROLES = { admin: 'مدير', accountant: 'محاسب', viewer: 'مشاهد', pending: 'في انتظار الموافقة' };
-const CLASSES = ['أصول', 'حقوق ملكية', 'عميل', 'مورد', 'شريك', 'مساهمين', 'ممول', 'وسيط', 'نقدية', 'تكلفة', 'إيراد'];
+const OWN_CLS = 'أصحاب الشركة';
+const CLASSES = ['أصول', 'حقوق ملكية', OWN_CLS, 'عميل', 'مورد', 'مساهمين', 'ممول', 'وسيط', 'نقدية', 'تكلفة', 'إيراد'];
 const PAYS = ['كاش', 'تحويل', 'تحويل بنكي', 'تحويل انستا', 'شيك'];
 const WALLET = 'محفظة الشركة';
 const LS = window.localStorage, SS = window.sessionStorage;
@@ -161,7 +162,7 @@ function D() {
   return C;
 }
 const accOf = (name, kind) => S.accounts.find(a => kind === 'main' ? (a.main === name && !a.sub) : (a.sub === name && !a.main));
-const clsPill = c => c ? `<span class="pill ${({ 'عميل': 'bl', 'مورد': 'am', 'شريك': 'vi', 'مساهمين': 'vi', 'ممول': 'vi', 'نقدية': 'em', 'تكلفة': 'rd', 'إيراد': 'em', 'أصول': 'gd', 'حقوق ملكية': 'gd' })[c] || ''}">${esc(c)}</span>` : '<span class="mut">—</span>';
+const clsPill = c => c ? `<span class="pill ${({ [OWN_CLS]: 'own', 'عميل': 'bl', 'مورد': 'am', 'شريك': 'vi', 'مساهمين': 'vi', 'ممول': 'vi', 'نقدية': 'em', 'تكلفة': 'rd', 'إيراد': 'em', 'أصول': 'gd', 'حقوق ملكية': 'gd' })[c] || ''}">${esc(c)}</span>` : '<span class="mut">—</span>';
 
 // ================== Boot ==================
 async function loadTxtConfig() {
@@ -391,7 +392,7 @@ function vJournal() {
    <label class="f grow"><span>بحث</span><input value="${esc(q)}" placeholder="رقم قيد، بيان، اسم حساب…" oninput="App.setF('jQ',this.value,1)"></label>
    <a class="abtn" onclick="App.setF('jFrom','');App.setF('jTo','');App.setF('jQ','')">الكل</a><a class="abtn p" onclick="window.print()">🖨️ معاينة وطباعة</a></div>
    <div class="tw"><table class="t"><thead><tr><th>التاريخ</th><th>الرئيسى</th><th>الفرعى</th><th>بيان</th><th>رقم الشيك</th><th>رقم القيد</th><th class="n">المبلغ المدين</th><th class="n">المبلغ الدائن</th></tr></thead><tbody>
-   ${rows.map(l => { if (l.e.qn !== prevQ) { band ^= 1; prevQ = l.e.qn; } return `<tr class="${band ? 'bandA' : 'bandB'}"><td class="nw">${fmtDate(l.date)}</td><td class="nw">${esc(l.main)}</td><td class="nw"><b>${esc(l.sub)}</b></td><td class="wrap">${esc(l.memo)}</td><td class="nw">${esc(l.pay)}</td><td><a class="qn" href="#entry/${l.e.id}" title="افتح القيد">${l.e.qn}</a></td><td class="n num dr">${fmt0(l.dr)}</td><td class="n num cr">${fmt0(l.cr)}</td></tr>`; }).join('') || '<tr><td colspan="8" class="empty">مفيش حركات</td></tr>'}
+   ${rows.map(l => { if (l.e.qn !== prevQ) { band ^= 1; prevQ = l.e.qn; } return `<tr class="${band ? 'bandA' : 'bandB'}"><td class="nw">${fmtDate(l.date)}</td><td class="nw">${esc(l.main)}</td><td class="nw"><b>${subN(l.sub)}</b></td><td class="wrap">${esc(l.memo)}</td><td class="nw">${esc(l.pay)}</td><td><a class="qn" href="#entry/${l.e.id}" title="افتح القيد">${l.e.qn}</a></td><td class="n num dr">${fmt0(l.dr)}</td><td class="n num cr">${fmt0(l.cr)}</td></tr>`; }).join('') || '<tr><td colspan="8" class="empty">مفيش حركات</td></tr>'}
    <tr class="tot"><td colspan="6">الإجمالي (${rows.length} سطر)</td><td class="n num">${fmt(tdr)}</td><td class="n num">${fmt(tcr)}</td></tr></tbody></table></div>`;
 }
 
@@ -405,7 +406,7 @@ function vSearch() {
     <div class="opsgrid"><a class="obtn" href="#detail"><i>📑</i>كشف حساب تفصيلى<small>حساب من تاريخ لتاريخ</small></a><a class="obtn" href="#trial"><i>⚖️</i>ميزان مراجعة<small>أرصدة كل الحسابات</small></a><a class="obtn" href="#statement"><i>📄</i>كشف حساب<small>حساب رئيسي أو فرعي</small></a><a class="obtn" href="#journal"><i>📒</i>اليومية<small>كل الحركات</small></a></div></div>
    <div class="card noprint" style="margin-top:14px"><div class="grid2"><label class="f" style="margin:0"><span>بحث عام بالتاريخ</span><input type="date" value="${day}" onchange="App.setF('sQ','');App.setF('sDay',this.value)"></label>
     <label class="f" style="margin:0"><span>أو اكتب: رقم قيد، جزء من البيان، اسم حساب، أو مبلغ</span><input value="${esc(q)}" placeholder="مثال: 1068 أو حجازي أو 165000" oninput="App.setF('sQ',this.value,1)"></label></div></div>
-   ${q.trim() || day ? `<div class="row" style="margin:12px 0"><span class="pill em">${res.length} نتيجة</span><a class="abtn sm" onclick="window.print()">🖨️ طباعة</a></div><div class="tw"><table class="t"><thead><tr><th>التاريخ</th><th>الرئيسى</th><th>الفرعى</th><th>بيان</th><th>رقم الشيك</th><th>رقم القيد</th><th class="n">مدين</th><th class="n">دائن</th></tr></thead><tbody>${res.map(l => `<tr><td class="nw">${fmtDate(l.date)}</td><td class="nw">${esc(l.main)}</td><td class="nw"><b>${esc(l.sub)}</b></td><td class="wrap">${esc(l.memo)}</td><td class="nw">${esc(l.pay)}</td><td><a class="qn" href="#entry/${l.e.id}">${l.e.qn}</a></td><td class="n num dr">${fmt0(l.dr)}</td><td class="n num cr">${fmt0(l.cr)}</td></tr>`).join('') || '<tr><td colspan="8" class="empty">مفيش نتايج</td></tr>'}</tbody></table></div>` : ''}`;
+   ${q.trim() || day ? `<div class="row" style="margin:12px 0"><span class="pill em">${res.length} نتيجة</span><a class="abtn sm" onclick="window.print()">🖨️ طباعة</a></div><div class="tw"><table class="t"><thead><tr><th>التاريخ</th><th>الرئيسى</th><th>الفرعى</th><th>بيان</th><th>رقم الشيك</th><th>رقم القيد</th><th class="n">مدين</th><th class="n">دائن</th></tr></thead><tbody>${res.map(l => `<tr><td class="nw">${fmtDate(l.date)}</td><td class="nw">${esc(l.main)}</td><td class="nw"><b>${subN(l.sub)}</b></td><td class="wrap">${esc(l.memo)}</td><td class="nw">${esc(l.pay)}</td><td><a class="qn" href="#entry/${l.e.id}">${l.e.qn}</a></td><td class="n num dr">${fmt0(l.dr)}</td><td class="n num cr">${fmt0(l.cr)}</td></tr>`).join('') || '<tr><td colspan="8" class="empty">مفيش نتايج</td></tr>'}</tbody></table></div>` : ''}`;
 }
 
 // ================== الحسابات (اضافة حساب — نفس شاشة الأكسس) ==================
@@ -444,7 +445,7 @@ function vAccounts() {
    </div></div>
    <div class="card acclist"><label class="f"><span>كل الحسابات — دوس على حساب يفتحه فوق</span><input value="${esc(q)}" placeholder="بحث" oninput="App.setF('aQ',this.value,1)"></label>
     <div class="tw" style="max-height:520px"><table class="t"><thead><tr><th>الكود</th><th>الرئيسي</th><th>الفرعي</th><th>التصنيف</th></tr></thead><tbody>
-    ${list.map(x => `<tr class="${a && x.id === a.id && !isNew ? 'sel' : ''}" onclick="App.accGo('${x.id}')" style="cursor:pointer"><td class="mut">${x.code || ''}</td><td class="nw">${esc(x.main || '')}</td><td class="nw"><b>${esc(x.sub || '')}</b></td><td>${clsPill(x.cls)}</td></tr>`).join('')}</tbody></table></div></div></div>`;
+    ${list.map(x => `<tr class="${a && x.id === a.id && !isNew ? 'sel' : ''}" onclick="App.accGo('${x.id}')" style="cursor:pointer"><td class="mut">${x.code || ''}</td><td class="nw">${esc(x.main || '')}</td><td class="nw"><b>${x.sub && !x.main ? subN(x.sub) : esc(x.sub || '')}</b></td><td>${clsPill(x.cls)}</td></tr>`).join('')}</tbody></table></div></div></div>`;
 }
 
 // ================== كشف حساب / كشف حساب تفصيلى ==================
@@ -459,7 +460,7 @@ function vStatement(detail) {
   const open = from ? r2(all.filter(l => l.date < from).reduce((a, l) => a + l.dr - l.cr, 0)) : 0;
   const rows = all.filter(l => (!from || l.date >= from) && (!to || l.date <= to));
   let bal = open, tdr = 0, tcr = 0;
-  const body = rows.map(l => { bal = r2(bal + l.dr - l.cr); tdr += l.dr; tcr += l.cr; return `<tr><td class="nw">${fmtDate(l.date)}</td><td class="nw">${esc(l.main)}</td><td class="nw"><b>${esc(l.sub)}</b></td><td class="wrap">${esc(l.memo)}</td><td class="nw">${esc(l.pay)}</td><td><a class="qn" href="#entry/${l.e.id}">${l.e.qn}</a></td><td class="n num dr">${fmt0(l.dr)}</td><td class="n num cr">${fmt0(l.cr)}</td><td class="n num"><b class="${bal > 0 ? 'dr' : bal < 0 ? 'cr' : ''}">${fmt(bal)}</b></td></tr>`; }).join('');
+  const body = rows.map(l => { bal = r2(bal + l.dr - l.cr); tdr += l.dr; tcr += l.cr; return `<tr><td class="nw">${fmtDate(l.date)}</td><td class="nw">${esc(l.main)}</td><td class="nw"><b>${subN(l.sub)}</b></td><td class="wrap">${esc(l.memo)}</td><td class="nw">${esc(l.pay)}</td><td><a class="qn" href="#entry/${l.e.id}">${l.e.qn}</a></td><td class="n num dr">${fmt0(l.dr)}</td><td class="n num cr">${fmt0(l.cr)}</td><td class="n num"><b class="${bal > 0 ? 'dr' : bal < 0 ? 'cr' : ''}">${fmt(bal)}</b></td></tr>`; }).join('');
   return pick + `<div class="sthead"><b>كشف حساب: ${esc([m, s].filter(Boolean).join(' / '))}</b><span>${detail && (from || to) ? `من ${from ? fmtDate(from) : 'البداية'} الى ${to ? fmtDate(to) : 'النهارده'}` : 'كل الفترات'}</span><span class="pill em">الرصيد <b class="num">${fmt(bal)}</b> ${bal > 0 ? 'مدين' : bal < 0 ? 'دائن' : ''}</span></div>
    <div class="tw"><table class="t"><thead><tr><th>التاريخ</th><th>الرئيسى</th><th>الفرعى</th><th>بيان</th><th>رقم الشيك</th><th>رقم القيد</th><th class="n">مدين</th><th class="n">دائن</th><th class="n">الرصيد</th></tr></thead><tbody>
    ${from ? `<tr class="open"><td colspan="8">رصيد أول المدة (قبل ${fmtDate(from)})</td><td class="n num">${fmt(open)}</td></tr>` : ''}${body || '<tr><td colspan="9" class="empty">مفيش حركات</td></tr>'}
@@ -677,7 +678,9 @@ function instAlert() {
 }
 
 // ================== المرحلة التالتة: التقارير والالتزامات والتصنيف (نفس modReports في الأكسس) ==================
-const RCLS = ['عميل', 'مورد', 'شريك', 'مساهمين', 'ممول', 'وسيط', 'نقدية', 'تكلفة', 'إيراد'];
+const isOwner = s => !!s && S.accounts.some(a => a.sub === s && !a.main && (a.cls === OWN_CLS || a.cls === 'شريك'));
+const subN = s => isOwner(s) ? `<span class="own" title="${OWN_CLS}">👑 ${esc(s)}</span>` : esc(s);
+const RCLS = [OWN_CLS, 'عميل', 'مورد', 'مساهمين', 'ممول', 'وسيط', 'نقدية', 'تكلفة', 'إيراد'];
 const nf = v => fmt(r2(v)), nf0 = v => (+v ? fmt(r2(v)) : '');
 const addDays = k => { const d = new Date(todayISO() + 'T00:00:00'); d.setDate(d.getDate() + k); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const subsOfCls = c => S.accounts.filter(a => a.sub && !a.main && !a.hidden && (c ? a.cls === c : !a.cls)).map(a => a.sub).sort((a, b) => a.localeCompare(b, 'ar'));
@@ -714,19 +717,19 @@ const RPT = {
     const ls = D().lines.filter(l => (!d1 || l.date >= d1) && (!d2 || l.date <= d2));
     const net = (p, s) => r2(ls.filter(l => l.main === p && l.sub === s).reduce((a, l) => a + l.dr - l.cr, 0));
     const plots = S.accounts.filter(a => a.main && !a.sub && !a.hidden && a.cls === 'أصول' && a.main !== WALLET).sort((a, b) => (+a.code || 0) - (+b.code || 0)).map(a => a.main);
-    const R = [{ k: 6, c: ['القطعة', 'الشراء', 'المصروفات', 'المدفوعات', 'إجمالي التكلفة', 'المبيعات', 'الصافي', 'النتيجة'] }]; const T = [0, 0, 0, 0, 0, 0];
+    const R = [{ k: 6, c: ['القطعة', 'الشراء', 'المصروفات', 'إجمالي التكلفة', 'المبيعات', 'الصافي', 'النتيجة'] }]; const T = [0, 0, 0, 0, 0];
     plots.forEach(p => {
-      const buy = net(p, 'شراء'), ex = net(p, 'مصروفات'), pay = net(p, 'مدفوعات'), sales = -net(p, 'مبيعات'), cost = r2(buy + ex + pay), res = r2(sales - cost);
-      R.push({ k: res < 0 ? 4 : 0, c: [p, nf(buy), nf(ex), nf(pay), nf(cost), nf(sales), nf(res), sales === 0 ? 'لسه ما اتباعتش' : res >= 0 ? 'ربح' : 'لسه فيها تكلفة'] });
-      [buy, ex, pay, cost, sales, res].forEach((v, i) => T[i] += v);
+      const buy = net(p, 'شراء'), ex = r2(net(p, 'مصروفات') + net(p, 'مدفوعات')), sales = -net(p, 'مبيعات'), cost = r2(buy + ex), res = r2(sales - cost);
+      R.push({ k: res < 0 ? 4 : 0, c: [p, nf(buy), nf(ex), nf(cost), nf(sales), nf(res), sales === 0 ? 'لسه ما اتباعتش' : res >= 0 ? 'ربح' : 'لسه فيها تكلفة'] });
+      [buy, ex, cost, sales, res].forEach((v, i) => T[i] += v);
     });
     R.push({ k: 2, c: ['الإجمالي', ...T.map(nf), ''] });
     const per = !d1 && !d2 ? 'كل الفترات' : `الفترة: من ${d1 ? fmtDate(d1) : 'البداية'} إلى ${d2 ? fmtDate(d2) : 'النهارده'}`;
-    return { title: 'تقرير ربح كل قطعة', sub: [per, 'الصافي = المبيعات - (الشراء + المصروفات + المدفوعات). القطعة اللي لسه ما اتباعش منها كل حاجة بتطلع بالسالب لحد ما تتباع.'], rows: R };
+    return { title: 'تقرير ربح كل قطعة', sub: [per, 'الصافي = المبيعات - (الشراء + المصروفات). القطعة اللي لسه ما اتباعش منها كل حاجة بتطلع بالسالب لحد ما تتباع.'], rows: R };
   },
   // 3) كشف حساب الشركاء (AddPartner)
   part() {
-    const p = F('rPartner', ''); const list = p ? [p] : subsOfCls('شريك'); const R = [];
+    const p = F('rPartner', ''); const list = p ? [p] : subsOfCls(OWN_CLS); const R = [];
     list.forEach(nm => {
       let bal = 0, tin = 0, tout = 0;
       R.push({ k: 1, c: [nm] }, { k: 6, c: ['التاريخ', 'رقم القيد', 'الحساب الرئيسي', 'البيان', 'دفع', 'استلم', 'الرصيد'] });
@@ -785,7 +788,7 @@ function rptTableHTML(t) {
    ${t.rows.map(r => { const cs = [...r.c]; while (cs.length < n) cs.push(''); return `<tr class="${r.k === 2 ? 'tot' : r.k === 4 ? 'red' : ''}${r.q ? ' clk' : ''}" ${r.q ? `onclick="location.hash='entry/${r.q}'" title="فتح القيد"` : ''}>${r.k === 2 && cs[0] === 'الإجمالي' && cs.slice(1).every(x => x === '') ? `<td colspan="${n}">${esc(cs[0])}</td>` : cs.map((v, i) => cell(v, i, 'td')).join('')}</tr>`; }).join('')}</tbody></table></div>`;
 }
 function vReports() {
-  const custs = subsOfCls('عميل'), parts = subsOfCls('شريك');
+  const custs = subsOfCls('عميل'), parts = subsOfCls(OWN_CLS);
   const card = (no, title, body, btn, extra = '') => `<div class="rcard"><div class="rch2"><span class="rno">${no}</span><b>${title}</b></div><div class="rcb">${body}</div><div class="rcbtn">${extra}<a class="abtn p" onclick="${btn}">عرض</a></div></div>`;
   return `<div class="form"><div class="ftitle">التقارير</div><div class="rgrid">
    ${card(1, 'كشف حساب عميل بالأقساط', `<label class="fl"><span>العميل</span><select onchange="S.f.rCust=this.value">${optList(custs, F('rCust', ''))}</select></label>`, "App.rptGo('cust')")}
@@ -827,7 +830,7 @@ function vClassify() {
   const list = S.accounts.filter(a => a.sub && !a.main && !a.hidden).sort((a, b) => (RCLS.indexOf(a.cls) + 1 || 99) - (RCLS.indexOf(b.cls) + 1 || 99) || a.sub.localeCompare(b.sub, 'ar'));
   return `<div class="form"><div class="ftitle">تصنيف الحسابات الفرعية</div>
    <div class="tw narrow" style="margin:14px"><table class="t clstab"><thead><tr><th>الحساب</th><th>التصنيف</th></tr></thead><tbody>
-   ${list.map(a => `<tr><td class="nw"><b>${esc(a.sub)}</b></td><td>${ad ? `<select onchange="App.setCls('${a.id}',this.value)">${optList(RCLS, a.cls || '')}</select>` : clsPill(a.cls)}</td></tr>`).join('')}
+   ${list.map(a => `<tr><td class="nw"><b>${subN(a.sub)}</b></td><td>${ad ? `<select onchange="App.setCls('${a.id}',this.value)">${optList(RCLS, a.cls || '')}</select>` : clsPill(a.cls)}</td></tr>`).join('')}
    </tbody></table></div>
    <div class="hint">${ad ? 'غيّر التصنيف من القايمة، وبيتحفظ على طول. تقرير «أرصدة الحسابات حسب التصنيف» بيقرا منه.' : 'تغيير التصنيف للمدير بس.'}</div>
    <div class="fbtns"><a class="abtn" href="#reports">→ التقارير</a><a class="abtn g" onclick="App.rptGo('cls')">عرض الأرصدة</a></div></div>`;
@@ -1407,7 +1410,7 @@ function qkPicker(slot, label, hint) {
   return `<div class="qkf"><span class="qkl">${label}</span>
    <div class="qkpick"><i>🔎</i><input id="qkS_${slot}" placeholder="${hint}" autocomplete="off" oninput="App.qkFilter('${slot}',this.value)" onfocus="App.qkFilter('${slot}',this.value)"></div>
    <div class="qklist" id="qkL_${slot}"></div>
-   <div class="qkrecent">${recent.map(p => `<a onclick="App.qkSet('${slot}','${esc(p.s)}')">${esc(p.s)}</a>`).join('')}</div></div>`;
+   <div class="qkrecent">${recent.map(p => `<a onclick="App.qkSet('${slot}','${esc(p.s)}')">${subN(p.s)}</a>`).join('')}</div></div>`;
 }
 function vQuick() {
   if (!canAdd()) return '<div class="empty">مش مسموح لك تسجل قيود.</div>';
@@ -1430,7 +1433,7 @@ function vQuick() {
    <div class="qkact"><a class="pjbtn gold big" id="qkSave" onclick="App.qkSave()">💾 حفظ الحركة</a><a class="pjbtn sm" onclick="App.qkReset()">مسح</a></div>
   </div>
   <aside class="qkside"><div class="qkprev"><h3>هيتسجل إزاي؟</h3><p class="qksent">${sentence}</p>
-    ${L.length ? `<table class="qkt"><thead><tr><th>الحساب</th><th class="n">مدين</th><th class="n">دائن</th></tr></thead><tbody>${L.map(l => `<tr><td><b>${esc(l.sub)}</b><small>${esc(l.main)}</small></td><td class="n">${l.dr ? pjN(fmt(l.dr)) : ''}</td><td class="n">${l.cr ? pjN(fmt(l.cr)) : ''}</td></tr>`).join('')}</tbody></table><div class="qkok">✓ القيد متوازن</div>` : ''}
+    ${L.length ? `<table class="qkt"><thead><tr><th>الحساب</th><th class="n">مدين</th><th class="n">دائن</th></tr></thead><tbody>${L.map(l => `<tr><td><b>${subN(l.sub)}</b><small>${esc(l.main)}</small></td><td class="n">${l.dr ? pjN(fmt(l.dr)) : ''}</td><td class="n">${l.cr ? pjN(fmt(l.cr)) : ''}</td></tr>`).join('')}</tbody></table><div class="qkok">✓ القيد متوازن</div>` : ''}
     ${delta ? `<div class="qkwal"><span>رصيد المحفظة</span><b>${pjN(fmt(wb))}</b><i>←</i><b class="${delta > 0 ? 'g' : 'r'}">${pjN(fmt(wb + delta))}</b></div>` : ''}</div>
    <div class="qktip">💡 <b>مش محتاج تفكر في المدين والدائن.</b> «فلوس داخلة» يعني المحفظة زادت، و«فلوس خارجة» يعني المحفظة نقصت. والمشروع اللي تختاره هو اللي الحركة بتتسجل تحته في الكشوفات.</div></aside></div>
   </div>`;
@@ -1507,7 +1510,7 @@ function acSections(s, only) {
     buy: () => pjSec(`الشراء <em>${pjM(s.purchase)}</em>`, '', T([['التاريخ'], ['القيد', 'n'], ['البيان'], ['المبلغ', 'n']], s.buyRows.map(x => `<tr ${acRow(x.q, x.eid)}><td class="nw">${pjD(x.date)}</td><td class="n">${x.q}</td><td class="w"><b>${esc(x.item)}</b></td><td class="n">${pjM(x.amount)}</td></tr>`), 'مفيش قيود شراء')),
     sales: () => pjSec(`المبيعات <em>${pjM(s.sales)}</em>`, '', T([['التاريخ'], ['القيد', 'n'], ['الوحدة'], ['المشتري'], ['السعر', 'n'], ['المحصّل', 'n'], ['الباقي', 'n']], s.saleRows.map(x => `<tr ${acRow(x.q, x.eid)}><td class="nw">${pjD(x.date)}</td><td class="n">${x.q}</td><td class="w"><b>${esc(x.unit)}</b></td><td class="nw">${esc(x.buyer)}</td><td class="n">${pjM(x.price)}</td><td class="n g">${pjM(x.collected)}</td><td class="n ${x.price - x.collected > 0 ? 'r' : ''}">${pjM(x.price - x.collected)}</td></tr>`), 'لسه ما اتباعش حاجة')),
     exps: () => pjSec(`المصروفات <em>${pjM(s.expenses)}</em>`, '', T([['التاريخ'], ['القيد', 'n'], ['البيان'], ['المبلغ', 'n']], [...s.expRows].reverse().map(x => `<tr ${acRow(x.q, x.eid)}><td class="nw">${pjD(x.date)}</td><td class="n">${x.q}</td><td class="w"><b>${esc(x.item)}</b></td><td class="n">${pjM(x.amount)}</td></tr>`), 'مفيش مصروفات')),
-    moves: () => pjSec(`كل القيود <em>${s.ents.length} قيد</em>`, '', T([['التاريخ'], ['القيد', 'n'], ['البيان'], ['الحساب الفرعي'], ['مدين', 'n'], ['دائن', 'n']], [...s.L].reverse().map(x => `<tr ${acRow(x.e.qn, x.e.id)}><td class="nw">${pjD(x.l.date || x.e.date)}</td><td class="n">${x.e.qn}</td><td class="w">${esc((x.l.memo || x.e.memo || '').trim())}</td><td class="nw"><b>${esc(x.l.sub)}</b></td><td class="n">${x.dr ? pjM(x.dr) : ''}</td><td class="n">${x.cr ? pjM(x.cr) : ''}</td></tr>`), 'مفيش قيود'))
+    moves: () => pjSec(`كل القيود <em>${s.ents.length} قيد</em>`, '', T([['التاريخ'], ['القيد', 'n'], ['البيان'], ['الحساب الفرعي'], ['مدين', 'n'], ['دائن', 'n']], [...s.L].reverse().map(x => `<tr ${acRow(x.e.qn, x.e.id)}><td class="nw">${pjD(x.l.date || x.e.date)}</td><td class="n">${x.e.qn}</td><td class="w">${esc((x.l.memo || x.e.memo || '').trim())}</td><td class="nw"><b>${subN(x.l.sub)}</b></td><td class="n">${x.dr ? pjM(x.dr) : ''}</td><td class="n">${x.cr ? pjM(x.cr) : ''}</td></tr>`), 'مفيش قيود'))
   };
   return (only || ['buy', 'sales', 'exps']).map(k => secs[k]()).join('');
 }
@@ -2519,7 +2522,7 @@ const OFR = {
     const box = $('#qkL_' + slot); if (!box) return; const t = norm(txt || '');
     if (!t) { box.innerHTML = ''; return; }
     const hits = qkPersons().filter(p => norm(p.s).includes(t)).slice(0, 8);
-    box.innerHTML = hits.map(p => `<a onclick="App.qkSet('${slot}','${esc(p.s)}')"><b>${esc(p.s)}</b><small>${p.n ? esc(p.mains.slice(0, 2).map(x => x.m).join(' · ')) + ` · ${p.n} مرة` : 'ما اتسجلش عليه قبل كده'}</small></a>`).join('') || `<div class="mut sm" style="padding:10px 14px">الاسم ده مش موجود — ضيفه الأول من شاشة <a class="lnk" href="#accounts">الحسابات</a></div>`;
+    box.innerHTML = hits.map(p => `<a onclick="App.qkSet('${slot}','${esc(p.s)}')"><b>${subN(p.s)}</b><small>${p.n ? esc(p.mains.slice(0, 2).map(x => x.m).join(' · ')) + ` · ${p.n} مرة` : 'ما اتسجلش عليه قبل كده'}</small></a>`).join('') || `<div class="mut sm" style="padding:10px 14px">الاسم ده مش موجود — ضيفه الأول من شاشة <a class="lnk" href="#accounts">الحسابات</a></div>`;
   },
   qkReset() { S.qk = null; render(); },
   async qkSave() {
