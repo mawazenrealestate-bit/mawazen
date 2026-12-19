@@ -23,10 +23,13 @@ service cloud.firestore {
         && request.resource.data.active == true
         && request.resource.data.username + '@mowazen-units.app' == request.auth.token.email
         && ((request.resource.data.role == 'viewer' && viewerPerms(request.resource.data))
-            || (request.resource.data.role == 'admin' && request.auth.token.email == 'khaled@mowazen-units.app'));
+            || (request.resource.data.role == 'admin' && request.auth.token.email == 'khaled@mowazen-units.app'))
+        // المدير بيعمل حساب بديل بكلمة سر مؤقتة لمستخدم نسي كلمة السر
+        || (isAdmin() && request.resource.data.resetFrom is string && request.resource.data.role != 'admin' && request.resource.data.active == true);
       allow update: if isAdmin()
         || (signedIn() && request.auth.uid == uid
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLogin', 'lastSeen', 'recoveryEmail']));
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLogin', 'lastSeen', 'recoveryEmail', 'mustChange'])
+            && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['mustChange']) || request.resource.data.mustChange == false));
       allow delete: if false;
     }
 
@@ -34,9 +37,9 @@ service cloud.firestore {
     match /usernames/{name} {
       allow get: if true;
       allow list: if false;
-      allow write: if signedIn() && request.resource.data.uid == request.auth.uid
+      allow write: if isAdmin() || (signedIn() && request.resource.data.uid == request.auth.uid
         && meDoc().data.username == name
-        && (!exists(/databases/$(database)/documents/usernames/$(name)) || resource.data.uid == request.auth.uid);
+        && (!exists(/databases/$(database)/documents/usernames/$(name)) || resource.data.uid == request.auth.uid));
     }
     // طلبات المساعدة: أي حد (حتى لو مش داخل) يبعت طلب، والمدير بس اللي يقراها ويحلها
     match /support/{id} {

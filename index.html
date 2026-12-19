@@ -70,7 +70,7 @@ h3{font-size:15px;color:var(--navy2);margin:12px 0 6px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .sp{flex:1}
 .mut{color:var(--mut);font-size:13px}
-input[type=text],input[type=password],input[type=number],input[type=tel],input[type=url],input[type=date],input[type=time],input[type=search],select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;color:var(--ink)}
+input[type=text],input[type=email],input[type=password],input[type=number],input[type=tel],input[type=url],input[type=date],input[type=time],input[type=search],select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;color:var(--ink)}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(192,154,62,.18)}
 textarea{min-height:80px;resize:vertical}
 label.f{display:block;font-size:13px;font-weight:700;color:var(--navy2);margin-bottom:3px}
@@ -474,6 +474,63 @@ body.noscroll{overflow:hidden}
  .xs.app .xstx{left:18px;top:auto;bottom:40px;transform:none}
  .xsar{display:none}
 }
+/* ===== لوحة التحكم بعد الدخول ===== */
+.top{background:linear-gradient(90deg,#14284b,#1b3563)!important;border-bottom:2px solid #c09a3e}
+.pgin{animation:xpg .35s ease-out}
+@keyframes xpg{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.xdash{position:relative;overflow:hidden;border-radius:20px;color:#fff;padding:22px 26px;min-height:128px;margin:4px 0 12px;box-shadow:0 14px 34px rgba(14,31,61,.25);display:flex;align-items:center}
+.xdbg{position:absolute;inset:0;background:radial-gradient(420px 260px at 90% 0%,rgba(230,198,110,.35),transparent 70%),radial-gradient(360px 260px at 0% 100%,rgba(61,139,253,.3),transparent 70%),linear-gradient(120deg,#1b3a6b,#14284b 50%,#0b1830);background-size:200% 200%;animation:xgrad 12s ease-in-out infinite alternate}
+@keyframes xgrad{from{background-position:0% 0%}to{background-position:100% 100%}}
+.xdemb{position:absolute;left:22px;top:50%;width:96px;height:96px;object-fit:contain;transform:translateY(-50%);opacity:.95;filter:drop-shadow(0 8px 18px rgba(0,0,0,.45));animation:xfloat 4.5s ease-in-out infinite}
+.xdtx{position:relative;z-index:1;padding-left:120px}
+.xdtx small{color:#cdd6e6;font-size:13px}
+.xdtx h1{margin:2px 0;font-size:28px;font-weight:900;color:#fff;line-height:1.3}
+.xdtx p{margin:0;color:#dbe4f2;font-size:14px}
+.xdrole{display:inline-block;background:linear-gradient(90deg,#e6c66e,#c09a3e);color:#14284b;font-weight:800;font-size:12px;padding:2px 12px;border-radius:14px;margin-left:6px}
+.xkpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.xkpi{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer;overflow:hidden;transition:transform .2s,box-shadow .2s;color:var(--ink)!important;text-decoration:none;display:block;animation:xup .5s cubic-bezier(.2,.8,.2,1) both}
+.xkpi:nth-child(2){animation-delay:.06s}.xkpi:nth-child(3){animation-delay:.12s}.xkpi:nth-child(4){animation-delay:.18s}.xkpi:nth-child(5){animation-delay:.24s}
+.xkpi:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(20,40,75,.14)}
+.xkpi:before{content:'';position:absolute;top:0;right:0;width:5px;height:100%;background:var(--kc,#c09a3e)}
+.xkpi.g{--kc:#1f9d55}.xkpi.b{--kc:#2456a6}.xkpi.o{--kc:#e08a00}.xkpi.p{--kc:#8a4fd1}.xkpi.c{--kc:#0aa3a3}
+.xki{position:absolute;left:12px;top:12px;font-size:26px;opacity:.9}
+.xkpi b{display:block;font-size:30px;font-weight:900;color:var(--navy);line-height:1.1}
+.xkpi small{color:var(--mut);font-size:12.5px;font-weight:700}
+.xqa{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:6px;scrollbar-width:none}.xqa::-webkit-scrollbar{display:none}
+.xqa a{flex:0 0 auto;width:96px;text-align:center;cursor:pointer;color:var(--ink)!important;text-decoration:none}
+.xqa a span{display:flex;width:58px;height:58px;margin:0 auto 5px;border-radius:18px;align-items:center;justify-content:center;font-size:26px;background:linear-gradient(145deg,#fff,#eef2f8);border:1px solid var(--line);box-shadow:0 4px 12px rgba(20,40,75,.08);transition:transform .2s,box-shadow .2s}
+.xqa a:first-child span{background:linear-gradient(145deg,#e6c66e,#c09a3e);border-color:#c09a3e}
+.xqa a:hover span{transform:translateY(-3px) scale(1.04);box-shadow:0 10px 20px rgba(20,40,75,.16)}
+.xqa a b{font-size:12px;font-weight:700}
+.xsbox2{position:static!important;margin:6px 0 14px!important}
+.xvis .xbars7{display:flex;gap:8px;align-items:flex-end;height:120px;margin-top:10px}
+.xbars7>div{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
+.xbars7 span{position:relative;display:block;width:70%;min-height:4px;border-radius:8px 8px 3px 3px;background:linear-gradient(#e6c66e,#c09a3e);animation:xbar .8s cubic-bezier(.2,.8,.2,1) both;transform-origin:bottom}
+.xbars7>div:last-child span{background:linear-gradient(#3d8bfd,#14284b)}
+.xbars7 em{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-style:normal;font-size:11px;font-weight:800;color:var(--navy)}
+.xbars7 small{font-size:11px;color:var(--mut);margin-top:4px}
+@keyframes xbar{from{transform:scaleY(0)}to{transform:none}}
+.xcat{transition:transform .2s,box-shadow .2s}.xcat:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(20,40,75,.12)}
+@media (max-width:640px){
+ .xdash{padding:18px;min-height:112px;border-radius:18px}.xdtx{padding-left:76px}.xdtx h1{font-size:21px}.xdtx p{font-size:12.5px}
+ .xdemb{width:62px;height:62px;left:14px}
+ .xkpis{grid-template-columns:1fr 1fr;gap:8px}.xkpi:last-child:nth-child(odd){grid-column:1/-1}.xkpi{padding:12px}.xkpi b{font-size:24px}.xki{font-size:20px}
+ .xqa a{width:78px}.xqa a span{width:52px;height:52px;font-size:23px;border-radius:16px}
+ .bnav{background:rgba(255,255,255,.92)!important;backdrop-filter:blur(10px)}
+ .bnav a.on i{background:#eef2f8;border-radius:12px;padding:2px 14px}
+}
+/* ===== حل مشاكل الدخول ===== */
+.pwrap{position:relative}.pwrap input{padding-left:44px!important;width:100%}
+.peye{position:absolute;left:4px;top:50%;transform:translateY(-50%);border:0;background:transparent;font-size:18px;width:38px;height:34px;border-radius:8px;cursor:pointer;opacity:.7}
+.peye:hover,.peye.on{opacity:1;background:#eef2f8}
+.xtip{display:flex;align-items:center;gap:12px;background:#eef6ff;border:1px solid #c9dcf5;border-radius:14px;padding:10px 14px;margin:0 0 12px;cursor:pointer}
+.xtip>span{font-size:26px}.xtip>div{flex:1}.xtip.warn{background:#fff6e0;border-color:#f0d38a}
+.xcred{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.xcred div{background:#f5f7fb;border:1px dashed #c09a3e;border-radius:12px;padding:10px;text-align:center}
+.xcred span{display:block;font-size:12px;color:var(--mut)}.xcred b{font-size:24px;color:var(--navy);letter-spacing:1px}
+.xsim{border-top:1px dashed var(--line);padding-top:6px;margin-top:6px}
+.xok{display:inline-block;background:#e3f6ea;color:#1f7a3f;font-weight:800;font-size:12px;padding:1px 8px;border-radius:10px}
+.tabs{flex-wrap:wrap;max-width:100%}
 
 </style>
 </head>
@@ -488,7 +545,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 </script>
 <script>
 // ================== برنامج وحدات موازن العقارية ==================
-const APP_VERSION = '2026.12.19-1627';
+const APP_VERSION = '2026.12.19-1756';
 const ADMIN_USERNAME = 'khaled';            // حساب المدير: khaled hadawy
 const EMAIL_DOMAIN = 'mowazen-units.app';   // بريد داخلي مخفي: username@mowazen-units.app
 const COMPANY = { name: 'شركة موازن للتطوير والاستثمار والتسويق العقاري والمقاولات', en: 'MAWAZEN', phones: ['01040535353', '01040624442'], fb: 'https://www.facebook.com/profile.php?id=61572497766727' };
@@ -617,6 +674,7 @@ async function makeFirebaseDB(cfg) {
     signUp: async (e, p) => { const r = await AU.createUserWithEmailAndPassword(auth, e, p); return { uid: r.user.uid, email: r.user.email }; },
     signOut: () => AU.signOut(auth),
     changePassword: p => AU.updatePassword(auth.currentUser, p),
+    auxCreate: async (e, p) => { const a2 = A.initializeApp(cfg, 'aux' + Date.now()); const au2 = AU.getAuth(a2); try { const r = await AU.createUserWithEmailAndPassword(au2, e, p); return r.user.uid; } finally { try { await AU.signOut(au2); } catch (x) { } try { await A.deleteApp(a2); } catch (x) { } } },
     sendReset: email => AU.sendPasswordResetEmail(auth, email),
     requestEmailChange: email => AU.verifyBeforeUpdateEmail(auth.currentUser, email),
     get: async (c, id) => { const s = await F.getDoc(d(c, id)); return s.exists() ? { id: s.id, ...s.data() } : null; },
@@ -662,6 +720,7 @@ function makeLocalDB() {
     signUp: async (e, p) => { if (st.acc[e]) { const x = new Error(); x.code = 'auth/email-already-in-use'; throw x; } if (p.length < 6) { const x = new Error(); x.code = 'auth/weak-password'; throw x; } const uid = rid(); st.acc[e] = { uid, p }; st.cur = { uid, email: e }; save(); fireAuth(); return st.cur; },
     signOut: async () => { st.cur = null; save(); fireAuth(); },
     changePassword: async p => { const a = st.acc[st.cur.email]; a.p = p; save(); },
+    auxCreate: async (e, p) => { if (st.acc[e]) { const x = new Error(); x.code = 'auth/email-already-in-use'; throw x; } const uid = rid(); st.acc[e] = { uid, p }; save(); return uid; },
     sendReset: async () => { }, requestEmailChange: async () => { },
     get: async (c, id) => { const v = co(c)[id]; return v ? clean({ id, ...v }) : null; },
     set: async (c, id, data, merge) => { co(c)[id] = merge ? { ...(co(c)[id] || {}), ...clean(data) } : clean(data); save(); emit(c); },
@@ -758,8 +817,10 @@ async function onAuth(u) {
   try {
     let me = await DB.get('users', u.uid);
     if (!me) { me = await createProfile(u, S.pendingProfile || { name: unameOf(u.email), phone: '' }); S.pendingProfile = null; }
+    if (!me.active && me.mergedInto) { $('#app').innerHTML = `<div class="auth"><div class="card"><h2>🔑 حسابك اتجدد</h2><p>المدير عملّك كلمة سر جديدة. ادخل بنفس اسم المستخدم <b class="ltr">${esc(me.username || '')}</b> و<b>كلمة السر الجديدة</b> اللي بعتهالك.</p><button class="btn p" onclick="App.logout(true)">رجوع لشاشة الدخول</button></div></div>`; return; }
     if (!me.active) { $('#app').innerHTML = `<div class="auth"><div class="card"><h2>الحساب موقوف</h2><p>تم إيقاف الحساب ده. كلّم مدير البرنامج.</p><button class="btn p" onclick="App.logout(true)">رجوع</button></div></div>`; return; }
     S.me = me;
+    if (S.pendingEmail) { const em = S.pendingEmail; S.pendingEmail = null; setTimeout(() => linkRecovery(em), 1200); }
     if (!SS.getItem('mwz_logged_' + u.uid)) { SS.setItem('mwz_logged_' + u.uid, '1'); await DB.update('users', u.uid, { lastLogin: Date.now(), lastSeen: Date.now() }).catch(() => { }); log('login', '', 'دخول من ' + device()); }
     S.subs.me = DB.listenDoc('users', u.uid, d => { if (!d) return; const was = S.me && S.me.active; S.me = d; if (was && !d.active) { toast('تم إيقاف حسابك من المدير', 'bad'); App.logout(true); return; } resubscribe(); refresh(); });
     resubscribe(true);
@@ -881,11 +942,12 @@ function refresh() {
 function render() {
   if (!S.me) return;
   S.pending = false; document.title = APP_NAME;
-  const v = S.view;
+  const v = S.view; S.fresh = S.lastView !== v + '|' + (S.arg || ''); S.lastView = v + '|' + (S.arg || '');
   const body = v === 'list' ? viewList() : v === 'unit' ? viewUnit() : (v === 'new' || v === 'edit') ? viewForm() : v === 'appts' ? viewAppts() : v === 'settings' ? viewSettings() : v === 'account' ? viewAccount() : v === 'people' ? viewPeople() : v === 'leads' ? viewLeads() : viewHome();
   const back = v === 'home' ? '' : backRow();
-  $('#app').innerHTML = `<div class="top" id="hdr"></div><div class="wrap v-${v}" id="main">${back}${body}</div>${bottomNav()}`;
+  $('#app').innerHTML = `<div class="top" id="hdr"></div><div class="wrap v-${v} ${S.fresh ? 'pgin' : ''}" id="main">${back}${body}</div>${bottomNav()}`;
   renderHeader();
+  if (S.fresh) { revealInit(); countUp(); }
   if (v === 'list') renderResults();
   if (v === 'unit' && S.arg) { ensureMedia(S.arg); renderGallery(); }
   if (v === 'edit' && S.arg) ensureMedia(S.arg);
@@ -918,6 +980,9 @@ function renderHeader() {
 }
 
 // ================== Auth view ==================
+const pwIn = (id, attrs = '') => `<div class="pwrap"><input type="password" id="${id}" dir="ltr" ${attrs}><button type="button" class="peye" tabindex="-1" onclick="App.peye('${id}',this)" title="إظهار / إخفاء كلمة السر">👁</button></div>`;
+const waTo = (phone, msg) => { let d = String(phone || '').replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('0')) d = '2' + d; else if (d.length === 10 && d.startsWith('1')) d = '20' + d; return 'https://wa.me/' + d + '?text=' + encodeURIComponent(msg); };
+const APP_URL = 'https://mawazenrealestate-bit.github.io/mawazen/';
 function renderAuth() {
   const t = S.authTab;
   $('#app').innerHTML = `<div class="auth"><div style="text-align:right"><a class="btn sm" onclick="App.goPublic()">→ رجوع لصفحة الوحدات</a></div><div class="logo">${LOGO}${BRAND}</div>
@@ -926,8 +991,8 @@ function renderAuth() {
     ${t === 'reg' ? `<div><label class="f">الاسم بالكامل</label><input type="text" id="a_name" required></div>` : ''}
     <div><label class="f">اسم المستخدم (بالإنجليزي)</label><input type="text" id="a_user" dir="ltr" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required placeholder="مثال: ahmed" oninput="App.userPreview(this.value)"><div class="mut" id="a_uprev"></div></div>
     ${t === 'reg' ? `<div><label class="f">رقم الموبايل</label><input type="tel" id="a_phone" dir="ltr"></div>` : ''}
-    <div><label class="f">كلمة المرور</label><input type="password" id="a_pass" dir="ltr" autocomplete="${t === 'login' ? 'current-password' : 'new-password'}" required></div>
-    ${t === 'reg' ? `<div><label class="f">تأكيد كلمة المرور</label><input type="password" id="a_pass2" dir="ltr" autocomplete="new-password" required></div><div class="mut">الحساب الجديد بيبدأ بصلاحية <b>مشاهد</b>. لو عايز تعرض وحداتك عندنا، المدير هيحوّل حسابك لـ<b>ناشر</b>.</div>` : ''}
+    <div><label class="f">كلمة المرور</label>${pwIn('a_pass', `autocomplete="${t === 'login' ? 'current-password' : 'new-password'}" required`)}</div>
+    ${t === 'reg' ? `<div><label class="f">تأكيد كلمة المرور</label>${pwIn('a_pass2', 'autocomplete="new-password" required')}</div><div><label class="f">إيميلك (جيميل مثلاً) — عشان لو نسيت كلمة السر ترجّعها بنفسك</label><input type="email" id="a_email" dir="ltr" placeholder="name@gmail.com" autocomplete="email"></div><div class="mut">الحساب الجديد بيبدأ بصلاحية <b>مشاهد</b>. لو عايز تعرض وحداتك عندنا، المدير هيحوّل حسابك لـ<b>ناشر</b>.</div>` : ''}
     <div class="err" id="a_err"></div>
     <button class="btn p" style="width:100%;padding:10px" id="a_btn">${t === 'login' ? 'دخول' : 'إنشاء الحساب'}</button>
   </form>
@@ -971,6 +1036,52 @@ function unitCard(u, pub) {
     <div class="xcb"><div class="xprice">${priceHTML(u)}</div><div class="xtt">${esc(unitTitle(u))}</div><div class="xloc">📍 ${esc(locLine(u))}</div>
     <div class="xspecs">${specIcons(u)}</div><div class="xfoot"><span class="xcode ltr">${esc(u.code)}</span>${pub && u.status === 'available' ? '' : stBadge(u.status)}</div>${!pub && isAdmin() && u.createdByName ? `<div class="xby">👤 الناشر: <b>${esc(u.createdByName)}</b>${userRoleName(u.createdBy)}</div>` : ''}</div></div>`;
 }
+// ================== لوحة التحكم (بعد الدخول) ==================
+const greet = () => { const h = new Date().getHours(); return h < 12 ? 'صباح الخير' : h < 17 ? 'نهارك سعيد' : 'مساء الخير'; };
+function dashHero() {
+  const n = (S.me?.name || '').trim().split(/\s+/)[0] || '';
+  const d = new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  return `<div class="xdash"><div class="xdbg"></div><img class="xdemb" src="${LOGO_SRC}" alt=""><div class="xdtx"><small>📅 ${d}</small><h1>${greet()} يا ${esc(n)} 👋</h1><p><span class="xdrole">${ROLES[S.me?.role] || ''}</span> لوحة تحكم موازن العقارية</p></div></div>`;
+}
+function dashKPIs() {
+  const all = S.units, staff = isAdmin() || S.me?.role === 'employee';
+  const m0 = new Date(); m0.setDate(1); m0.setHours(0, 0, 0, 0);
+  const t0 = new Date(); t0.setHours(0, 0, 0, 0); const t1 = +t0 + 864e5;
+  const k = [['🏠', all.filter(u => u.status === 'available').length, 'وحدة متاحة', "App.openList({status:'available'})", 'g'],
+  ['✅', all.filter(u => (u.status === 'sold' || u.status === 'rented') && (u.updatedAt || 0) >= +m0).length, 'اتباعت / اتأجرت الشهر ده', "App.openList({})", 'b']];
+  if (staff) k.push(['📩', leadsNew().length, 'طلبات عملاء جديدة', "App.go('leads')", 'o']);
+  if (can('appts')) k.push(['📅', S.appts.filter(a => !a.done && a.at >= +t0 && a.at < t1).length, 'مواعيد النهارده', "App.go('appts')", 'p']);
+  if (isAdmin()) k.push(['👀', S.stats ? S.stats.today : '…', 'زوار صفحة العملاء النهارده', "App.go('people')", 'c']);
+  if (isPub()) k.push(['⏳', all.filter(u => u.approved === false).length, 'مستنية موافقة المدير', "App.openList({})", 'o']);
+  return `<div class="xkpis">${k.map(([i, n, l, a, c]) => `<a class="xkpi ${c}" onclick="${a}"><span class="xki">${i}</span><b ${typeof n === 'number' && S.fresh ? `data-n="${n}"` : ''}>${typeof n === 'number' && S.fresh ? 0 : n}</b><small>${l}</small></a>`).join('')}</div>`;
+}
+function dashActions() {
+  const staff = isAdmin() || S.me?.role === 'employee', a = [];
+  if (can('add')) a.push(['➕', 'وحدة جديدة', "App.go('new')"]);
+  a.push(['🔍', 'كل الوحدات', 'App.openList({})']);
+  if (staff) a.push(['📩', 'طلبات العملاء', "App.go('leads')"]);
+  if (can('appts')) a.push(['📅', 'المواعيد', "App.go('appts')"]);
+  if (staff) a.push(['👥', 'الأعضاء', "App.go('people')"]);
+  if (isAdmin()) a.push(['📢', 'الإعلانات', "S.settingsTab='ads';App.go('settings')"]);
+  a.push(['🌐', 'صفحة العملاء', "window.open('./?catalog','_blank')"]);
+  return `<div class="xqa">${a.map(([i, l, f]) => `<a onclick="${f}"><span>${i}</span><b>${l}</b></a>`).join('')}</div>`;
+}
+function dashVisits() {
+  if (!isAdmin()) return '';
+  if (!S.stats && !S.statsLoading) { S.statsLoading = true; loadStats().then(() => { S.statsLoading = false; if (S.view === 'home') render(); }); }
+  const d = (S.stats && S.stats.days) || [];
+  if (!d.length) return '';
+  const mx = Math.max(1, ...d), names = d.map((_, i) => new Date(Date.now() - (6 - i) * 864e5).toLocaleDateString('ar-EG', { weekday: 'short' }));
+  return `<div class="card xvis"><div class="row"><b>👀 زوار صفحة العملاء — آخر 7 أيام</b><span class="sp"></span><span class="mut">الإجمالي: <b>${fmt(S.stats.week || 0)}</b></span></div><div class="xbars7">${d.map((n, i) => `<div><span style="height:${Math.round(n / mx * 100)}%"><em>${n}</em></span><small>${names[i]}</small></div>`).join('')}</div></div>`;
+}
+function countUp() {
+  document.querySelectorAll('[data-n]').forEach(e => { const n = +e.dataset.n; if (!(n > 0)) { e.textContent = n || 0; return; } const t0 = performance.now(), D = 900; const st = t => { const p = Math.min(1, (t - t0) / D); e.textContent = Math.round(n * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(st); }; requestAnimationFrame(st); e.removeAttribute('data-n'); });
+}
+function accountTips() {
+  if (S.me.mustChange) return `<div class="xtip warn" onclick="App.go('account')"><span>🔑</span><div><b>إنت داخل بكلمة سر مؤقتة</b><br><span class="mut">غيّرها لكلمة سر تفتكرها من «حسابي» — دوس هنا</span></div></div>`;
+  if (!S.me.recoveryEmail && !LS.getItem('mwz_tip_mail_' + S.auth.uid)) return `<div class="xtip"><span>📧</span><div onclick="App.go('account')"><b>ضيف إيميلك عشان ترجّع حسابك بنفسك</b><br><span class="mut">لو نسيت كلمة السر في أي وقت، يوصلك رابط على الإيميل — دوس هنا</span></div><a class="btn sm" onclick="event.stopPropagation();LS.setItem('mwz_tip_mail_${S.auth.uid}','1');render()">×</a></div>`;
+  return '';
+}
 function viewHome() {
   const all = S.units, C = cfg();
   const types = [...new Set(Object.values(C.types).flat().map(t => t.n))];
@@ -978,8 +1089,8 @@ function viewHome() {
   const latest = [...all].sort(byNew).slice(0, 8);
   const up = S.appts.filter(a => !a.done && a.at < Date.now() + 7 * 864e5).slice(0, 4);
   const hop = S.hop || '';
-  return `<div class="xhero"><div class="xhin"><h1>${SLOGAN}</h1><p>شقق، أراضي، عمارات، محلات، مكاتب ومصانع — مدينة بدر والقاهرة الجديدة</p></div>
-   <form class="xsbox" onsubmit="event.preventDefault();App.homeSearch()">
+  return `${dashHero()}${accountTips()}${dashKPIs()}${dashActions()}
+   <form class="xsbox xsbox2" onsubmit="event.preventDefault();App.homeSearch()">
     <div class="xstabs">${[['', 'الكل'], ['بيع', 'بيع'], ['تأجير', 'إيجار'], ['وساطة', 'وساطة'], ['إدارة', 'إدارة']].map(([v, n]) => `<span class="${hop === v ? 'on' : ''}" onclick="App.setHop('${v}')">${n}</span>`).join('')}</div>
     <div class="xsf">
      <label class="xfld wide"><small>ابحث</small><input id="hq" type="search" placeholder="${isAdmin() ? 'الكود أو المنطقة أو اسم المالك…' : 'الكود أو المنطقة أو النوع…'}"></label>
@@ -987,14 +1098,15 @@ function viewHome() {
      <label class="xfld"><small>المنطقة</small><select id="hdist"><option value="">الكل</option>${dists.map(t => `<option>${esc(t)}</option>`).join('')}</select></label>
      <label class="xfld"><small>السعر لحد</small><select id="hprice"><option value="">أي سعر</option>${PRICE_STEPS.map(p => `<option value="${p}">${fmtM(p)}</option>`).join('')}</select></label>
      <label class="xfld"><small>الغرف</small><select id="hrooms"><option value="">أي عدد</option>${[1, 2, 3, 4, 5].map(r => `<option value="${r}">${r}+</option>`).join('')}</select></label>
-     <button class="xsbtn">🔍 بحث</button></div></form></div>
+     <button class="xsbtn">🔍 بحث</button></div></form>
+  ${dashVisits()}
   <div class="xcats">${CATS.map(c => `<a class="xcat" onclick="App.openList({cat:'${c.k}'})"><span class="i">${c.i}</span><b>${c.n}</b><small>${all.filter(c.m).length} وحدة</small></a>`).join('')}</div>
   ${staffVideoBanner()}
   ${canShowInstall() && !LS.getItem('mwz_inst_x') ? `<div class="xinst"><img src="icon-192.png" alt="" onerror="this.remove()"><div><b>نزّل أيقونة «موازن العقارية» على جهازك</b><br><span class="mut">تفتح البرنامج بضغطة من الكمبيوتر أو الموبايل</span></div><span class="sp"></span><a class="btn g" onclick="App.install()">📥 تثبيت</a><a class="btn sm" onclick="LS.setItem('mwz_inst_x','1');render()">×</a></div>` : ''}
   ${isAdmin() && pendingUnits().length ? `<div class="xhrow"><h2>⏳ وحدات من ناشرين مستنية موافقتك (${pendingUnits().length})</h2></div><div class="xcards">${pendingUnits().map(u => unitCard(u)).join('')}</div>` : ''}
   ${can('appts') && up.length ? `<div class="card xappts"><div class="row"><b>📅 المواعيد القريبة</b><span class="sp"></span><a class="btn sm" onclick="App.go('appts')">كل المواعيد</a></div><ul class="apl">${up.map(apptLine).join('')}</ul></div>` : ''}
   <div class="xhrow"><h2>${isPub() ? 'وحداتي' : 'أحدث الوحدات'}</h2><span class="sp"></span><a class="btn sm" href="./?catalog" target="_blank" rel="noopener">🌐 صفحة العملاء</a>${can('add') ? `<a class="btn g sm" onclick="App.go('new')">+ أضف وحدة</a>` : ''}<a class="btn sm" onclick="App.openList({})">عرض الكل (${all.length}) ←</a></div>
-  ${latest.length ? `<div class="xcards">${latest.map(u => unitCard(u)).join('')}</div>` : `<div class="empty">لسه مفيش وحدات${can('add') ? ` — <a onclick="App.go('new')">أضف أول وحدة</a>` : ''}</div>`}
+  ${latest.length ? `<div class="xcards ${S.fresh ? 'rvl' : ''}">${latest.map(u => unitCard(u)).join('')}</div>` : `<div class="empty">لسه مفيش وحدات${can('add') ? ` — <a onclick="App.go('new')">أضف أول وحدة</a>` : ''}</div>`}
   ${isPub() ? `<p class="mut" style="margin-top:12px">حسابك: <b>ناشر</b> — بتشوف وحداتك بس. أي وحدة تضيفها أو تعدّلها بتظهر للعملاء بعد موافقة المدير.</p>` : ''}
   ${S.me.role === 'viewer' ? `<p class="mut" style="margin-top:12px">صلاحيتك: مشاهد — تقدر تبحث وتشوف الوحدات. لو محتاج صلاحيات أكتر كلّم المدير.</p>` : ''}`;
 }
@@ -1341,16 +1453,16 @@ const digits = p => String(p || '').replace(/\D/g, '').slice(-9);
 function lev(a, b) { a = a || ''; b = b || ''; const m = a.length, n = b.length; if (!m) return n; if (!n) return m; let prev = Array.from({ length: n + 1 }, (_, j) => j); for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; } return prev[n]; }
 function similarUsers(username, name, phone, exceptId) {
   const un = normUser(username), nm = norm(name), ph = digits(phone);
-  return S.users.filter(u => u.id !== exceptId && ((un && (u.username === un || lev(u.username, un) <= 2)) || (ph.length >= 8 && digits(u.phone) === ph) || (nm && nm.length >= 3 && (norm(u.name).includes(nm) || nm.includes(norm(u.name)) || lev(norm(u.name), nm) <= 2))));
+  return S.users.filter(u => u.id !== exceptId && !u.mergedInto && ((un && (u.username === un || lev(u.username, un) <= 2)) || (ph.length >= 8 && digits(u.phone) === ph) || (nm && nm.length >= 3 && (norm(u.name).includes(nm) || nm.includes(norm(u.name)) || lev(norm(u.name), nm) <= 2))));
 }
 const userChip = u => `<span class="uchip">🔑 <b class="ltr">${esc(u.username)}</b> — ${esc(u.name)}${u.active ? '' : ' (موقوف)'}</span>`;
 function setSupport() {
   const nu = newUsers(), open = supportNew(), done = (S.support || []).filter(x => x.status !== 'new').slice(0, 30);
   const row = x => { const sim = similarUsers(x.username, x.name, x.phone); return `<tr><td class="nowrap">${fmtDT(x.at)}</td>
     <td style="min-width:150px"><b>${esc(x.name || '—')}</b>${x.phone ? '<br>' + phoneLinks(x.phone) : ''}<div class="mut">${x.kind === 'error' ? '⚙️ تقرير تلقائي' : x.kind === 'login' ? '🔐 مشكلة دخول' : '💬 طلب مساعدة'}</div></td>
-    <td style="min-width:200px">${x.username ? `جرّب: <b class="ltr">${esc(x.username)}</b>` : ''}${sim.length ? `<div style="margin-top:4px">الحسابات المطابقة:<br>${sim.map(userChip).join('<br>')}</div>` : (x.kind === 'login' ? '<div class="late">مفيش حساب مطابق — غالباً ما عملش حساب، أو كتب اسم غلط</div>' : '')}</td>
+    <td style="min-width:260px">${x.username ? `جرّب: <b class="ltr">${esc(x.username)}</b>` : ''}${sim.length ? `<div style="margin-top:4px">الحسابات المطابقة:${sim.slice(0, 4).map(u => `<div class="xsim">${userChip(u)}${phoneMatch(u.phone, x.phone) ? ' <span class="xok">✅ الرقم مطابق</span>' : ''}${x.status === 'new' ? `<div class="row" style="margin-top:4px"><a class="btn sm g" onclick="App.tempPass('${u.id}','${x.id}')">🔑 كلمة سر مؤقتة</a><a class="btn sm" onclick="App.sendUsername('${u.id}','${esc(x.phone || '')}','${x.id}')">💬 ابعتله اسم المستخدم</a></div>` : ''}</div>`).join('')}</div>` : (x.kind === 'login' ? '<div class="late">مفيش حساب مطابق — غالباً ما عملش حساب، أو كتب اسم غلط. كلّمه وقوله يعمل حساب جديد.</div>' : '')}</td>
     <td style="white-space:pre-wrap;min-width:220px">${esc(x.message)}</td><td class="mut" style="min-width:120px">${esc(x.device || '')}<br><span class="ltr">${esc(x.version || '')}</span></td>
-    <td style="min-width:110px">${x.status === 'new' ? `<a class="btn sm g" onclick="App.resolveSupport('${x.id}')">✓ اتحلت</a>` : `✅ ${esc(x.resolvedBy || '')}<br><span class="mut">${fmtDT(x.resolvedAt)}</span>${x.note ? `<div style="white-space:pre-wrap">${esc(x.note)}</div>` : ''}`}</td></tr>`; };
+    <td style="min-width:110px">${x.status === 'new' ? `<div class="row">${x.phone ? `<a class="btn sm" href="${waTo(x.phone, 'السلام عليكم يا ' + (x.name || '') + '، بخصوص مشكلة الدخول على برنامج موازن العقارية:')}" target="_blank" rel="noopener">💬 كلّمه</a>` : ''}<a class="btn sm" onclick="App.supDel('${x.id}')" title="شيل الطلب من القائمة">🗑 مسح</a></div>` : `✅ ${esc(x.resolvedBy || '')}<br><span class="mut">${fmtDT(x.resolvedAt)}</span>${x.note ? `<div style="white-space:pre-wrap">${esc(x.note)}</div>` : ''}`}</td></tr>`; };
   const head = '<tr><th>الوقت</th><th>من</th><th>الحساب</th><th>المشكلة</th><th>الجهاز</th><th>الحالة</th></tr>';
   return `<h2>👤 حسابات جديدة محتاجة تحدد صلاحيتها (${nu.length})</h2>
   ${nu.length ? `<div class="scroll"><table class="t"><tr><th>الاسم</th><th>اسم المستخدم</th><th>التليفون</th><th>اتعمل</th><th>تنبيه</th><th></th></tr>${nu.map(u => { const sim = similarUsers(u.username, u.name, u.phone, u.id); return `<tr><td><b>${esc(u.name)}</b></td><td><b class="ltr">${esc(u.username)}</b></td><td>${u.phone ? phoneLinks(u.phone) : ''}</td><td class="nowrap">${fmtDT(u.createdAt)}</td>
@@ -1361,17 +1473,18 @@ function setSupport() {
   <h2>🛟 طلبات المساعدة والمشاكل (${open.length})</h2>
   ${open.length ? `<div class="scroll"><table class="t">${head}${open.map(row).join('')}</table></div>` : '<div class="mut">مفيش طلبات جديدة</div>'}
   ${done.length ? `<details style="margin-top:12px"><summary class="btn sm">اللي اتحل (${done.length})</summary><div class="scroll" style="margin-top:8px"><table class="t">${head}${done.map(row).join('')}</table></div></details>` : ''}
-  <div class="warnbox" style="margin-top:12px"><b>لو موظف نسي كلمة المرور:</b> لو ضايف إيميل استرجاع من «حسابي» يقدر يدوس «نسيت كلمة المرور؟» ويغيّرها بنفسه. لو مش ضايف: أوقف حسابه القديم، وخليه يعمل حساب جديد.</div>`;
+  <div class="warnbox" style="margin-top:12px"><b>لو حد نسي كلمة المرور:</b> دوس <b>«🔑 كلمة سر مؤقتة»</b> جنب حسابه وابعتهاله على الواتساب — بيدخل بنفس اسم المستخدم وكل وحداته معاه. ولو ضايف إيميل في «حسابي» يقدر يرجّعها بنفسه من «نسيت كلمة المرور؟».</div>`;
 }
 const online = u => u.lastSeen && Date.now() - u.lastSeen < 4 * 60000;
+const phoneMatch = (a, b) => { const x = digits(a), y = digits(b); return x.length >= 8 && x === y; };
 function setUsers() {
   const RO = { admin: 0, employee: 1, publisher: 2, viewer: 3 };
-  const list = [...S.users].sort((a, b) => (RO[a.role] ?? 4) - (RO[b.role] ?? 4) || (a.name || '').localeCompare(b.name || ''));
+  const list = [...S.users].filter(u => !u.mergedInto).sort((a, b) => (RO[a.role] ?? 4) - (RO[b.role] ?? 4) || (a.name || '').localeCompare(b.name || ''));
   const on = list.filter(online);
   return `<div class="card"><b>🟢 المتصلين الآن (${on.length}):</b> ${on.map(u => esc(u.name)).join('، ') || '<span class="mut">محدش</span>'}</div>
   <div class="mut" style="margin-bottom:6px">أي موظف يقدر يعمل حساب لنفسه من شاشة الدخول، وبيبدأ «مشاهد». غيّر نوعه هنا، وعلّم الصلاحيات اللي تحبها. التغيير بيتطبق فوراً.</div>
   <div class="scroll"><table class="t"><tr><th>المستخدم</th><th>النوع</th><th>الصلاحيات</th><th>الحالة</th><th>آخر دخول</th></tr>
-  ${list.map(u => { const self = u.id === S.auth.uid; const dup = similarUsers(u.username, u.name, u.phone, u.id); return `<tr><td style="min-width:190px"><b>${esc(u.name)}</b><br><span class="uchip">🔑 <b class="ltr">${esc(u.username)}</b></span>${u.phone ? `<br><span class="mut ltr">${esc(u.phone)}</span>` : ''}${u.recoveryEmail ? `<br><span class="mut">📧 ${esc(u.recoveryEmail)}</span>` : ''}${dup.length ? `<div class="late" style="font-size:12px">⚠️ ممكن يكون نفس الشخص: ${dup.map(x => esc(x.username)).join('، ')}</div>` : ''}</td>
+  ${list.map(u => { const self = u.id === S.auth.uid; const dup = similarUsers(u.username, u.name, u.phone, u.id); return `<tr><td style="min-width:190px"><b>${esc(u.name)}</b><br><span class="uchip">🔑 <b class="ltr">${esc(u.username)}</b></span>${u.phone ? `<br><span class="mut ltr">${esc(u.phone)}</span>` : ''}${u.recoveryEmail ? `<br><span class="mut">📧 ${esc(u.recoveryEmail)}</span>` : ''}${!self && u.role !== 'admin' ? `<br><a class="btn sm" style="margin-top:4px" onclick="App.tempPass('${u.id}')">🔑 كلمة سر مؤقتة</a>` : ''}${dup.length ? `<div class="late" style="font-size:12px">⚠️ ممكن يكون نفس الشخص: ${dup.map(x => esc(x.username)).join('، ')}</div>` : ''}</td>
     <td><select style="width:auto" ${self ? 'disabled' : ''} onchange="App.setRole('${u.id}',this.value)">${Object.entries(ROLES).map(([k, n]) => `<option value="${k}" ${u.role === k ? 'selected' : ''}>${n}</option>`).join('')}</select></td>
     <td style="min-width:260px">${u.role === 'admin' ? '<span class="mut">كل الصلاحيات</span>' : PERMS.map(p => `<label class="chip ${(u.perms || {})[p.k] ? 'on' : ''}"><input type="checkbox" style="display:none" ${(u.perms || {})[p.k] ? 'checked' : ''} onchange="App.setPerm('${u.id}','${p.k}',this.checked)">${p.n}</label>`).join('')}</td>
     <td>${self ? 'أنت' : `<label class="chip ${u.active ? 'on' : ''}"><input type="checkbox" style="display:none" ${u.active ? 'checked' : ''} onchange="App.setActive('${u.id}',this.checked)">${u.active ? 'شغّال' : 'موقوف'}</label>`}<br><span class="dot ${online(u) ? 'on' : ''}"></span><span class="mut">${online(u) ? 'متصل الآن' : (u.lastSeen ? 'آخر ظهور ' + relDay(u.lastSeen) + ' ' + fmtTime(u.lastSeen) : '')}</span></td>
@@ -1463,7 +1576,7 @@ async function loadStats() {
   try {
     const days = [...Array(7)].map((_, i) => dayKey(Date.now() - i * 864e5));
     const [v, ...ds] = await Promise.all([DB.get('stats', 'visits').catch(() => null), ...days.map(d => DB.get('visits_days', d).catch(() => null))]);
-    S.stats = { total: v?.n || 0, devices: v?.devices || 0, today: ds[0]?.n || 0, week: ds.reduce((a, x) => a + (x?.n || 0), 0) };
+    S.stats = { total: v?.n || 0, devices: v?.devices || 0, today: ds[0]?.n || 0, week: ds.reduce((a, x) => a + (x?.n || 0), 0), days: ds.map(x => x?.n || 0).reverse() };
     const [sc, sd, uv] = await Promise.all([DB.getAll('src_counts').catch(() => []), DB.getGte('src_days', 'd', days[6]).catch(() => []), DB.getAll('unit_views').catch(() => [])]);
     const wk = {}; sd.forEach(x => wk[x.s] = (wk[x.s] || 0) + (x.n || 0));
     S.stats.src = Object.keys(SRC_NAMES).map(k => ({ k, total: (sc.find(x => x.id === k) || {}).n || 0, week: wk[k] || 0 })).filter(x => x.total || x.week).sort((a, b) => b.week - a.week || b.total - a.total);
@@ -1549,10 +1662,20 @@ function recordVisit() {
     DB.incr('src_days', d + '_' + src, ['n'], { d, s: src }).catch(() => { });
   } catch (e) { }
 }
+async function linkRecovery(em, quiet) {
+  if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(em)) { toast('اكتب إيميل صحيح', 'bad'); return; }
+  if (em.endsWith('@' + EMAIL_DOMAIN)) return;
+  try {
+    await DB.requestEmailChange(em);
+    await DB.update('users', S.auth.uid, { recoveryEmail: em });
+    await DB.set('usernames', S.me.username, { uid: S.auth.uid, email: em });
+    toast(`✅ بعتنا إيميل تأكيد على <span class="ltr">${esc(em)}</span> — افتحه ودوس الرابط عشان يتفعّل.`, 'ok', '', 12000);
+  } catch (x) { const c = x.code || ''; toast(/email-already-in-use/.test(c) ? 'الإيميل ده مستخدم في حساب تاني' : /invalid-(new-)?email/.test(c) ? 'الإيميل مش صحيح' : /requires-recent-login/.test(c) ? 'اخرج وادخل تاني وبعدين ضيف الإيميل' : authErr(x), 'bad', '', 8000); }
+}
 function viewAccount() {
   return `<h1>حسابي</h1><div class="card"><div class="kv"><div><span>الاسم</span><span>${esc(S.me.name)}</span></div><div><span>اسم المستخدم</span><span class="ltr">${esc(S.me.username)}</span></div><div><span>النوع</span><span>${ROLES[S.me.role]}</span></div>
    <div><span>الصلاحيات</span><span>${S.me.role === 'admin' ? 'كل الصلاحيات' : PERMS.filter(p => can(p.k)).map(p => p.n).join('، ') || 'مشاهدة وبحث فقط'}</span></div></div></div>
-  <div class="card"><h3>تغيير كلمة المرور</h3><div class="grid"><div><label class="f">كلمة المرور الجديدة</label><input type="password" id="np1" dir="ltr"></div><div><label class="f">تأكيدها</label><input type="password" id="np2" dir="ltr"></div></div>
+  <div class="card"><h3>تغيير كلمة المرور</h3><div class="grid"><div><label class="f">كلمة المرور الجديدة</label>${pwIn('np1', 'autocomplete="new-password"')}</div><div><label class="f">تأكيدها</label>${pwIn('np2', 'autocomplete="new-password"')}</div></div>
   <div class="err" id="np_err"></div><button class="btn p" onclick="App.changePass()">حفظ كلمة المرور</button></div>
   <div class="card"><h3>📧 إيميل استرجاع كلمة المرور</h3>
    <p>${S.me.recoveryEmail ? `الإيميل المسجّل: <b class="ltr">${esc(S.me.recoveryEmail)}</b> — لو نسيت كلمة المرور، دوس «نسيت كلمة المرور؟» في شاشة الدخول ويوصلك رابط على الإيميل ده.` : 'ضيف إيميلك الحقيقي (جيميل مثلاً) عشان لو نسيت كلمة المرور تقدر تغيّرها بنفسك.'}</p>
@@ -1632,18 +1755,38 @@ const App = {
     if (/[\u0600-\u06FF]/.test(raw)) { e.textContent = 'اسم المستخدم بيتكتب بالإنجليزي (مش اسمك بالعربي)'; return; }
     if (u.length < 3) { e.textContent = 'اكتب اسم المستخدم'; return; }
     b.disabled = true; e.textContent = '';
-    try { await DB.signIn(userEmail(u), p); }
+    let m = null; try { m = await DB.get('usernames', u); } catch (y) { }
+    try { if (m && m.email && m.email !== userEmail(u)) { try { await DB.signIn(m.email, p); } catch (y) { await DB.signIn(userEmail(u), p); } } else await DB.signIn(userEmail(u), p); }
     catch (x) {
       let ok = false;
-      if (/invalid-credential|wrong-password|user-not-found|invalid-login/.test(x.code || '')) { try { const m = await DB.get('usernames', u); if (m && m.email) { await DB.signIn(m.email, p); ok = true; } } catch (y) { } }
       if (!ok) { e.innerHTML = esc(authErr(x)) + `<br>اتأكد إنك كاتب <b>اسم المستخدم</b> مش اسمك. <a onclick="App.helpForm()" style="cursor:pointer;text-decoration:underline">ابعت للمدير</a>`; b.disabled = false; }
     }
   },
   async forgot() {
-    const v = await dlg({ title: 'نسيت كلمة المرور', text: 'اكتب اسم المستخدم بتاعك:', input: true, value: normUser($('#a_user')?.value || ''), ok: 'ابعت رابط' }); if (!v) return;
-    const u = normUser(v); let m = null; try { m = await DB.get('usernames', u); } catch (e) { }
-    if (m && m.email) { try { await DB.sendReset(m.email); const [a, d] = m.email.split('@'); toast(`✅ بعتنا رابط تغيير كلمة المرور على <span class="ltr">${esc(a.slice(0, 2))}***@${esc(d)}</span><br>بص في الإيميل (وفي الـ Spam).`, 'ok', '', 12000); } catch (e) { toast(authErr(e), 'bad'); } }
-    else modal(`<h2>الحساب ده مالوش إيميل استرجاع</h2><p>ابعت طلب للمدير، وهو هيساعدك (غالباً هيوقف الحساب القديم وتعمل حساب جديد).</p><div class="row"><a class="btn g" onclick="App.helpForm('${esc(u)}')">ابعت للمدير</a><a class="btn" onclick="App.closeModal()">إلغاء</a></div>`);
+    const v = await dlg({ title: '🔑 نسيت كلمة المرور', text: 'اكتب <b>اسم المستخدم</b> أو <b>الإيميل</b> اللي ربطته بحسابك:', input: true, value: normUser($('#a_user')?.value || ''), ok: 'التالي' }); if (!v) return;
+    const raw = v.trim().toLowerCase();
+    if (raw.includes('@')) {
+      try { await DB.sendReset(raw); } catch (e) { if (!/user-not-found|invalid-email/.test(e.code || '')) { toast(authErr(e), 'bad'); return; } }
+      modal(`<h2>📧 بص على الإيميل</h2><p>لو الإيميل <b class="ltr">${esc(raw)}</b> مربوط بحساب، هيوصلك عليه رابط تغيير كلمة المرور خلال دقيقة (بص كمان في الـ Spam).</p><p class="mut">ما وصلكش حاجة؟ ارجع لحسابك برقم الموبايل.</p><div class="row"><a class="btn g" onclick="App.closeModal();App.phoneRecover('')">📱 برقم الموبايل</a><a class="btn" onclick="App.closeModal()">تمام</a></div>`); return;
+    }
+    const u = normUser(raw); let m = null; try { m = await DB.get('usernames', u); } catch (e) { }
+    if (m && m.email && !m.email.endsWith('@' + EMAIL_DOMAIN)) { try { await DB.sendReset(m.email); const [a, d] = m.email.split('@'); modal(`<h2>📧 بعتنالك رابط</h2><p>بعتنا رابط تغيير كلمة المرور على <b class="ltr">${esc(a.slice(0, 2))}***@${esc(d)}</b>. افتحه وغيّر كلمة السر، وبعدين ادخل بـ <b class="ltr">${esc(u)}</b> وكلمة السر الجديدة.</p><p class="mut">بص في الـ Spam لو ما لقيتوش.</p><div class="row"><a class="btn" onclick="App.closeModal()">تمام</a><a class="btn sm" onclick="App.closeModal();App.phoneRecover('${esc(u)}')">مش عندي الإيميل ده</a></div>`); } catch (e) { toast(authErr(e), 'bad'); } }
+    else App.phoneRecover(u);
+  },
+  phoneRecover(u) {
+    modal(`<h2>📱 ارجع لحسابك برقم الموبايل</h2><p class="mut">اكتب اسم المستخدم ورقم الموبايل اللي سجلت بيه. لو الرقم مطابق لحسابك، المدير هيبعتلك كلمة سر جديدة على الواتساب.</p><div class="grid">
+      <div><label class="f">اسم المستخدم (لو فاكره)</label><input type="text" id="pr_user" dir="ltr" value="${esc(u || '')}" autocapitalize="none"></div>
+      <div><label class="f">رقم الموبايل</label><input type="tel" id="pr_phone" dir="ltr" placeholder="01xxxxxxxxx"></div>
+      <div class="full"><label class="f">اسمك</label><input type="text" id="pr_name"></div></div>
+      <div class="err" id="pr_err"></div><div class="row"><button class="btn g" id="pr_btn" onclick="App.sendPhoneRecover()">إرسال</button><a class="btn" onclick="App.closeModal()">إلغاء</a></div>`);
+  },
+  async sendPhoneRecover() {
+    const username = normUser($('#pr_user').value), phone = $('#pr_phone').value.trim(), name = $('#pr_name').value.trim(), e = $('#pr_err');
+    if (phone.replace(/\D/g, '').length < 8) { e.textContent = 'اكتب رقم الموبايل'; return; }
+    if (!name) { e.textContent = 'اكتب اسمك'; return; }
+    $('#pr_btn').disabled = true;
+    try { await DB.add('support', { kind: 'login', name: name.slice(0, 150), phone: phone.slice(0, 40), username: username.slice(0, 60), message: 'نسيت كلمة المرور — طلب استرجاع برقم الموبايل', device: device(), version: APP_VERSION, at: Date.now(), status: 'new' }); App.closeModal(); modal(`<h2>✅ طلبك وصل للمدير</h2><p>هيتأكد من رقمك ويبعتلك كلمة سر جديدة على الواتساب على <b class="ltr">${esc(phone)}</b>.</p><div class="row"><a class="btn" onclick="App.closeModal()">تمام</a></div>`); }
+    catch (x) { e.textContent = authErr(x); $('#pr_btn').disabled = false; }
   },
   helpForm(un) {
     const lu = S.me ? S.me.username : (un || normUser($('#a_user')?.value || ''));
@@ -1725,7 +1868,8 @@ const App = {
     try { await DB.update('support', id, { status: 'done', resolvedBy: S.me.name, resolvedAt: Date.now(), note: note || '' }); await log('support', '', 'حل طلب مساعدة' + (note ? ': ' + note : '')); } catch (x) { toast(authErr(x), 'bad'); }
   },
   async markReviewed(uid) { try { await DB.update('users', uid, { reviewed: true }); } catch (x) { toast(authErr(x), 'bad'); } },
-  async setRecovery() {
+  async setRecovery() { return linkRecovery(($('#rec_email').value || '').trim().toLowerCase()); },
+  async _setRecoveryOld() {
     const em = ($('#rec_email').value || '').trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(em)) { toast('اكتب إيميل صحيح', 'bad'); return; }
     if (em.endsWith('@' + EMAIL_DOMAIN)) return;
@@ -1744,6 +1888,9 @@ const App = {
     if (p.length < 6) { e.textContent = 'كلمة المرور 6 حروف أو أرقام على الأقل'; return; }
     if (p !== p2) { e.textContent = 'كلمتين المرور مش زي بعض'; return; }
     b.disabled = true; e.textContent = '';
+    const em0 = ($('#a_email')?.value || '').trim().toLowerCase();
+    if (em0 && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(em0)) { e.textContent = 'الإيميل مش مكتوب صح — صححه أو سيبه فاضي'; return; }
+    S.pendingEmail = em0 || null;
     try { S.pendingProfile = { name, phone: ph }; await DB.signUp(userEmail(u), p); }
     catch (x) { S.pendingProfile = null; e.textContent = authErr(x); b.disabled = false; }
   },
@@ -1944,7 +2091,7 @@ const App = {
     if (!v && !await confirmD(`إيقاف حساب ${u.name}؟ مش هيقدر يدخل البرنامج لحد ما ترجّعه.`)) { render(); return; }
     try { await DB.update('users', uid, { active: v, reviewed: true }); await log('user', '', `${u.name}: ${v ? 'تفعيل الحساب' : 'إيقاف الحساب'}`); } catch (x) { toast(authErr(x), 'bad'); }
   },
-  async changePass() { const a = $('#np1').value, b = $('#np2').value, e = $('#np_err'); if (a.length < 6) { e.textContent = '6 حروف أو أرقام على الأقل'; return; } if (a !== b) { e.textContent = 'الكلمتين مش زي بعض'; return; } try { await DB.changePassword(a); await log('password', '', ''); e.textContent = ''; toast('✅ اتغيرت كلمة المرور', 'ok'); $('#np1').value = $('#np2').value = ''; } catch (x) { e.textContent = authErr(x); } },
+  async changePass() { const a = $('#np1').value, b = $('#np2').value, e = $('#np_err'); if (a.length < 6) { e.textContent = '6 حروف أو أرقام على الأقل'; return; } if (a !== b) { e.textContent = 'الكلمتين مش زي بعض'; return; } try { await DB.changePassword(a); await log('password', '', ''); if (S.me.mustChange) DB.update('users', S.auth.uid, { mustChange: false }).catch(() => { }); e.textContent = ''; toast('✅ اتغيرت كلمة المرور', 'ok'); $('#np1').value = $('#np2').value = ''; } catch (x) { e.textContent = authErr(x); } },
   // lists editing (used from settings and from the form "+")
   async addCity(fromForm) { const n = await ask('اسم المدينة الجديدة:'); if (!n) return; const C = clean(cfg()); if (C.cities.some(c => c.name === n)) return toast('موجودة قبل كده', 'bad'); C.cities.push({ name: n, districts: [] }); await saveConfig(C, 'إضافة مدينة: ' + n); if (fromForm) App.fs('city', n); else render(); },
   async addDistrict(fromForm) { const city = S.form?.u.city; if (!city) return toast('اختار المدينة الأول', 'bad'); const ci = cfg().cities.findIndex(c => c.name === city); return App.addDistrictAt(ci, fromForm); },
@@ -2215,6 +2362,41 @@ window.App = App;
 if ('serviceWorker' in navigator && !window.MWZ_DEMO && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
 if (window.qrcode && qrcode.stringToBytesFuncs && qrcode.stringToBytesFuncs['UTF-8']) qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
 boot();
+// ===== أدوات الدخول (بعد تعريف App) =====
+App.peye = (id, b) => { const i = document.getElementById(id); if (!i) return; const show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.textContent = show ? '🙈' : '👁'; b.classList.toggle('on', show); };
+App.tempPass = async (uid, sid) => {
+  const o = S.users.find(x => x.id === uid); if (!o) return;
+  if (!(await dlg({ title: `🔑 كلمة سر مؤقتة لـ «${o.name}»`, text: `هيدخل بنفس اسم المستخدم <b class="ltr">${esc(o.username)}</b> وكلمة سر جديدة، وكل وحداته وصلاحياته ومواعيده هتنتقل معاه. كلمة السر القديمة هتبطل.`, ok: '🔑 اعمل كلمة سر مؤقتة' }))) return;
+  const pass = String(Math.floor(100000 + Math.random() * 900000));
+  const email = `${o.username}.r${Date.now().toString(36)}@${EMAIL_DOMAIN}`;
+  toast('⏳ جاري التجهيز…', 'ok', '', 3000);
+  try {
+    const nid = await DB.auxCreate(email, pass);
+    const { id, recoveryEmail, mergedInto, reviewed, lastLogin, lastSeen, ...rest } = o;
+    await DB.set('users', nid, { ...rest, active: true, resetFrom: uid, resetAt: Date.now(), mustChange: true, reviewed: true, createdAt: o.createdAt || Date.now() });
+    await DB.set('usernames', o.username, { uid: nid, email });
+    await DB.update('users', uid, { active: false, mergedInto: nid });
+    let moved = 0;
+    for (const u of await DB.getWhere('units', 'createdBy', uid).catch(() => [])) { await DB.update('units', u.id, { createdBy: nid }); moved++; }
+    for (const a of await DB.getWhere('appointments', 'createdBy', uid).catch(() => [])) await DB.update('appointments', a.id, { createdBy: nid });
+    const sids = (S.support || []).filter(x => x.status === 'new' && (x.id === sid || normUser(x.username || '') === o.username)).map(x => x.id);
+    for (const x of sids) await DB.update('support', x, { status: 'done', resolvedBy: S.me.name, resolvedAt: Date.now(), note: 'اتعمله كلمة سر مؤقتة' });
+    await log('support', '', `كلمة سر مؤقتة لـ ${o.name} (${o.username})${moved ? ' — نقل ' + moved + ' وحدة' : ''}`);
+    const ph = o.phone || ((S.support || []).find(x => x.id === sid) || {}).phone || '';
+    const msg = `السلام عليكم يا ${o.name} 👋\nده حسابك على برنامج موازن العقارية:\nاسم المستخدم: ${o.username}\nكلمة السر المؤقتة: ${pass}\nالرابط: ${APP_URL}\nبعد ما تدخل غيّر كلمة السر من «حسابي».`;
+    App._msg = msg;
+    modal(`<h2>✅ كلمة السر المؤقتة جاهزة</h2><div class="xcred"><div><span>اسم المستخدم</span><b class="ltr">${esc(o.username)}</b></div><div><span>كلمة السر المؤقتة</span><b class="ltr">${pass}</b></div></div>
+      <p class="mut">${moved ? `اتنقلت ${moved} وحدة لحسابه الجديد. ` : ''}أول ما يدخل هيظهرله تنبيه يغيّر كلمة السر.</p>
+      <div class="row">${ph ? `<a class="btn g" href="${waTo(ph, msg)}" target="_blank" rel="noopener">💬 ابعتهاله على واتساب</a>` : ''}<a class="btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(App._msg).then(()=>toast('اتنسخت'))">📋 انسخ الرسالة</a><a class="btn" onclick="App.closeModal()">تمام</a></div>`);
+  } catch (x) { reportError && reportError('كلمة سر مؤقتة', x); toast('تعذر: ' + authErr(x), 'bad', '', 8000); }
+};
+App.sendUsername = async (uid, phone, sid) => {
+  const o = S.users.find(x => x.id === uid); if (!o) return;
+  const msg = `السلام عليكم يا ${o.name} 👋\nاسم المستخدم بتاعك على برنامج موازن العقارية هو: ${o.username}\nالرابط: ${APP_URL}\nلو نسيت كلمة السر كمان قولّي وأبعتلك واحدة جديدة.`;
+  window.open(waTo(phone || o.phone, msg), '_blank');
+  if (sid) DB.update('support', sid, { status: 'done', resolvedBy: S.me.name, resolvedAt: Date.now(), note: 'اتبعتله اسم المستخدم على واتساب' }).catch(() => { });
+};
+App.supDel = async sid => { try { await DB.update('support', sid, { status: 'done', resolvedBy: S.me.name, resolvedAt: Date.now(), note: 'اتمسح' }); } catch (x) { toast(authErr(x), 'bad'); } };
 
 </script>
 </body>
