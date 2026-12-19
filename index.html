@@ -372,6 +372,108 @@ table.t tr.sel td{background:#fff8e6}
 .xbar{display:inline-block;width:70px;height:8px;background:#eef1f6;border-radius:4px;vertical-align:middle;overflow:hidden}.xbar i{display:block;height:100%;background:var(--gold)}
 .xshare{display:flex;gap:8px;flex-wrap:wrap}.xshare .btn{flex:1;justify-content:center;text-align:center}
 .xpubcta.xlead{background:#fff8e6;border-color:#f0d58a}
+/* ===== صفحة العملاء: سلايدر إعلانات + فيديوهات (ستوري) ===== */
+.xpubw{padding-top:14px}
+.xsl{position:relative;height:340px;border-radius:22px;overflow:hidden;background:#0e1f3d;box-shadow:0 18px 40px rgba(14,31,61,.28);margin-bottom:14px;isolation:isolate}
+.xs{position:absolute;inset:0;visibility:hidden;transition:transform .75s cubic-bezier(.77,0,.18,1);cursor:pointer;overflow:hidden;color:#fff}
+.xsbg{position:absolute;inset:-2px;background-size:cover;background-position:center}
+.xs.on .kb{animation:xkb 7s ease-out forwards}
+@keyframes xkb{from{transform:scale(1.02)}to{transform:scale(1.14) translate(-1.5%,-1%)}}
+.xsbg.sky{background:radial-gradient(500px 300px at 85% 0%,rgba(230,198,110,.35),transparent 70%),linear-gradient(160deg,#1b3a6b 0%,#14284b 55%,#0b1830 100%)}
+.xsbg.sky:after{content:'';position:absolute;left:0;right:0;bottom:0;height:60%;background:linear-gradient(transparent,rgba(8,19,38,.5)),repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 2px,transparent 2px 46px);-webkit-mask:linear-gradient(transparent,#000)}
+.xsbg.blur{filter:blur(22px) brightness(.6);transform:scale(1.2)}
+.xsbg.goldbg{background:radial-gradient(400px 260px at 20% 20%,rgba(255,255,255,.35),transparent 70%),linear-gradient(135deg,#e6c66e,#c09a3e 60%,#9c7a2c)}
+.xsbg.navybg{background:radial-gradient(420px 300px at 15% 30%,rgba(46,204,113,.25),transparent 70%),linear-gradient(135deg,#14284b,#0b1830)}
+.xsov{position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,19,38,.92) 0%,rgba(8,19,38,.45) 45%,rgba(8,19,38,.05) 75%)}
+.xsov.low{background:linear-gradient(0deg,rgba(8,19,38,.85),transparent 45%)}
+.xstx{position:absolute;right:26px;left:26px;bottom:44px;z-index:2}
+.xs.brand .xstx{bottom:auto;top:50%;transform:translateY(-50%);right:30px;left:170px}
+.xstx.low{bottom:40px}
+.xstx>*{opacity:0;transform:translateY(18px)}
+.xs.on .xstx>*{animation:xup .6s cubic-bezier(.2,.8,.2,1) forwards}
+.xs.on .xstx>*:nth-child(2){animation-delay:.12s}.xs.on .xstx>*:nth-child(3){animation-delay:.24s}.xs.on .xstx>*:nth-child(4){animation-delay:.36s}.xs.on .xstx>*:nth-child(5){animation-delay:.48s}
+@keyframes xup{to{opacity:1;transform:none}}
+.xstx h2{font-size:34px;font-weight:900;line-height:1.25;margin:4px 0;color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.35)}
+.xstx h2 em{font-style:normal;color:#e6c66e}
+.xstx p{margin:2px 0 0;color:#dbe4f2;font-size:15px}
+.xskick{display:inline-block;font-size:12px;font-weight:800;letter-spacing:1.5px;color:#14284b;background:linear-gradient(90deg,#e6c66e,#c09a3e);padding:3px 12px;border-radius:20px}
+.xsemb{position:absolute;left:34px;top:50%;width:128px;height:128px;object-fit:contain;transform:translateY(-50%);filter:drop-shadow(0 10px 24px rgba(0,0,0,.45));z-index:2}
+.xs.on .xsemb{animation:xfloat 4s ease-in-out infinite}
+@keyframes xfloat{0%,100%{transform:translateY(-50%)}50%{transform:translateY(-56%)}}
+.xsnums{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.xsnums span{background:rgba(255,255,255,.1);border:1px solid rgba(230,198,110,.45);border-radius:14px;padding:4px 12px;font-size:13px;color:#e6ecf5;backdrop-filter:blur(4px)}
+.xsnums b{color:#e6c66e;font-size:17px;margin-left:3px}
+.xsbdg{display:inline-block;background:#2ecc71;color:#fff;font-weight:800;font-size:13px;padding:3px 12px;border-radius:16px}.xsbdg.rent{background:#3d8bfd}
+.xsprice{font-size:28px;font-weight:900;color:#e6c66e;line-height:1.2}.xsprice *{color:inherit!important}
+.xsgo{display:inline-block;margin-top:12px;background:#fff;color:#14284b!important;font-weight:800;font-size:14px;padding:8px 18px;border-radius:24px;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
+.xsgo.ol{background:transparent;color:#fff!important;border:1.5px solid rgba(255,255,255,.6);box-shadow:none}
+.xs.lead .xstx{color:#14284b;text-align:center;bottom:auto;top:50%;transform:translateY(-50%)}
+.xs.lead h2{color:#14284b;text-shadow:none}.xs.lead p{color:#3a3020}.xs.lead .xsgo{background:#14284b;color:#fff!important}
+.xsico{font-size:44px;display:block}
+.xsbtns{display:flex;gap:8px;flex-wrap:wrap}
+.xsappic{position:absolute;left:40px;top:50%;width:120px;height:120px;border-radius:28px;transform:translateY(-50%) rotate(-8deg);box-shadow:0 16px 40px rgba(0,0,0,.5);z-index:2}
+.xs.on .xsappic{animation:xapp 3.6s ease-in-out infinite}
+@keyframes xapp{0%,100%{transform:translateY(-50%) rotate(-8deg)}50%{transform:translateY(-58%) rotate(-3deg)}}
+.xs.app .xstx{bottom:auto;top:50%;transform:translateY(-50%);left:180px}
+.xsimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1}
+.xs.on .kb2{animation:xkb2 7s ease-out forwards}@keyframes xkb2{from{transform:scale(1)}to{transform:scale(1.06)}}
+.xsdots{position:absolute;bottom:14px;left:0;right:0;display:flex;justify-content:center;gap:6px;z-index:5}
+.xsdots span{width:22px;height:4px;border-radius:3px;background:rgba(255,255,255,.35);overflow:hidden;cursor:pointer}
+.xsdots span i{display:block;height:100%;width:0;background:#e6c66e}
+.xsdots span.on{width:38px}.xsdots span.on i{animation:xprog 5.5s linear forwards}
+@keyframes xprog{to{width:100%}}
+.xsar{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff!important;display:flex;align-items:center;justify-content:center;font-size:28px;line-height:1;backdrop-filter:blur(6px);cursor:pointer;opacity:0;transition:opacity .25s}
+.xsl:hover .xsar{opacity:1}.xsar.r{right:12px}.xsar.l{left:12px}
+/* ستوري الفيديوهات */
+.xstories{margin:4px 0 16px}
+.xsth{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}.xsth b{font-size:17px;color:var(--navy)}
+.xstrow{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:none}.xstrow::-webkit-scrollbar{display:none}
+.xst{flex:0 0 auto;width:78px;text-align:center;cursor:pointer;color:var(--ink)!important}
+.xst .ring{position:relative;display:block;width:74px;height:74px;margin:0 auto;border-radius:50%;padding:3px;background:conic-gradient(from 200deg,#e6c66e,#c09a3e,#2ecc71,#e6c66e)}
+.xst.seen .ring{background:#cfd6e2}
+.xst .ring img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid #fff;display:block;background:#14284b}
+.xst .ring i{position:absolute;left:-2px;bottom:-2px;width:24px;height:24px;border-radius:50%;background:#14284b;color:#e6c66e;font-size:11px;font-style:normal;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.xst small{display:block;font-size:11.5px;font-weight:700;margin-top:4px;line-height:1.3}
+.xst:active .ring{transform:scale(.94)}
+#xsp{position:fixed;inset:0;z-index:200;background:#000;display:none}
+#xsp.on{display:flex;align-items:center;justify-content:center;animation:xspin .25s ease-out}
+@keyframes xspin{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.xspin{position:relative;width:100%;height:100%;max-width:min(100vw,calc(100vh*9/16));background:#000}
+.xspin video{width:100%;height:100%;object-fit:contain;display:block}
+.xbars{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:4px;z-index:3}
+.xbars span{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}.xbars i{display:block;height:100%;background:#fff;width:0}
+.xsphd{position:absolute;top:20px;left:10px;right:10px;display:flex;align-items:center;gap:10px;z-index:3;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.xsphd img{width:36px;height:36px;border-radius:10px}.xsphd b{display:block;font-size:14px}.xsphd small{font-size:12px;opacity:.85}
+.xspx{color:#fff!important;font-size:24px;padding:4px 10px;cursor:pointer}
+.xspnav{position:absolute;top:80px;bottom:110px;width:38%;z-index:2;cursor:pointer}.xspnav.pv{right:0}.xspnav.nx{left:0}
+.xspcta{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);z-index:3;background:linear-gradient(90deg,#e6c66e,#c09a3e);color:#14284b!important;font-weight:900;font-size:17px;padding:12px 30px;border-radius:30px;box-shadow:0 10px 26px rgba(0,0,0,.45);white-space:nowrap;cursor:pointer}
+body.noscroll{overflow:hidden}
+.xstaffv{cursor:pointer;background:linear-gradient(90deg,#14284b,#1b3563)!important;color:#fff;border:0!important}.xstaffv .mut{color:#cdd6e6!important}
+.xsvp{width:44px;height:44px;border-radius:50%;background:#e6c66e;color:#14284b;display:flex;align-items:center;justify-content:center;font-size:18px;flex:0 0 auto}
+/* قسم الوحدات + ظهور تدريجي */
+.xsech{display:flex;align-items:baseline;gap:8px;margin:6px 0 10px}.xsech b{font-size:19px;color:var(--navy)}
+.rvl .xcard{opacity:0;transform:translateY(26px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.rvl .xcard.rv{opacity:1;transform:none}
+.rvl .xcard.rv:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(20,40,75,.18)}
+.rvl .xcard .xph{transition:background-size .5s}
+/* إدارة الإعلانات */
+.adlist{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.adrow{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:8px;background:#fff;flex-wrap:wrap}
+.adrow.off{opacity:.55}.adrow img{width:150px;height:84px;object-fit:cover;border-radius:8px;background:#eef1f5}
+.adi{flex:1;min-width:160px}.adb{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+@media (max-width:640px){
+ .xpubw{padding-top:10px}
+ .xsl{height:300px;border-radius:18px}
+ .xstx{right:18px;left:18px;bottom:38px}.xstx h2{font-size:24px}.xstx p{font-size:13px}
+ .xs.brand .xstx{right:18px;left:18px;top:auto;bottom:40px;transform:none}
+ .xsemb{left:auto;right:16px;top:14px;width:62px;height:62px;transform:none}
+ .xs.on .xsemb{animation:none}
+ .xsprice{font-size:22px}.xsnums span{font-size:12px;padding:3px 9px}.xsnums b{font-size:15px}
+ .xsappic{left:auto;right:18px;top:22px;width:78px;height:78px;border-radius:20px;transform:rotate(-8deg)}
+ .xs.on .xsappic{animation:none}
+ .xs.app .xstx{left:18px;top:auto;bottom:40px;transform:none}
+ .xsar{display:none}
+}
 
 </style>
 </head>
@@ -386,7 +488,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 </script>
 <script>
 // ================== برنامج وحدات موازن العقارية ==================
-const APP_VERSION = '2026.12.12-1807';
+const APP_VERSION = '2026.12.19-1627';
 const ADMIN_USERNAME = 'khaled';            // حساب المدير: khaled hadawy
 const EMAIL_DOMAIN = 'mowazen-units.app';   // بريد داخلي مخفي: username@mowazen-units.app
 const COMPANY = { name: 'شركة موازن للتطوير والاستثمار والتسويق العقاري والمقاولات', en: 'MAWAZEN', phones: ['01040535353', '01040624442'], fb: 'https://www.facebook.com/profile.php?id=61572497766727' };
@@ -887,6 +989,7 @@ function viewHome() {
      <label class="xfld"><small>الغرف</small><select id="hrooms"><option value="">أي عدد</option>${[1, 2, 3, 4, 5].map(r => `<option value="${r}">${r}+</option>`).join('')}</select></label>
      <button class="xsbtn">🔍 بحث</button></div></form></div>
   <div class="xcats">${CATS.map(c => `<a class="xcat" onclick="App.openList({cat:'${c.k}'})"><span class="i">${c.i}</span><b>${c.n}</b><small>${all.filter(c.m).length} وحدة</small></a>`).join('')}</div>
+  ${staffVideoBanner()}
   ${canShowInstall() && !LS.getItem('mwz_inst_x') ? `<div class="xinst"><img src="icon-192.png" alt="" onerror="this.remove()"><div><b>نزّل أيقونة «موازن العقارية» على جهازك</b><br><span class="mut">تفتح البرنامج بضغطة من الكمبيوتر أو الموبايل</span></div><span class="sp"></span><a class="btn g" onclick="App.install()">📥 تثبيت</a><a class="btn sm" onclick="LS.setItem('mwz_inst_x','1');render()">×</a></div>` : ''}
   ${isAdmin() && pendingUnits().length ? `<div class="xhrow"><h2>⏳ وحدات من ناشرين مستنية موافقتك (${pendingUnits().length})</h2></div><div class="xcards">${pendingUnits().map(u => unitCard(u)).join('')}</div>` : ''}
   ${can('appts') && up.length ? `<div class="card xappts"><div class="row"><b>📅 المواعيد القريبة</b><span class="sp"></span><a class="btn sm" onclick="App.go('appts')">كل المواعيد</a></div><ul class="apl">${up.map(apptLine).join('')}</ul></div>` : ''}
@@ -1230,9 +1333,9 @@ function beep() { try { const c = new (window.AudioContext || window.webkitAudio
 function viewSettings() {
   if (!isAdmin()) return '<div class="empty">الشاشة دي للمدير بس</div>';
   const t = S.settingsTab;
-  const tabs = [['support', '🛟 الطلبات' + (adminAlerts() ? ` (${adminAlerts()})` : '')], ['users', '👥 المستخدمين'], ['logs', '📜 سجل العمليات'], ['lists', '🗂 القوائم والمناطق'], ['backup', '💾 نسخة احتياطية']];
+  const tabs = [['support', '🛟 الطلبات' + (adminAlerts() ? ` (${adminAlerts()})` : '')], ['users', '👥 المستخدمين'], ['ads', '📢 الإعلانات المتحركة'], ['logs', '📜 سجل العمليات'], ['lists', '🗂 القوائم والمناطق'], ['backup', '💾 نسخة احتياطية']];
   return `<h1>الإدارة</h1><div class="tabs">${tabs.map(([k, n]) => `<a class="${t === k ? 'on' : ''}" onclick="App.setTab('${k}')">${n}</a>`).join('')}</div>` +
-    (t === 'support' ? setSupport() : t === 'users' ? setUsers() : t === 'logs' ? setLogs() : t === 'lists' ? setLists() : setBackup());
+    (t === 'support' ? setSupport() : t === 'users' ? setUsers() : t === 'ads' ? setAds() : t === 'logs' ? setLogs() : t === 'lists' ? setLists() : setBackup());
 }
 const digits = p => String(p || '').replace(/\D/g, '').slice(-9);
 function lev(a, b) { a = a || ''; b = b || ''; const m = a.length, n = b.length; if (!m) return n; if (!n) return m; let prev = Array.from({ length: n + 1 }, (_, j) => j); for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; } return prev[n]; }
@@ -1885,7 +1988,7 @@ App.install = async () => {
     ${isIOS() ? `<p><b>على الآيفون (Safari):</b></p><ol><li>دوس زرار المشاركة <b>⬆️</b> تحت.</li><li>اختار <b>«إضافة إلى الشاشة الرئيسية»</b>.</li><li>دوس <b>«إضافة»</b>.</li></ol>`
       : /Android/.test(navigator.userAgent) ? `<p><b>على أندرويد (Chrome):</b></p><ol><li>دوس النقط التلاتة <b>⋮</b> فوق.</li><li>اختار <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</li></ol>`
       : `<p><b>على الكمبيوتر (Chrome أو Edge):</b></p><ol><li>دوس النقط التلاتة <b>⋮</b> فوق على اليمين.</li><li>اختار <b>«حفظ ومشاركة» ← «تثبيت الصفحة كتطبيق»</b> (في Edge: «التطبيقات ← تثبيت هذا الموقع كتطبيق»).</li><li>دوس <b>«تثبيت»</b>، والأيقونة هتظهر على سطح المكتب وفي قائمة ابدأ.</li></ol>`}
-    <div class="row"><a class="btn" onclick="App.closeModal()">تمام</a></div>`);
+    <div class="row"><a class="btn g" onclick="App.closeModal();App.storyOS()">▶️ شوف فيديو الطريقة</a><a class="btn" onclick="App.closeModal()">تمام</a></div>`);
 };
 // ===== عارض الصور =====
 let LB = { items: [], i: 0 };
@@ -1906,6 +2009,7 @@ const PC = { units: [], media: {}, loaded: false, f: { op: '', cat: '', dist: ''
 const PUB_TITLE = 'MAWAZEN موازن العقارية — وحدات للبيع والإيجار';
 const pubMode = () => S.catOnly || (S.authReady && !S.auth);
 function startPublic() {
+  PC.ads = []; DB.listen('ads', a => { PC.ads = a; if (pubMode() && !location.hash.slice(1)) catRender(); if (S.view === 'settings' && S.settingsTab === 'ads') render(); }, e => console.warn('ads', e));
   if (S.catOnly) { window.addEventListener('hashchange', catRender); $('#app').innerHTML = '<div class="empty">جاري التحميل…</div>'; }
   DB.listen('public_units', a => { PC.units = a.sort(byNew); PC.loaded = true; if (pubMode() && location.hash.slice(1) !== 'login') catRender(); scheduleReconcile(); },
     e => { console.warn(e); if (pubMode()) $('#app').innerHTML = `${catHeader()}<div class="empty">تعذر تحميل الوحدات — اتأكد من النت وحدّث الصفحة.</div>`; });
@@ -1933,15 +2037,15 @@ function catRender() {
   const list = PC.units.filter(u => (!f.op || u.op === f.op) && (!f.cat || (CATS.find(c => c.k === f.cat) || { m: () => 1 }).m(u)) && (!f.dist || u.district === f.dist) && (!q || norm([u.code, u.type, u.city, u.district, u.sub, u.street, u.desc].join(' ')).includes(q)));
   const dists = [...new Set(PC.units.map(u => u.district).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ar'));
   const chip = (on, label, act) => `<span class="chip ${on ? 'on' : ''}" onclick="${act}">${label}</span>`;
-  $('#app').innerHTML = `${catHeader()}<div class="xhero pub"><div class="xhin"><h1>${SLOGAN}</h1><p>شقق، أراضي، عمارات، محلات، مكاتب ومصانع — مدينة بدر والقاهرة الجديدة</p></div></div>
-  <div class="wrap"><div class="xpubf"><input type="search" id="pq" placeholder="🔍 ابحث: منطقة، نوع، كود…" value="${esc(f.q || '')}" onkeydown="if(event.key==='Enter'){event.preventDefault();App.catF('q',this.value)}" onchange="App.catF('q',this.value)">
+  $('#app').innerHTML = `${catHeader()}<div class="wrap xpubw">${heroSlider()}${storiesRow()}<div class="xpubf"><input type="search" id="pq" placeholder="🔍 ابحث: منطقة، نوع، كود…" value="${esc(f.q || '')}" onkeydown="if(event.key==='Enter'){event.preventDefault();App.catF('q',this.value)}" onchange="App.catF('q',this.value)">
     <select onchange="App.catF('dist',this.value)"><option value="">كل المناطق</option>${dists.map(d => `<option ${f.dist === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select></div>
   <div class="row" style="margin:6px 0 12px">${chip(!f.op, 'الكل', "App.catF('op','')")}${['بيع', 'تأجير'].map(o => chip(f.op === o, OP_BADGE[o], `App.catF('op','${o}')`)).join('')}<span style="width:10px"></span>${chip(!f.cat, 'كل الأنواع', "App.catF('cat','')")}${CATS.map(c => chip(f.cat === c.k, c.i + ' ' + c.n, `App.catF('cat','${c.k}')`)).join('')}</div>
   ${!S.catOnly && canShowInstall() && !LS.getItem('mwz_inst_x') ? `<div class="xinst"><img src="icon-192.png" alt="" onerror="this.remove()"><div><b>نزّل أيقونة «موازن العقارية» على جهازك</b><br><span class="mut">تفتح الوحدات بضغطة من الكمبيوتر أو الموبايل</span></div><span class="sp"></span><a class="btn g" onclick="App.install()">📥 تثبيت</a><a class="btn sm" onclick="LS.setItem('mwz_inst_x','1');catRender()">×</a></div>` : ''}
-  ${list.length ? `<div class="mut" style="margin-bottom:6px">${list.length} وحدة</div><div class="xcards">${list.map(u => unitCard(u, true)).join('')}</div>` : `<div class="empty">${PC.units.length ? 'مفيش وحدات بالبحث ده — جرّب تغيّر الاختيارات، أو كلمنا وهنساعدك' : 'مفيش وحدات معروضة حالياً — كلمنا وهنساعدك تلاقي اللي يناسبك'}<br><br><a class="btn g" onclick="App.leadForm()">📩 اطلب وحدتك وإحنا نكلمك</a></div>`}
+  ${list.length ? `<div class="xsech" id="units"><b>🏠 الوحدات المتاحة</b><span class="mut">${list.length} وحدة</span></div><div class="xcards rvl">${list.map(u => unitCard(u, true)).join('')}</div>` : `<div class="empty">${PC.units.length ? 'مفيش وحدات بالبحث ده — جرّب تغيّر الاختيارات، أو كلمنا وهنساعدك' : 'مفيش وحدات معروضة حالياً — كلمنا وهنساعدك تلاقي اللي يناسبك'}<br><br><a class="btn g" onclick="App.leadForm()">📩 اطلب وحدتك وإحنا نكلمك</a></div>`}
   <div class="xpubcta xlead"><b>🔎 مش لاقي اللي بتدور عليه؟</b><span class="mut">قولنا عايز إيه وميزانيتك، وإحنا نكلمك أول ما نلاقيلك الوحدة المناسبة.</span><a class="btn g" onclick="App.leadForm()">📩 اطلب وحدتك</a></div>
   <div class="xpubcta"><b>عايز تعرض وحدتك عند موازن؟</b><span class="mut">اعمل حساب، والمدير يفعّلك كناشر.</span><a class="btn g" onclick="S.authTab='reg';App.goLogin()">✍️ اعمل حساب</a></div>
   ${pubFoot()}</div>${phonesDock()}`;
+  slInit(); revealInit();
   recordVisit();
 }
 function phonesDock() {
@@ -1950,6 +2054,140 @@ function phonesDock() {
 function pubFoot() {
   return `<div class="xpubfoot"><b>MAWAZEN موازن العقارية</b> — ${CO_LINE}<br>${COMPANY.phones.map(p => `<a href="tel:${p}" class="ltr">${p}</a>`).join(' · ')}<div class="row" style="justify-content:center;margin-top:8px"><a class="btn g sm" href="${waCompany('السلام عليكم، عايز أستفسر عن وحدات موازن العقارية')}" target="_blank" rel="noopener">💬 واتساب</a>${fbBtn('btn sm xfb')}<a class="btn sm" onclick="App.showQR()">📱 باركود البرنامج</a><a class="btn sm" onclick="App.shareApp()">📤 شارك التطبيق</a>${canShowInstall() ? '<a class="btn sm" onclick="App.install()">📥 تحميل التطبيق</a>' : ''}</div></div>`;
 }
+// ================== صفحة العملاء: إعلانات متحركة + فيديوهات ==================
+const VIDEOS = [
+  { id: 'v1', t: 'تعرّف على موازن', cta: ['📩 اطلب وحدتك', 'App.leadForm()'] },
+  { id: 'v2', t: 'التثبيت أندرويد', os: 'android', cta: ['📥 نزّل التطبيق', 'App.install()'] },
+  { id: 'v3', t: 'التثبيت آيفون', os: 'ios', cta: ['📥 نزّل التطبيق', 'App.install()'] },
+  { id: 'v4', t: 'على الكمبيوتر', os: 'pc', cta: ['📥 نزّل التطبيق', 'App.install()'] },
+  { id: 'v5', t: 'لاقي وحدتك', cta: ['📩 اطلب وحدتك', 'App.leadForm()'] },
+  { id: 'v6', t: 'اعرض وحدتك', cta: ['✍️ اعمل حساب', "S.authTab='reg';App.goLogin()"] }];
+const VID_STAFF = { id: 'v7', t: 'شرح البرنامج للموظفين' };
+const vidSrc = id => 'videos/' + id + '.mp4', vidPoster = id => 'videos/' + id + '.jpg', vidCircle = id => 'videos/' + id + '_c.jpg';
+const devOS = () => isIOS() ? 'ios' : /Android/.test(navigator.userAgent) ? 'android' : 'pc';
+function pubVideos() { const v = VIDEOS.slice(), i = v.findIndex(x => x.os === devOS()); if (i > 1) v.splice(1, 0, v.splice(i, 1)[0]); return v; }
+function storiesRow() {
+  let seen = []; try { seen = JSON.parse(LS.getItem('mwz_seen') || '[]'); } catch (e) { }
+  return `<div class="xstories"><div class="xsth"><b>🎬 شوف التطبيق في دقيقة</b><span class="mut">فيديوهات قصيرة</span></div><div class="xstrow">${pubVideos().map((v, i) => `<a class="xst ${seen.includes(v.id) ? 'seen' : ''}" onclick="App.story(${i})"><span class="ring"><img src="${vidCircle(v.id)}" alt="" loading="lazy"><i>▶</i></span><small>${esc(v.t)}</small></a>`).join('')}</div></div>`;
+}
+const ST = { list: [], i: 0 };
+App.story = (i, staff) => { ST.list = staff ? [VID_STAFF] : pubVideos(); ST.i = i || 0; openStory(); };
+App.storyOS = () => { const l = pubVideos(); App.story(Math.max(0, l.findIndex(x => x.os === devOS()))); };
+function openStory() {
+  let o = $('#xsp'); if (!o) { o = document.createElement('div'); o.id = 'xsp'; document.body.appendChild(o); }
+  const L = ST.list, v = L[ST.i];
+  o.innerHTML = `<div class="xspin"><div class="xbars">${L.map((x, k) => `<span><i style="width:${k < ST.i ? 100 : 0}%"></i></span>`).join('')}</div>
+    <div class="xsphd"><img src="icon-192.png" alt=""><div><b>موازن العقارية</b><small>${esc(v.t)}</small></div><span class="sp"></span><a class="xspx" onclick="App.storyClose()">✕</a></div>
+    <video id="xspv" src="${vidSrc(v.id)}" poster="${vidPoster(v.id)}" playsinline webkit-playsinline muted autoplay preload="auto"></video>
+    <a class="xspnav pv" onclick="App.storyGo(-1)" aria-label="السابق"></a><a class="xspnav nx" onclick="App.storyGo(1)" aria-label="التالي"></a>
+    ${v.cta ? `<a class="xspcta" onclick="App.storyClose();${v.cta[1]}">${v.cta[0]}</a>` : ''}</div>`;
+  o.classList.add('on'); document.body.classList.add('noscroll');
+  const vid = $('#xspv'), bar = o.querySelectorAll('.xbars i')[ST.i];
+  vid.ontimeupdate = () => { if (vid.duration) bar.style.width = (vid.currentTime / vid.duration * 100) + '%'; };
+  vid.onended = () => App.storyGo(1); vid.play().catch(() => { });
+  let ty = null; o.ontouchstart = e => { ty = e.touches[0].clientY; }; o.ontouchend = e => { if (ty !== null && e.changedTouches[0].clientY - ty > 90) App.storyClose(); ty = null; };
+  try { const s = new Set(JSON.parse(LS.getItem('mwz_seen') || '[]')); s.add(v.id); LS.setItem('mwz_seen', JSON.stringify([...s])); } catch (e) { }
+}
+App.storyGo = d => { const n = ST.i + d; if (n < 0) { const v = $('#xspv'); if (v) v.currentTime = 0; return; } if (n >= ST.list.length) return App.storyClose(); ST.i = n; openStory(); };
+App.storyClose = () => { const o = $('#xsp'); if (o) { o.classList.remove('on'); o.innerHTML = ''; } document.body.classList.remove('noscroll'); document.querySelectorAll('.xst').forEach(a => { }); };
+document.addEventListener('keydown', e => { if (!$('#xsp.on')) return; if (e.key === 'Escape') App.storyClose(); if (e.key === 'ArrowLeft') App.storyGo(1); if (e.key === 'ArrowRight') App.storyGo(-1); });
+function staffVideoBanner() {
+  if (!(isAdmin() || S.me?.role === 'employee')) return '';
+  return `<div class="xinst xstaffv" onclick="App.story(0,true)"><span class="xsvp">▶</span><div><b>🎓 فيديو شرح البرنامج للموظفين</b><br><span class="mut">إضافة وحدة، صورة الإعلان، طلبات العملاء — في دقيقة</span></div></div>`;
+}
+// --- الإعلانات المتحركة (السلايدر) ---
+const SL = { i: 0, t: null, n: 0, hold: false };
+function heroSlides() {
+  const s = [{ k: 'brand' }];
+  (PC.ads || []).filter(a => a.active !== false && a.img).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).forEach(a => s.push({ k: 'ad', a }));
+  PC.units.filter(u => u.thumb && u.status === 'available').slice(0, 5).forEach(u => s.push({ k: 'unit', u }));
+  s.push({ k: 'lead' }); if (canShowInstall()) s.push({ k: 'app' });
+  return s;
+}
+function slideHTML(x) {
+  if (x.k === 'brand') { const n = PC.units.length, d = new Set(PC.units.map(u => u.district).filter(Boolean)).size; return `<div class="xs brand"><div class="xsbg sky kb"></div><div class="xsov"></div><img class="xsemb" src="${LOGO_SRC}" alt=""><div class="xstx"><span class="xskick">MAWAZEN • موازن العقارية</span><h2>أول تطبيق عقاري<br>في <em>مدينة بدر</em></h2><p>شقق • أراضي • عمارات • محلات — مدينة بدر – محافظة القاهرة</p><div class="xsnums">${n ? `<span><b data-n="${n}">${n}</b> وحدة متاحة</span>` : ''}${d ? `<span><b data-n="${d}">${d}</b> منطقة</span>` : ''}<span><b>⚡</b> رد سريع</span></div></div></div>`; }
+  if (x.k === 'ad') { const a = x.a; return `<div class="xs ad" onclick="App.adGo('${a.id}')"><div class="xsbg blur" style="background-image:url('${a.img}')"></div><img class="xsimg kb2" src="${a.img}" alt="">${a.title ? `<div class="xsov low"></div><div class="xstx low"><h2>${esc(a.title)}</h2>${a.sub ? `<p>${esc(a.sub)}</p>` : ''}</div>` : ''}</div>`; }
+  if (x.k === 'unit') { const u = x.u; return `<div class="xs unit" onclick="location.hash='u/${u.id}'"><div class="xsbg kb" style="background-image:url('${u.thumb}')" data-mid="${(u.mediaIds || [])[0] || ''}"></div><div class="xsov"></div><div class="xstx"><span class="xsbdg ${u.op === 'تأجير' ? 'rent' : ''}">${OP_BADGE[u.op] || esc(u.op || '')}</span><h2>${esc(unitTitle(u))}</h2><div class="xsprice">${priceHTML(u)}</div><p>📍 ${esc(locLine(u))}</p><span class="xsgo">شوف التفاصيل ←</span></div></div>`; }
+  if (x.k === 'lead') return `<div class="xs lead" onclick="App.leadForm()"><div class="xsbg goldbg"></div><div class="xstx"><span class="xsico">🔎</span><h2>مش لاقي وحدتك؟</h2><p>قولنا عايز إيه وميزانيتك — وإحنا ندوّرلك ونكلمك</p><span class="xsgo">📩 اطلب وحدتك</span></div></div>`;
+  return `<div class="xs app"><div class="xsbg navybg"></div><img class="xsappic" src="icon-192.png" alt=""><div class="xstx"><span class="xskick">مجاناً</span><h2>نزّل تطبيق موازن<br>على موبايلك 📲</h2><p>أندرويد • آيفون • كمبيوتر</p><div class="xsbtns"><a class="xsgo" onclick="event.stopPropagation();App.install()">📥 تحميل التطبيق</a><a class="xsgo ol" onclick="event.stopPropagation();App.storyOS()">▶️ شوف إزاي</a></div></div></div>`;
+}
+function heroSlider() {
+  const s = heroSlides(); SL.n = s.length; if (SL.i >= s.length) SL.i = 0;
+  return `<div class="xsl" id="xsl">${s.map(slideHTML).join('')}<div class="xsdots">${s.map((x, k) => `<span onclick="App.slTo(${k})"><i></i></span>`).join('')}</div><a class="xsar r" onclick="App.slGo(-1)">‹</a><a class="xsar l" onclick="App.slGo(1)">›</a></div>`;
+}
+function slShow(i, dir) {
+  const box = $('#xsl'); if (!box) return; const ss = box.querySelectorAll('.xs'), dots = box.querySelectorAll('.xsdots span'); const old = SL.i; SL.i = (i + SL.n) % SL.n;
+  ss.forEach((el, k) => {
+    el.style.transition = 'none';
+    if (k === SL.i) { el.style.transform = dir ? `translateX(${dir > 0 ? -100 : 100}%)` : 'none'; el.classList.remove('on'); el.style.visibility = 'visible'; el.style.zIndex = 2; }
+    else if (k === old && dir) { el.style.zIndex = 1; el.style.visibility = 'visible'; }
+    else { el.style.visibility = 'hidden'; el.classList.remove('on'); }
+  });
+  void box.offsetWidth;
+  const cur = ss[SL.i]; cur.style.transition = ''; cur.style.transform = 'none'; cur.classList.add('on');
+  if (dir && ss[old] && old !== SL.i) { ss[old].style.transition = ''; ss[old].style.transform = `translateX(${dir > 0 ? 100 : -100}%)`; ss[old].classList.remove('on'); }
+  dots.forEach((d, k) => { d.classList.toggle('on', k === SL.i); d.classList.toggle('done', k < SL.i); });
+  const bg = cur.querySelector('[data-mid]'); const mid = bg && bg.dataset.mid;
+  if (mid) { bg.removeAttribute('data-mid'); const use = m => { if (m && m.data) bg.style.backgroundImage = `url('${m.data}')`; }; if (PC.media[mid]) use(PC.media[mid]); else DB.get('units_media', mid).then(m => { if (m) { PC.media[m.id] = m; use(m); } }).catch(() => { }); }
+}
+function slInit() {
+  clearInterval(SL.t); const box = $('#xsl'); if (!box) return;
+  slShow(SL.i, 0);
+  SL.t = setInterval(() => { if (!document.hidden && !SL.hold && $('#xsl')) slShow(SL.i + 1, 1); else if (!$('#xsl')) clearInterval(SL.t); }, 5500);
+  let x0 = null, y0 = 0;
+  box.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; SL.hold = true; }, { passive: true });
+  box.addEventListener('touchend', e => { SL.hold = false; if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { App.slGo(dx > 0 ? 1 : -1); box.dataset.sw = Date.now(); } }, { passive: true });
+  box.addEventListener('click', e => { if (Date.now() - (+box.dataset.sw || 0) < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
+  box.addEventListener('mouseenter', () => SL.hold = true); box.addEventListener('mouseleave', () => SL.hold = false);
+}
+App.slGo = d => { slShow(SL.i + d, d); slInit2(); };
+App.slTo = k => { if (k !== SL.i) slShow(k, k > SL.i ? 1 : -1); slInit2(); };
+function slInit2() { clearInterval(SL.t); SL.t = setInterval(() => { if (!document.hidden && !SL.hold && $('#xsl')) slShow(SL.i + 1, 1); else if (!$('#xsl')) clearInterval(SL.t); }, 5500); }
+function revealInit() {
+  const els = document.querySelectorAll('.rvl .xcard, .rvl2');
+  if (!('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('rv')); return; }
+  const io = new IntersectionObserver(en => en.forEach(x => { if (x.isIntersecting) { x.target.classList.add('rv'); io.unobserve(x.target); } }), { rootMargin: '0px 0px -30px 0px' });
+  els.forEach((e, k) => { e.style.transitionDelay = (k % 3) * 70 + 'ms'; io.observe(e); });
+}
+App.adGo = id => {
+  const a = (PC.ads || []).find(x => x.id === id); if (!a || !a.link) return;
+  const l = a.link.trim();
+  if (l === 'wa') return window.open(waCompany('السلام عليكم، شفت إعلانكم على تطبيق موازن' + (a.title ? ': ' + a.title : '') + ' وعايز أستفسر'), '_blank');
+  if (l === 'lead') return App.leadForm();
+  if (l.startsWith('u:')) { const u = PC.units.find(x => x.code === l.slice(2).trim().toUpperCase()); if (u) location.hash = 'u/' + u.id; else toast('الوحدة دي مش متاحة حالياً', 'bad'); return; }
+  if (/^https?:\/\//.test(l)) window.open(l, '_blank', 'noopener');
+};
+// --- إدارة الإعلانات (المدير) ---
+const adLinkName = l => !l ? 'من غير رابط' : l === 'wa' ? '💬 واتساب الشركة' : l === 'lead' ? '📩 فورم «اطلب وحدتك»' : l.startsWith('u:') ? '🏠 الوحدة ' + l.slice(2) : '🔗 ' + l;
+function setAds() {
+  const ads = (PC.ads || []).slice().sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  return `<div class="card"><h3>📢 الإعلانات المتحركة في صفحة العملاء</h3><p class="mut">الصور دي بتلف أول ما حد يفتح البرنامج، ومعاها أحدث الوحدات المتاحة بالصور تلقائياً. أنسب مقاس صورة بالعرض (مثلاً 1200×675)، والطولية بتظهر كاملة برضه.</p>
+   <div class="row"><a class="btn g" onclick="$('#adpick').click()">➕ إضافة إعلان (صورة)</a><input type="file" id="adpick" accept="image/*" hidden onchange="App.adFile(this)"></div>
+   <div class="adlist">${ads.length ? ads.map((a, k) => `<div class="adrow ${a.active === false ? 'off' : ''}"><img src="${a.img}" alt=""><div class="adi"><b>${esc(a.title || '(من غير عنوان)')}</b><div class="mut">${esc(adLinkName(a.link))}</div></div>
+     <div class="adb"><label class="chip ${a.active !== false ? 'on' : ''}" onclick="App.adSet('${a.id}',{active:${a.active === false}})">${a.active !== false ? '👁 ظاهر' : '🙈 مخفي'}</label>${k ? `<a class="btn sm" onclick="App.adMove('${a.id}',-1)">⬆</a>` : ''}${k < ads.length - 1 ? `<a class="btn sm" onclick="App.adMove('${a.id}',1)">⬇</a>` : ''}<a class="btn sm" onclick="App.adEdit('${a.id}')">✏️ تعديل</a><a class="btn sm" onclick="App.adDel('${a.id}')">🗑</a></div></div>`).join('') : '<div class="empty">لسه مفيش إعلانات — الصفحة بتعرض أحدث الوحدات تلقائياً لحد ما تضيف</div>'}</div></div>`;
+}
+async function adAsk(a) {
+  const title = await dlg({ title: 'عنوان يظهر على الإعلان (اختياري — سيبه فاضي لو التصميم فيه الكلام):', input: true, value: a.title || '', allowEmpty: true }); if (title === null) return null;
+  const cur = a.link || ''; const kind = await dlg({ title: 'لما العميل يدوس على الإعلان يروح فين؟', options: [['', 'ولا حاجة'], ['wa', '💬 واتساب الشركة'], ['lead', '📩 فورم «اطلب وحدتك»'], ['u', '🏠 وحدة معيّنة (بالكود)'], ['url', '🔗 رابط (فيسبوك / موقع)']], value: cur.startsWith('u:') ? 'u' : /^http/.test(cur) ? 'url' : cur });
+  if (kind === null || kind === undefined) return null;
+  let link = kind; if (kind === 'u') { const c = await ask('كود الوحدة (مثلاً R-0012):', cur.startsWith('u:') ? cur.slice(2) : ''); if (!c) return null; link = 'u:' + c.trim().toUpperCase(); }
+  if (kind === 'url') { const u = await ask('الرابط:', /^http/.test(cur) ? cur : 'https://'); if (!u) return null; link = u.trim(); }
+  return { title: (title || '').trim(), link };
+}
+App.adFile = async inp => {
+  const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+  try {
+    const raw = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+    let img = await makeThumb(raw, 1280); if (img.length > 900000) img = await makeThumb(raw, 960);
+    const m = await adAsk({}); if (!m) return;
+    const ord = Math.max(0, ...(PC.ads || []).map(a => a.order ?? 0)) + 1;
+    await DB.add('ads', { img, ...m, active: true, order: ord, createdAt: Date.now(), createdBy: S.auth.uid }); toast('✅ الإعلان اتضاف وبيلف في صفحة العملاء'); log('إضافة إعلان متحرك', m.title || '');
+  } catch (e) { toast('تعذر رفع الصورة: ' + e.message, 'bad'); }
+};
+App.adEdit = async id => { const a = (PC.ads || []).find(x => x.id === id); if (!a) return; const m = await adAsk(a); if (!m) return; await DB.update('ads', id, m); toast('✅ اتعدّل'); };
+App.adSet = async (id, v) => { await DB.update('ads', id, v); };
+App.adMove = async (id, d) => { const ads = (PC.ads || []).slice().sort((a, b) => (a.order ?? 0) - (b.order ?? 0)); const i = ads.findIndex(a => a.id === id), j = i + d; if (j < 0 || j >= ads.length) return; await DB.update('ads', ads[i].id, { order: j }); await DB.update('ads', ads[j].id, { order: i }); ads.forEach((a, k) => { if (k !== i && k !== j && a.order !== k) DB.update('ads', a.id, { order: k }); }); };
+App.adDel = async id => { if (!(await dlg({ title: 'تمسح الإعلان ده؟', danger: true, ok: '🗑 امسح' }))) return; await DB.del('ads', id); log('مسح إعلان متحرك', ''); toast('اتمسح'); };
 App.catF = (k, v) => { PC.f[k] = v; catRender(); };
 async function catUnit(id) {
   const u = PC.units.find(x => x.id === id);

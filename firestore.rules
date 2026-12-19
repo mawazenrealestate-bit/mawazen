@@ -112,6 +112,11 @@ service cloud.firestore {
       allow update: if request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == resource.data.n + 1;
     }
     // طلبات العملاء («اطلب وحدتك»): أي زائر يبعت طلب، والمدير والموظفين بيشوفوه ويتابعوه
+    // الإعلانات المتحركة في صفحة العملاء: الكل يشوف، المدير بس يعدّل
+    match /ads/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
     match /requests/{id} {
       allow create: if request.resource.data.keys().hasOnly(['name','phone','op','type','district','budget','rooms','notes','src','unit','at','status'])
         && request.resource.data.status == 'new'
